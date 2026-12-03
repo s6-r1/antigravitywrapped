@@ -14,6 +14,7 @@ function drawWrappedCardToCanvas(stats, cardIndex, redactEnabled) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
+  if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
 
   // Background per card theme
   ctx.fillStyle = '#000000';

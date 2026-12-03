@@ -17,6 +17,7 @@ let phoneServer = null;
 let phoneTimer = null;
 let phonePayloadHtml = null;
 let phoneToken = null;
+let phoneFontCache = null;
 
 function stopPhoneShareServer() {
   if (phoneTimer) {
@@ -30,6 +31,7 @@ function stopPhoneShareServer() {
   }
   phonePayloadHtml = null;
   phoneToken = null;
+  phoneFontCache = null;
 }
 
 function getLanIpAddress() {
@@ -197,22 +199,39 @@ app.whenReady().then(() => {
         : stats.topProjects,
     };
 
+    const fontsDir = path.join(__dirname, 'renderer', 'fonts');
+    phoneFontCache = new Map();
+    for (const fileName of ['roboto-flex-latin.woff2', 'google-sans-latin.woff2']) {
+      const fullPath = path.join(fontsDir, fileName);
+      if (fs.existsSync(fullPath)) {
+        phoneFontCache.set(`/w/fonts/${fileName}`, fs.readFileSync(fullPath));
+      }
+    }
+
     phonePayloadHtml = ui.renderWrappedHtml(sanitizedForPhone, {
       mode: 'standalone',
       allowGoogleFonts: false,
+      localFonts: phoneFontCache.size > 0,
       title: `Antigravity Wrapped · ${sanitizedForPhone.year}`,
     });
     phoneToken = crypto.randomBytes(16).toString('hex');
 
     await new Promise((resolve, reject) => {
       phoneServer = http.createServer((req, res) => {
+        const reqPath = req.url ? req.url.split('?')[0] : '';
         const expectedPath = `/w/${phoneToken}`;
-        if (req.method === 'GET' && req.url && req.url.split('?')[0] === expectedPath && phonePayloadHtml) {
+        if (req.method === 'GET' && reqPath === expectedPath && phonePayloadHtml) {
           res.writeHead(200, {
             'Content-Type': 'text/html; charset=utf-8',
             'Cache-Control': 'no-store, max-age=0',
           });
           res.end(phonePayloadHtml);
+        } else if (req.method === 'GET' && phoneFontCache && phoneFontCache.has(reqPath)) {
+          res.writeHead(200, {
+            'Content-Type': 'font/woff2',
+            'Cache-Control': 'no-store, max-age=0',
+          });
+          res.end(phoneFontCache.get(reqPath));
         } else {
           res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
           res.end('Not found or expired');

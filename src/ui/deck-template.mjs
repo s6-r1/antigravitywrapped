@@ -36,11 +36,11 @@ export function renderWrappedHtml(initialStats, options = {}) {
   const localFonts = Boolean(options.localFonts);
   const title = options.title ?? 'Antigravity Wrapped';
 
-  let csp = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:;";
+  let csp = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:;";
   if (allowGoogleFonts) {
-    csp = "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src data: blob:;";
+    csp = "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'unsafe-inline'; img-src 'self' data: blob:;";
   } else if (localFonts) {
-    csp = "default-src 'none'; style-src 'unsafe-inline'; font-src 'self' data:; script-src 'unsafe-inline'; img-src data: blob:;";
+    csp = "default-src 'none'; style-src 'unsafe-inline'; font-src 'self' data:; script-src 'unsafe-inline'; img-src 'self' data: blob:;";
   }
 
   const googleFontsLinks = allowGoogleFonts
@@ -564,7 +564,10 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
-function renderCardPngCanvas() {
+async function renderCardPngCanvas() {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch {}
+  }
   if (!gl) return drawWrappedCardToCanvas(DATA, cur, redactNames);
   const card = cards[cur], o = stage.getBoundingClientRect(), s = o.width / 1080;
   const X = r => (r.left - o.left) / s, Yy = r => (r.top - o.top) / s;
@@ -574,7 +577,11 @@ function renderCardPngCanvas() {
   const x = out.getContext('2d'), w0 = cv.width;
   cv.width = 1080; cv.height = 1920; sA = sB = cur; paint(performance.now(), 1); x.drawImage(cv, 0, 0);
   cv.width = w0; cv.height = Math.round(w0 * 16 / 9); dirty = true;
-  const font = cs => cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  const font = cs => cs.fontStyle + ' ' + cs.fontWeight + ' expanded ' + cs.fontSize + ' ' + cs.fontFamily;
+  const applyCanvasFont = (cs) => {
+    x.font = font(cs);
+    if ('fontStretch' in x) x.fontStretch = 'expanded';
+  };
   const rg = document.createRange();
   for (const root of [document.getElementById('mark'), document.getElementById('site'), document.getElementById('credit'), card]) {
     if (!root) continue;
@@ -594,7 +601,7 @@ function renderCardPngCanvas() {
         x.strokeStyle = /current/i.test(cs.stroke) ? cs.color : cs.stroke;
         x.lineWidth = parseFloat(cs.strokeWidth); x.lineCap = cs.strokeLinecap;
         if (e.tagName === 'text') {
-          x.font = font(cs); x.fillStyle = cs.fill; x.textBaseline = 'middle';
+          applyCanvasFont(cs); x.fillStyle = cs.fill; x.textBaseline = 'middle';
           x.textAlign = { start: 'left', middle: 'center', end: 'right' }[cs.textAnchor] || 'left';
           x.fillText(e.textContent, a('x'), a('y'));
         } else if (e.tagName === 'path') {
@@ -613,7 +620,7 @@ function renderCardPngCanvas() {
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n; (n = tw.nextNode());) {
       const p = n.parentElement; if (p.closest('svg,.sr')) continue;
-      const cs = getComputedStyle(p); x.font = font(cs); x.fillStyle = cs.color;
+      const cs = getComputedStyle(p); applyCanvasFont(cs); x.fillStyle = cs.color;
       const asc = x.measureText('H').fontBoundingBoxAscent, t = n.data;
       for (let i = 0; i < t.length; i++) {
         if (!t[i].trim()) continue;
@@ -633,9 +640,9 @@ addEventListener('pointerup', () => { held = false; });
 document.querySelector('.nav.prev')?.addEventListener('click', () => { if (performance.now() - downAt < 450) go(cur - 1); });
 document.querySelector('.nav.next')?.addEventListener('click', () => { if (performance.now() - downAt < 450) go(cur + 1); });
 
-document.getElementById('share')?.addEventListener('click', () => {
+document.getElementById('share')?.addEventListener('click', async () => {
   if (!DATA) return;
-  const out = renderCardPngCanvas();
+  const out = await renderCardPngCanvas();
   const fileName = 'antigravity-wrapped-' + DATA.year + '-' + pad(cur + 1) + '.png';
   if (APP_MODE === 'desktop' && window.antigravityWrapped?.savePng) {
     window.antigravityWrapped.savePng({ dataUrl: out.toDataURL('image/png'), defaultFileName: fileName });

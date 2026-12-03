@@ -84,7 +84,8 @@ html.phone body {
 
 body {
   font-family: var(--font-ui);
-  font-variation-settings: 'wdth' 120;
+  font-stretch: expanded;
+  font-variation-settings: 'wdth' 125;
   color: var(--ice);
   -webkit-font-smoothing: antialiased;
 }
@@ -187,7 +188,9 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font: 400 24px/1 var(--font-ui);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
   letter-spacing: 0;
   color: var(--ice);
   transition: color 0.5s;
@@ -207,7 +210,9 @@ body {
   display: flex;
   align-items: center;
   gap: 18px;
-  font: 300 20px/1 var(--font-ui);
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
   letter-spacing: 0.01em;
   color: rgba(242, 247, 255, 0.7);
 }
@@ -329,7 +334,7 @@ body {
 
 /* Sculptural editorial typography directly on the gradient */
 .blk { position: absolute; left: 84px; right: 84px; }
-.m { font: 400 26px/1.55 var(--font-ui); letter-spacing: -0.005em; color: rgba(242, 247, 255, 0.84); }
+.m { font-size: 26px; font-weight: 400; line-height: 1.55; letter-spacing: -0.005em; color: rgba(242, 247, 255, 0.84); }
 .m b { font-weight: 400; color: var(--ice); }
 .t { font-weight: 300; letter-spacing: -0.045em; line-height: 0.98; }
 .n { display: block; font-weight: 300; letter-spacing: -0.065em; line-height: 0.9; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -351,7 +356,7 @@ body {
 .dial line { stroke: rgba(242, 247, 255, 0.85); stroke-width: 2; }
 .dial line.pk { stroke: var(--ice); stroke-width: 4; }
 .dial circle { fill: none; stroke: rgba(242, 247, 255, 0.5); stroke-width: 1.5; }
-.dial text { fill: var(--muted); font: 400 23px var(--font-ui); text-anchor: middle; dominant-baseline: middle; }
+.dial text { fill: var(--muted); font-size: 23px; font-weight: 400; text-anchor: middle; dominant-baseline: middle; }
 .dial text.pk { fill: var(--ice); font-size: 27px; }
 .spec { display: grid; grid-template-columns: auto 1fr; gap: 2px 44px; margin-top: 30px; }
 
