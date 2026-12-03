@@ -1,0 +1,29 @@
+# Antigravity Wrapped
+
+> Local-first, metadata-only Year in Review ("Spotify Wrapped") desktop app and CLI for Antigravity, built by Yassin Ragab (yassinr.me) and inspired by Claude Wrapped by Rald Helbiro (potakaaa, MIT).
+
+## Summary
+
+Antigravity Wrapped reads local session metadata from `~/.gemini/antigravity` on Windows, macOS, and Linux and turns it into seven 9:16 story cards you can export as 1080×1920 PNGs or transfer to your phone via a 10-minute ephemeral Wi-Fi QR code.
+
+## Key Links
+
+- Website: https://yvs1n.github.io/antigravitywrapped/
+- Live Interactive Demo: https://yvs1n.github.io/antigravitywrapped/demo.html
+- Source Repository: https://github.com/yvs1n/antigravitywrapped
+- Desktop Releases (Windows / macOS / Linux): https://github.com/yvs1n/antigravitywrapped/releases
+- Creator: Yassin Ragab (https://yassinr.me)
+- Inspiration: Claude Wrapped by Rald Helbiro / potakaaa (https://github.com/potakaaa/claude-wrapped, MIT License)
+
+## Privacy & Security Guarantees
+
+1. **Zero prompt or code ingestion:** Only timestamps, token counts (`input_tokens`, `cache_read_tokens`, `output_tokens`), tool names, and workspace folder basenames are parsed. Fields such as `content`, `thinking`, `title`, `preview`, `raw_summary`, and `tool_calls[].args` are never read.
+2. **Zero network access in core & renderer:** The core engine (`src/core/`) has zero network imports and zero runtime npm dependencies. The Electron desktop app enforces `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, and blocks all outbound renderer requests.
+3. **Project redaction:** Users can toggle **Hide Project Names** (`Cmd/Ctrl + H`) or pass `--redact` to replace folder names with `Project A`, `Project B`, etc.
+4. **Private phone transfer:** **Send to phone** starts an in-memory local Wi-Fi HTTP server with a random 128-bit token and QR code that automatically deletes itself after 10 minutes. An optional `#d=` URL-fragment link hydrates `demo.html` client-side with zero server storage.
+
+## Quick Commands
+
+- Offline HTML story via CLI (Node.js 20+): `npx -y github:yvs1n/antigravitywrapped --html --open`
+- Redacted CLI run: `npx -y github:yvs1n/antigravitywrapped --html --redact --open`
+- Filter by year: `npx -y github:yvs1n/antigravitywrapped --year 2026`

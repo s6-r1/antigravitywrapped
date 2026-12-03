@@ -58,6 +58,10 @@ export function renderWrappedHtml(initialStats, options = {}) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <title>${title}</title>
+${allowGoogleFonts ? `<meta name="description" content="Interactive 9:16 Antigravity Wrapped 2026 demo — tap through seven WebGL2 story cards or hydrate locally from a private #d= link.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://yvs1n.github.io/antigravitywrapped/demo.html">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">` : ''}
 ${googleFontsLinks}
 <style>${buildDeckStyles({ allowGoogleFonts, localFonts })}</style>
 </head>
