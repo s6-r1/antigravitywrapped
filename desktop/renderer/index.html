@@ -580,6 +580,9 @@ function buildCardsMeta(D) {
   const archHead = archParts.join(' ');
   const projs = (D.topProjects || []).slice(0, 5);
   const tools = (D.topTools || []).slice(0, 4);
+  const topCat = (D.toolCategories || [])[0] || null;
+  const tokPerSession = Math.round(t.totalTokens / Math.max(1, t.sessions));
+  const tokPerPrompt = Math.round(t.totalTokens / Math.max(1, t.userPrompts));
 
   return [
     {
@@ -588,7 +591,7 @@ function buildCardsMeta(D) {
       html: '<div class="blk" style="bottom:250px">'
         + '<p class="m in">' + esc(D.year) + ' · ' + esc(D.timeZone) + ' · a year of Antigravity</p>'
         + '<h1 class="t in" style="--d:1;font-size:138px;margin-top:34px"><span class="fit">Your year,</span><span class="fit">wrapped.</span></h1>'
-        + '<p class="p in" style="--d:3;margin-top:44px;max-width:760px">' + nf(t.userPrompts) + ' ' + pl(t.userPrompts, 'prompt') + ', ' + nf(t.sessions) + ' ' + pl(t.sessions, 'session') + ' and one very busy agent swarm.</p>'
+        + '<p class="p in" style="--d:3;margin-top:44px;max-width:780px">' + nf(t.userPrompts) + ' ' + pl(t.userPrompts, 'prompt') + ' across ' + nf(t.sessions) + ' ' + pl(t.sessions, 'session') + ' and ' + nf(act.activeDays) + ' active ' + pl(act.activeDays, 'day') + ' — one very busy agent swarm.</p>'
         + '<div class="arrow m in" style="--d:5"><span>01</span>' + arrow(260) + '<span>Tap to begin</span></div>'
         + '</div>'
     },
@@ -608,11 +611,19 @@ function buildCardsMeta(D) {
     {
       lt: true,
       fb: 'radial-gradient(circle at 60% 62%, #1a6dff 0 20%, #8b6eff 28%, #f2f7ff 46%, #dbe9ff 72%, #060911)',
-      html: '<div class="blk ink" style="top:240px">'
+      html: '<div class="blk ink" style="top:236px">'
         + '<div style="display:flex;align-items:baseline;gap:20px"><span class="n" style="font-size:228px">' + N(t.totalTokens, 'bigN') + '</span><span class="t in" style="--d:1;font-size:84px">' + esc(bigU(t.totalTokens, true)) + '</span></div>'
         + '<h2 class="t in" style="--d:1;font-size:56px;margin-top:16px">tokens processed.</h2>'
-        + '<p class="p in" style="--d:2;margin-top:28px;max-width:740px">Roughly <i>War and Peace</i> <b>' + nf(wp) + ' ' + pl(wp, 'time') + '</b> over.</p>'
-        + '<p class="m in" style="--d:3;margin-top:26px"><b>' + esc(t.cacheHitRate) + '%</b> served from cache · ' + big(t.outputTokens) + ' output.</p>'
+        + '<p class="p in" style="--d:2;margin-top:24px;max-width:760px">Roughly <i>War and Peace</i> <b>' + nf(wp) + ' ' + pl(wp, 'time') + '</b> over.</p>'
+        + '</div>'
+        + '<div class="blk" style="bottom:236px">'
+        +   '<p class="p in" style="--d:3">' + (t.cacheHitRate >= 50 ? '<b>' + esc(t.cacheHitRate) + '%</b> served straight from cache, keeping huge codebase reads effortless.' : 'Fresh context streamed at <b>' + big(tokPerPrompt) + ' tokens</b> per prompt.') + '</p>'
+        +   '<div class="rows m in" style="--d:4">'
+        +     '<div><span>Input context</span><b>' + big(t.inputTokens) + '</b></div>'
+        +     '<div><span>Cached reads</span><b>' + big(t.cacheReadTokens) + '</b></div>'
+        +     '<div><span>Generated output</span><b>' + big(t.outputTokens) + '</b></div>'
+        +     '<div><span>Average per session</span><b>' + big(tokPerSession) + '</b></div>'
+        +   '</div>'
         + '</div>'
     },
     {
@@ -662,9 +673,13 @@ function buildCardsMeta(D) {
       html: buildAuraEmblem(D.aura.id)
         + '<div class="blk" style="bottom:236px">'
         +   '<p class="m in" style="--d:1">Your aura</p>'
-        +   '<h2 class="in" style="--d:1;margin-top:26px">' + (archHead ? '<span class="t" style="display:block;font-size:84px">' + esc(archHead) + '</span>' : '') + '<span class="n fit" style="font-size:146px;margin-top:6px;line-height:1">' + esc(archTail) + '</span></h2>'
-        +   '<p class="p in" style="--d:2;margin-top:30px;max-width:800px">' + esc(D.aura.subtitle) + '</p>'
-        +   '<p class="m in" style="--d:3;margin-top:34px"><b>' + nf(t.subagentSessions) + '</b> ' + pl(t.subagentSessions, 'subagent') + ' spawned (depth ' + nf(t.maxNestingDepth) + ') · <b>' + nf(t.totalToolCalls) + '</b> ' + pl(t.totalToolCalls, 'tool call') + '</p>'
+        +   '<h2 class="in" style="--d:1;margin-top:20px">' + (archHead ? '<span class="t" style="display:block;font-size:80px">' + esc(archHead) + '</span>' : '') + '<span class="n fit" style="font-size:140px;margin-top:6px;line-height:1">' + esc(archTail) + '</span></h2>'
+        +   '<p class="p in" style="--d:2;margin-top:24px;max-width:800px">' + esc(D.aura.subtitle) + '</p>'
+        +   '<div class="rows m in" style="--d:3">'
+        +     '<div><span>Subagent swarms</span><b>' + N(t.subagentSessions) + ' · depth ' + nf(t.maxNestingDepth) + '</b></div>'
+        +     '<div><span>Total tool calls</span><b>' + N(t.totalToolCalls) + '</b></div>'
+        +     (topCat ? '<div><span>Primary focus</span><b>' + esc(topCat.category) + ' · ' + esc(topCat.percentage) + '%</b></div>' : '<div><span>Daily cadence</span><b>' + nf(perDay) + ' / day</b></div>')
+        +   '</div>'
         + '</div>'
     },
     {

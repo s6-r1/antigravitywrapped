@@ -4,12 +4,31 @@
 
 100% local-first, zero-telemetry desktop app (Windows, macOS, Linux) and zero-dependency CLI. Inspired by [Claude Wrapped](https://github.com/potakaaa/claude-wrapped) by **Rald Helbiro (`potakaaa`)**, re-engineered for Antigravity with a Google/Antigravity OKLCH visual system.
 
+[**Live Website & Interactive Demo →**](https://yvs1n.github.io/antigravitywrapped/)
+
+---
+
+## Story Cards Preview
+
+<table>
+  <tr>
+    <td><img src="site/cards/1.png" alt="Card 01: Your year, wrapped" width="160"/></td>
+    <td><img src="site/cards/2.png" alt="Card 02: Prompt cadence & streak" width="160"/></td>
+    <td><img src="site/cards/3.png" alt="Card 03: Token universe & cache" width="160"/></td>
+    <td><img src="site/cards/4.png" alt="Card 04: Peak hour eclipse dial" width="160"/></td>
+    <td><img src="site/cards/5.png" alt="Card 05: Top workspaces & lead tool" width="160"/></td>
+    <td><img src="site/cards/6.png" alt="Card 06: Coding aura & swarms" width="160"/></td>
+    <td><img src="site/cards/7.png" alt="Card 07: Year-in-review summary poster" width="160"/></td>
+  </tr>
+</table>
+
 ---
 
 ## Features
 
-- **8 Story Cards:** Intro, Cadence & Momentum, Token Universe & Cache Efficiency, 24-Hour Peak Orbit Dial, Top Workspaces, Toolbelt & Subagent Swarms, Coding Aura, and Summary Poster.
+- **7 Story Cards (`1080×1920`):** Intro, Cadence & Marathon, Token Universe & Cache Breakdown, 24-Hour Peak Orbit Dial, Top Workspaces & Lead Tool, Coding Aura & Subagent Swarms, and Summary Poster.
 - **100% Local & Metadata-Only:** Reads only timestamps, token counts, tool names, and folder basenames from `~/.gemini/antigravity`. Prompt text, thinking traces, tool arguments, and source code are never read.
+- **10-Minute Private QR Phone Transfer:** Share straight to your phone over your local Wi-Fi network (ephemeral token, auto-deleted after 10 minutes, zero cloud storage) or via a deflated zero-server `#d=` link.
 - **Privacy Toggle (`Hide Names` / `--redact`):** Anonymize project folder names into `Project A`, `Project B`, … before exporting `1080×1920` PNG cards.
 - **Cross-Platform Desktop App + Offline HTML Export:** Sandboxed Electron app with outbound network blocked, plus a standalone single-file HTML export mode.
 
@@ -33,7 +52,20 @@ npx -y github:yvs1n/antigravitywrapped --json
 
 ---
 
-## Desktop App (Windows, macOS, Linux)
+## Desktop App & GitHub Releases (Windows, macOS, Linux)
+
+Download prebuilt installers (`.exe`, `.dmg`, `.AppImage`, `.deb`) + `SHA256SUMS.txt` from [GitHub Releases](https://github.com/yvs1n/antigravitywrapped/releases).
+
+To cut a new GitHub Release automatically via GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+You can also run **Release Desktop Installers** manually from the **Actions** tab (`workflow_dispatch` with your tag version).
+
+### Build Locally
 
 ```bash
 # 1. Build the desktop renderer
@@ -55,9 +87,9 @@ npm run dist:linux  # Linux (.AppImage + .deb)
 ## Public Website & Live Demo
 
 - Live site: `https://yvs1n.github.io/antigravitywrapped/`
-- `site/index.html` — Landing page & download guide (Google Fonts `Roboto Flex` + `Google Sans`)
+- `site/index.html` — Landing page & download guide (`Roboto Flex` + `Google Sans`)
 - `site/demo.html` — Interactive story-card demo powered by synthetic sample data (and `#d=` private URL hydration)
-- Rebuild `site/demo.html` anytime with: `node ./scripts/build-site.mjs`
+- Rebuild `site/demo.html` anytime with: `npm run build:site`
 
 ---
 
