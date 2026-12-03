@@ -78,10 +78,12 @@ ${googleFontsLinks}
   <button class="nav next" type="button" aria-label="Next card"></button>
 </main>
 
+${mode === 'demo' ? '<a class="back-pill" href="./index.html" aria-label="Back to main page"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span>Back</span></a>' : ''}
+
 <div class="loading-wrap" id="loading-wrap" role="status" aria-live="polite" ${mode === 'desktop' ? '' : 'hidden'}>
   <div class="loading-box">
     <div class="loading-logo">
-      <svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="ldagm"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></clipPath><radialGradient id="ldagb" cx="50%" cy="88%" r="85%"><stop offset="0%" stop-color="#2b8cff"/><stop offset="100%" stop-color="#1a6dff"/></radialGradient><radialGradient id="ldagg" cx="26%" cy="40%" r="46%"><stop offset="0%" stop-color="#34c759" stop-opacity=".95"/><stop offset="100%" stop-color="#34c759" stop-opacity="0"/></radialGradient><radialGradient id="ldagy" cx="48%" cy="14%" r="36%"><stop offset="0%" stop-color="#fbbc04"/><stop offset="100%" stop-color="#fbbc04" stop-opacity="0"/></radialGradient><radialGradient id="ldagr" cx="70%" cy="32%" r="42%"><stop offset="0%" stop-color="#ea4335" stop-opacity=".95"/><stop offset="100%" stop-color="#ea4335" stop-opacity="0"/></radialGradient></defs><g clip-path="url(#ldagm)"><rect width="100" height="100" fill="url(#ldagb)"/><rect width="100" height="100" fill="url(#ldagg)"/><rect width="100" height="100" fill="url(#ldagr)"/><rect width="100" height="100" fill="url(#ldagy)"/></g></svg>
+      <svg width="24" height="24" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></svg>
       <span>Antigravity Wrapped</span>
     </div>
     <h1 id="loading-title">Scanning your Antigravity year…</h1>
@@ -98,7 +100,7 @@ ${googleFontsLinks}
 <div class="empty-wrap" id="empty-wrap" hidden>
   <div class="empty-box">
     <div class="loading-logo">
-      <svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><g clip-path="url(#ldagm)"><rect width="100" height="100" fill="url(#ldagb)"/><rect width="100" height="100" fill="url(#ldagg)"/><rect width="100" height="100" fill="url(#ldagr)"/><rect width="100" height="100" fill="url(#ldagy)"/></g></svg>
+      <svg width="24" height="24" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></svg>
       <span>Setup</span>
     </div>
     <h1 id="empty-title">No Antigravity activity found</h1>
@@ -114,14 +116,14 @@ ${googleFontsLinks}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="bottom-actions">
-  ${mode === 'desktop' ? `<button id="btn-prev" class="dock-icon-btn" type="button" title="Previous card (Left arrow)" aria-label="Previous card"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>
+  <button id="btn-prev" class="dock-icon-btn" type="button" title="Previous card (Left arrow)" aria-label="Previous card"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>
   <button id="btn-pause" class="dock-icon-btn" type="button" title="Pause / Resume auto-advance (Space)" aria-label="Pause or resume" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3" width="3" height="10" rx="0.8"/><rect x="9.5" y="3" width="3" height="10" rx="0.8"/></svg></button>
   <button id="btn-next" class="dock-icon-btn" type="button" title="Next card (Right arrow)" aria-label="Next card"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></button>
   <span class="dock-sep" aria-hidden="true"></span>
   <button id="btn-redact" class="share-like" type="button" title="Hide real project folder names (Ctrl/Cmd + H)" aria-pressed="false"><span>Hide names</span></button>
-  <button id="btn-folder" class="share-like" type="button" title="Choose a different Antigravity data folder"><span>Folder</span></button>
-  <button id="btn-phone" class="share-like" type="button" title="Send story cards to your phone via 10-minute private QR code"><span>Send to phone</span></button>
-  <span class="dock-sep" aria-hidden="true"></span>` : ''}
+  ${mode === 'desktop' ? `<button id="btn-folder" class="share-like" type="button" title="Choose a different Antigravity data folder"><span>Folder</span></button>
+  <button id="btn-phone" class="share-like" type="button" title="Send story cards to your phone via private QR code"><span>Send to phone</span></button>` : ''}
+  <span class="dock-sep" aria-hidden="true"></span>
   <button id="share" type="button" title="Save or share this card as 1080x1920 PNG"><span>Share</span><svg width="22" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></button>
 </div>
 
@@ -165,13 +167,7 @@ const hr = h => ((h % 12) || 12) + (h < 12 ? ' AM' : ' PM');
 const dayFmt = s => s ? new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
 const pl = (n, one, many) => +n === 1 ? one : (many || one + 's');
 const pad = n => String(n).padStart(2, '0');
-const spark = (s = 26) => '<svg data-ag-logo width="' + s + '" height="' + s + '" viewBox="0 0 100 100" fill="none" aria-hidden="true">'
-  + '<defs><clipPath id="mkagm"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></clipPath>'
-  + '<radialGradient id="mkagb" cx="50%" cy="88%" r="85%"><stop offset="0%" stop-color="#2b8cff"/><stop offset="100%" stop-color="#1a6dff"/></radialGradient>'
-  + '<radialGradient id="mkagg" cx="26%" cy="40%" r="46%"><stop offset="0%" stop-color="#34c759" stop-opacity=".95"/><stop offset="100%" stop-color="#34c759" stop-opacity="0"/></radialGradient>'
-  + '<radialGradient id="mkagy" cx="48%" cy="14%" r="36%"><stop offset="0%" stop-color="#fbbc04"/><stop offset="100%" stop-color="#fbbc04" stop-opacity="0"/></radialGradient>'
-  + '<radialGradient id="mkagr" cx="70%" cy="32%" r="42%"><stop offset="0%" stop-color="#ea4335" stop-opacity=".95"/><stop offset="100%" stop-color="#ea4335" stop-opacity="0"/></radialGradient></defs>'
-  + '<g clip-path="url(#mkagm)"><rect width="100" height="100" fill="url(#mkagb)"/><rect width="100" height="100" fill="url(#mkagg)"/><rect width="100" height="100" fill="url(#mkagr)"/><rect width="100" height="100" fill="url(#mkagy)"/></g></svg>';
+const spark = (s = 22) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 100 100" fill="currentColor" stroke="none" aria-hidden="true"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></svg>';
 const arrow = (w = 250) => '<svg width="' + w + '" height="14" viewBox="0 0 ' + w + ' 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 7h' + (w - 1) + 'M' + (w - 7) + ' 1l6 6-6 6"/></svg>';
 
 let redactNames = Boolean(DATA && DATA.redactedProjects);
@@ -490,7 +486,7 @@ ${buildCanvasExportScript()}
 const cv = document.getElementById('gl');
 let gl = null, U = {}, sA = 0, sB = 0, mixT0 = -1e9, dirty = true, lastDraw = 0;
 try {
-  gl = /[?&]nogl/.test(location.search) ? null : cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  gl = /[?&]nogl/.test(location.search) ? null : cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'default' });
   if (gl) {
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -619,7 +615,7 @@ function fit() {
   const gap = phone || SHOT ? 0 : 56;
   const s = Math.min(innerWidth / 1080, (innerHeight - gap * 2) / 1920);
   stage.style.transform = 'translate(-50%,-50%) scale(' + Math.max(0.15, s) + ')';
-  const w = Math.max(2, Math.min(1080, Math.round(1080 * s * Math.min(devicePixelRatio || 1, 1.5))));
+  const w = Math.max(2, Math.min(640, Math.round(1080 * s * Math.min(devicePixelRatio || 1, 1.25))));
   if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * 16 / 9); dirty = true; }
 }
 
@@ -669,18 +665,6 @@ async function renderCardPngCanvas() {
     for (const svg of root.querySelectorAll('svg')) {
       const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = r.width / s / vb.width;
       x.save(); x.translate(X(r), Yy(r)); x.scale(k, k); x.translate(-vb.x, -vb.y);
-      if (svg.hasAttribute('data-ag-logo')) {
-        const agPath = new Path2D('M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z');
-        x.save();
-        x.clip(agPath);
-        const gb = x.createRadialGradient(50, 88, 0, 50, 88, 85); gb.addColorStop(0, '#2b8cff'); gb.addColorStop(1, '#1a6dff'); x.fillStyle = gb; x.fillRect(0, 0, 100, 100);
-        const gg = x.createRadialGradient(26, 40, 0, 26, 40, 46); gg.addColorStop(0, 'rgba(52,199,89,0.95)'); gg.addColorStop(1, 'rgba(52,199,89,0)'); x.fillStyle = gg; x.fillRect(0, 0, 100, 100);
-        const gr = x.createRadialGradient(70, 32, 0, 70, 32, 42); gr.addColorStop(0, 'rgba(234,67,53,0.95)'); gr.addColorStop(1, 'rgba(234,67,53,0)'); x.fillStyle = gr; x.fillRect(0, 0, 100, 100);
-        const gy = x.createRadialGradient(48, 14, 0, 48, 14, 36); gy.addColorStop(0, '#fbbc04'); gy.addColorStop(1, 'rgba(251,188,4,0)'); x.fillStyle = gy; x.fillRect(0, 0, 100, 100);
-        x.restore();
-        x.restore();
-        continue;
-      }
       for (const e of svg.querySelectorAll('line,circle,path,text')) {
         const cs = getComputedStyle(e), a = n => +e.getAttribute(n);
         x.strokeStyle = /current/i.test(cs.stroke) ? cs.color : cs.stroke;
@@ -731,19 +715,24 @@ function canvasToPngFile(canvas, fileName) {
 let prewarmedShare = null;
 let prewarmTimer = null;
 function schedulePrewarm() {
-  if (APP_MODE === 'desktop' || !DATA || !cards.length) return;
+  // Only pre-warm Share File on browsers with Web Share API, and wait until after card entrance animations settle cleanly
+  if (APP_MODE === 'desktop' || !DATA || !cards.length || typeof navigator.share !== 'function') return;
   if (prewarmTimer) clearTimeout(prewarmTimer);
   const targetIdx = cur;
   const targetRedact = redactNames;
-  prewarmTimer = setTimeout(async () => {
-    if (cur !== targetIdx || redactNames !== targetRedact || !DATA) return;
-    try {
-      const canvas = await renderCardPngCanvas();
-      if (cur !== targetIdx || redactNames !== targetRedact) return;
-      const fileName = 'antigravity-wrapped-' + DATA.year + '-' + pad(targetIdx + 1) + '.png';
-      prewarmedShare = { key: targetIdx + ':' + targetRedact, file: canvasToPngFile(canvas, fileName) };
-    } catch {}
-  }, 550);
+  prewarmTimer = setTimeout(() => {
+    const run = async () => {
+      if (cur !== targetIdx || redactNames !== targetRedact || !DATA || elapsed < 2200) return;
+      try {
+        const canvas = await renderCardPngCanvas();
+        if (cur !== targetIdx || redactNames !== targetRedact) return;
+        const fileName = 'antigravity-wrapped-' + DATA.year + '-' + pad(targetIdx + 1) + '.png';
+        prewarmedShare = { key: targetIdx + ':' + targetRedact, file: canvasToPngFile(canvas, fileName) };
+      } catch {}
+    };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1200 });
+    else run();
+  }, 2400);
 }
 
 document.querySelector('.nav.prev')?.addEventListener('pointerdown', () => { downAt = performance.now(); held = true; });

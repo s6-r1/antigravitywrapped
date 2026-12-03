@@ -144,13 +144,13 @@ body {
   overflow: hidden;
   visibility: hidden;
   opacity: 0;
-  transition: opacity 0.5s ease, visibility 0s 0.5s;
+  transition: opacity 0.24s ease, visibility 0s 0.24s;
 }
 
 .card.on {
   visibility: visible;
   opacity: 1;
-  transition: opacity 0.5s ease 0.15s;
+  transition: opacity 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) 0.04s;
 }
 
 .card:not(.on) * {
@@ -349,8 +349,35 @@ body {
   background: rgb(255 255 255 / 0.12);
 }
 
-.shot .bottom-actions {
+.shot .bottom-actions, .shot .back-pill {
   display: none;
+}
+
+.back-pill {
+  position: fixed;
+  z-index: 15;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  background: rgb(14 17 24 / 0.82);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ice);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 400;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.back-pill:hover {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.26);
 }
 
 :where(button, a):focus-visible {
