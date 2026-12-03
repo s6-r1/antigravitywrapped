@@ -17,35 +17,36 @@ function drawWrappedCardToCanvas(stats, cardIndex, redactEnabled) {
   if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
 
   // Background per card theme
-  ctx.fillStyle = '#000000';
+  ctx.fillStyle = '#080a0f';
   ctx.fillRect(0, 0, W, H);
 
   if (cardIndex === 6) {
-    // Spectrum aura glow
+    // Spectrum aura glow matching Antigravity logo
     const blobs = [
-      [240, 460, 520, 'rgba(66,133,244,0.40)'],
-      [840, 520, 480, 'rgba(139,110,255,0.36)'],
-      [740, 1360, 500, 'rgba(52,168,83,0.24)'],
-      [280, 1440, 420, 'rgba(251,188,4,0.16)']
+      [240, 440, 520, 'rgba(43,127,255,0.42)'],
+      [420, 320, 440, 'rgba(52,168,83,0.34)'],
+      [620, 260, 400, 'rgba(251,188,4,0.28)'],
+      [820, 420, 480, 'rgba(234,67,53,0.34)']
     ];
     for (const [x, y, r, color] of blobs) {
       const g = ctx.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, color);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(8,10,15,0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
     }
   } else {
     const lin = ctx.createLinearGradient(0, 0, 0, H * 0.78);
-    lin.addColorStop(0, '#020c26');
-    lin.addColorStop(1, '#000000');
+    lin.addColorStop(0, '#0b1426');
+    lin.addColorStop(1, '#080a0f');
     ctx.fillStyle = lin;
     ctx.fillRect(0, 0, W, H);
 
     const orb = ctx.createRadialGradient(820, 440, 0, 820, 440, 720);
-    orb.addColorStop(0, 'rgba(26, 109, 255, 0.52)');
-    orb.addColorStop(0.45, 'rgba(7, 47, 143, 0.20)');
-    orb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    orb.addColorStop(0, 'rgba(43, 127, 255, 0.46)');
+    orb.addColorStop(0.35, 'rgba(52, 168, 83, 0.24)');
+    orb.addColorStop(0.65, 'rgba(234, 67, 53, 0.14)');
+    orb.addColorStop(1, 'rgba(8, 10, 15, 0)');
     ctx.fillStyle = orb;
     ctx.fillRect(0, 0, W, H);
   }

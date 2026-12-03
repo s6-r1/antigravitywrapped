@@ -27,18 +27,21 @@
     "files": [
       "main.cjs",
       "preload.cjs",
+      "assets/**/*",
       "renderer/**/*",
       "core-bundle/**/*",
       "ui-bundle/**/*",
       "package.json"
     ],
     "win": {
+      "icon": "assets/icon.ico",
       "target": [
         "nsis",
         "portable"
       ]
     },
     "mac": {
+      "icon": "assets/icon.png",
       "category": "public.app-category.developer-tools",
       "target": [
         "dmg",
@@ -46,6 +49,7 @@
       ]
     },
     "linux": {
+      "icon": "assets/icon.png",
       "category": "Development",
       "target": [
         "AppImage",

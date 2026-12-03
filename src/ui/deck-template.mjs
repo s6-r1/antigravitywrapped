@@ -46,7 +46,7 @@ export function renderWrappedHtml(initialStats, options = {}) {
   const googleFontsLinks = allowGoogleFonts
     ? `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Roboto+Flex:opsz,wdth,wght@8..144,64..150,200..900&display=swap" rel="stylesheet">`
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght@8..144,75..135,200..800&family=Google+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">`
     : '';
 
   const embeddedData = initialStats ? safeJsonForScript(initialStats) : 'null';
@@ -78,17 +78,49 @@ ${googleFontsLinks}
   <button class="nav next" type="button" aria-label="Next card"></button>
 </main>
 
-<div class="empty-wrap" id="empty-wrap" hidden>
-  <div class="empty-box">
-    <h1 id="empty-title">Scanning local Antigravity history…</h1>
-    <p id="empty-desc">All analysis stays on your device. Prompt contents and code are never read.</p>
-    ${mode === 'desktop' ? '<p style="margin-top:18px"><button id="btn-empty-folder" class="share-like" type="button"><span>Choose Antigravity folder</span></button></p>' : ''}
+<div class="loading-wrap" id="loading-wrap" role="status" aria-live="polite" ${mode === 'desktop' ? '' : 'hidden'}>
+  <div class="loading-box">
+    <div class="loading-logo">
+      <svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="ldagm"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></clipPath><radialGradient id="ldagb" cx="50%" cy="88%" r="85%"><stop offset="0%" stop-color="#2b8cff"/><stop offset="100%" stop-color="#1a6dff"/></radialGradient><radialGradient id="ldagg" cx="26%" cy="40%" r="46%"><stop offset="0%" stop-color="#34c759" stop-opacity=".95"/><stop offset="100%" stop-color="#34c759" stop-opacity="0"/></radialGradient><radialGradient id="ldagy" cx="48%" cy="14%" r="36%"><stop offset="0%" stop-color="#fbbc04"/><stop offset="100%" stop-color="#fbbc04" stop-opacity="0"/></radialGradient><radialGradient id="ldagr" cx="70%" cy="32%" r="42%"><stop offset="0%" stop-color="#ea4335" stop-opacity=".95"/><stop offset="100%" stop-color="#ea4335" stop-opacity="0"/></radialGradient></defs><g clip-path="url(#ldagm)"><rect width="100" height="100" fill="url(#ldagb)"/><rect width="100" height="100" fill="url(#ldagg)"/><rect width="100" height="100" fill="url(#ldagr)"/><rect width="100" height="100" fill="url(#ldagy)"/></g></svg>
+      <span>Antigravity Wrapped</span>
+    </div>
+    <h1 id="loading-title">Scanning your Antigravity year…</h1>
+    <p id="loading-desc">Reading timestamps, token counts, and workspace basenames from <code>~/.gemini/antigravity</code>. Prompts and code stay untouched.</p>
+    <div class="loading-bar" aria-hidden="true"></div>
+    <div class="setup-actions">
+      <button id="btn-loading-folder" class="btn-secondary" type="button">Choose folder…</button>
+      <button id="btn-loading-demo" class="btn-secondary" type="button">Preview sample</button>
+    </div>
   </div>
 </div>
 
+<div class="empty-wrap" id="empty-wrap" hidden>
+  <div class="empty-box">
+    <div class="loading-logo">
+      <svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><g clip-path="url(#ldagm)"><rect width="100" height="100" fill="url(#ldagb)"/><rect width="100" height="100" fill="url(#ldagg)"/><rect width="100" height="100" fill="url(#ldagr)"/><rect width="100" height="100" fill="url(#ldagy)"/></g></svg>
+      <span>Setup</span>
+    </div>
+    <h1 id="empty-title">No Antigravity activity found</h1>
+    <p id="empty-desc">Checked <code>~/.gemini/antigravity</code> for local session history. Pick your Antigravity data folder or preview with sample metrics.</p>
+    ${mode === 'desktop' ? `<div class="setup-actions">
+      <button id="btn-empty-folder" class="btn-primary" type="button">Choose Antigravity folder</button>
+      <button id="btn-empty-demo" class="btn-secondary" type="button">Preview with sample data</button>
+    </div>` : ''}
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <div class="bottom-actions">
-  <button id="share" type="button" title="Save or share this card as an image"><span>Share</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></button>
-  ${mode === 'desktop' ? '<button id="btn-phone" class="share-like" type="button" title="Send story cards to your phone via 10-minute private QR code"><span>Send to phone</span></button>' : ''}
+  ${mode === 'desktop' ? `<button id="btn-prev" class="dock-icon-btn" type="button" title="Previous card (Left arrow)" aria-label="Previous card"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>
+  <button id="btn-pause" class="dock-icon-btn" type="button" title="Pause / Resume auto-advance (Space)" aria-label="Pause or resume" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3" width="3" height="10" rx="0.8"/><rect x="9.5" y="3" width="3" height="10" rx="0.8"/></svg></button>
+  <button id="btn-next" class="dock-icon-btn" type="button" title="Next card (Right arrow)" aria-label="Next card"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></button>
+  <span class="dock-sep" aria-hidden="true"></span>
+  <button id="btn-redact" class="share-like" type="button" title="Hide real project folder names (Ctrl/Cmd + H)" aria-pressed="false"><span>Hide names</span></button>
+  <button id="btn-folder" class="share-like" type="button" title="Choose a different Antigravity data folder"><span>Folder</span></button>
+  <button id="btn-phone" class="share-like" type="button" title="Send story cards to your phone via 10-minute private QR code"><span>Send to phone</span></button>
+  <span class="dock-sep" aria-hidden="true"></span>` : ''}
+  <button id="share" type="button" title="Save or share this card as 1080x1920 PNG"><span>Share</span><svg width="22" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></button>
 </div>
 
 ${mode === 'desktop' ? `
@@ -130,7 +162,7 @@ const hr = h => ((h % 12) || 12) + (h < 12 ? ' AM' : ' PM');
 const dayFmt = s => s ? new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
 const pl = (n, one, many) => +n === 1 ? one : (many || one + 's');
 const pad = n => String(n).padStart(2, '0');
-const spark = (s = 26) => '<svg width="' + s + '" height="' + s + '" viewBox="-12 -12 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M0-10.5V10.5M-10.5 0H10.5M-4.6-4.6 4.6 4.6M-4.6 4.6 4.6-4.6"/></svg>';
+const spark = (s = 24) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 100 100" fill="currentColor" stroke="none" aria-hidden="true"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></svg>';
 const arrow = (w = 250) => '<svg width="' + w + '" height="14" viewBox="0 0 ' + w + ' 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 7h' + (w - 1) + 'M' + (w - 7) + ' 1l6 6-6 6"/></svg>';
 
 let redactNames = Boolean(DATA && DATA.redactedProjects);
@@ -322,9 +354,9 @@ const FS = \`#version 300 es
 precision highp float;
 uniform vec2 R; uniform float T, K, G; uniform int A, B;
 out vec4 o;
-const vec3 INK=vec3(.024,.035,.067), NAVY=vec3(.020,.090,.320), AZUR=vec3(.102,.427,1.000);
-const vec3 GBLU=vec3(.259,.522,.957), CYAN=vec3(.498,.690,1.000), VIO=vec3(.545,.431,1.000);
-const vec3 GRN=vec3(.204,.659,.325), ICE=vec3(.949,.969,1.000);
+const vec3 OBS=vec3(.031,.039,.059), NAVY=vec3(.051,.141,.420), AZUR=vec3(.169,.498,1.000);
+const vec3 CYAN=vec3(.498,.725,1.000), GRN=vec3(.204,.698,.384), AMB=vec3(.984,.737,.055);
+const vec3 COR=vec3(.918,.282,.224), VIO=vec3(.565,.388,.969), ICE=vec3(.957,.969,.988);
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
   return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+1.), f.x), f.y); }
@@ -338,37 +370,45 @@ float streak(float x, float e){ return pow(.5 + .5*sin(x), e); }
 vec3 s0(vec2 q, float t){
   vec2 w = flow(q*vec2(1.25,1.0) + vec2(.35,.15), t*.22, .52, 1.7);
   float f = sin(w.x*1.7 + w.y*1.15), g = sin(w.y*2.4 - w.x*.8 + f*1.6);
-  vec3 c = mix(NAVY*.7, VIO*.78, .5+.5*g);
-  c += CYAN * pow(max(0., 1. - abs(f + .28)*3.2), 3.) * .55;
-  float rib = smoothstep(.0, .55, f);
-  vec3 rc = mix(NAVY, AZUR, .5+.5*g);
-  rc = mix(rc, CYAN, smoothstep(.55, 1., f)*.85);
-  c = mix(c, rc, rib);
-  c += ICE * streak(w.x*4.2 + w.y*3.1 + g*2.2, 16.) * .32;
+  // ~60% Antigravity Blue majority, ~12% Coral Red + ~12% Amber Gold, ~8% Emerald + ~8% Violet
+  vec3 c = mix(NAVY*.85, AZUR*.95, .45 + .55*g);
+  c = mix(c, VIO*.72, smoothstep(.62, .96, q.x) * .42);
+  c = mix(c, GRN*.78, smoothstep(.78, .28, q.x) * smoothstep(.18, .65, q.y) * .28);
+  vec3 rc = mix(NAVY, AZUR, .55 + .45*g);
+  rc = mix(rc, COR*.95, smoothstep(.58, .92, q.x) * smoothstep(.25, .85, f) * .52);
+  rc = mix(rc, AMB*.95, smoothstep(.72, .98, f) * smoothstep(.42, .88, 1. - q.y*.6) * .45);
+  rc = mix(rc, CYAN, smoothstep(.58, 1., f) * .68);
+  c = mix(c, rc, smoothstep(.0, .56, f));
+  c += mix(COR, AMB, smoothstep(.35, .75, q.x)) * pow(max(0., 1. - abs(f + .24)*3.4), 3.0) * .42;
+  c += ICE * streak(w.x*4.2 + w.y*3.1 + g*2.2, 16.) * .28;
   float sh = smoothstep(1.62, .78, q.y + (1.-q.x)*.42);
-  return mix(NAVY*.28 + INK*.65, c, sh); }
+  return mix(OBS, c, sh); }
 vec3 s1(vec2 q, float t){
   vec2 w = flow(q + vec2(2.,.5), t*.2, .2, 1.25);
   float u = 1. - (w.y - .3*w.x + .24) / 1.6;
-  vec3 c = INK*.85;
-  c = mix(c, CYAN*.88, smoothstep(.52, .7, u));
-  c = mix(c, AZUR, smoothstep(.64, .84, u));
-  c = mix(c, GBLU, smoothstep(.8, 1.0, u));
-  c = mix(c, VIO*.85, smoothstep(.96, 1.22, u));
-  c += ICE * .22 * exp(-length(q - vec2(.95, .5))*3.);
+  vec3 c = OBS;
+  c = mix(c, NAVY*.95, smoothstep(.45, .60, u));
+  c = mix(c, AZUR, smoothstep(.55, .80, u));
+  c = mix(c, mix(GRN*.85, VIO*.85, .5 + .5*sin(w.x*2.4)), smoothstep(.78, .90, u) * .45);
+  c = mix(c, COR*.95, smoothstep(.86, 1.02, u) * smoothstep(.2, .85, q.x) * .78);
+  c = mix(c, AMB*.95, smoothstep(.93, 1.12, u) * (1. - smoothstep(.35, .85, q.x)*.45));
+  c += ICE * .22 * exp(-length(q - vec2(.92, .48))*3.);
   return c; }
 vec3 s2(vec2 q, float t){
   vec2 w = flow(q, t*.2, .035, 2.2);
   float v = w.y*.62 + w.x*.3;
-  vec3 c = mix(ICE, mix(ICE, CYAN, .35), smoothstep(.2, .55, v));
-  c = mix(c, INK*.7, smoothstep(.42, .74, v));
-  vec2 ce = vec2(.6 + .02*sin(t*.3), .62 + .02*cos(t*.24)), d = w - ce;
+  vec3 c = mix(ICE, mix(ICE, CYAN, .25), smoothstep(.2, .55, v));
+  c = mix(c, OBS, smoothstep(.42, .74, v));
+  vec2 ce = vec2(.65 + .02*sin(t*.3), .68 + .02*cos(t*.24)), d = w - ce;
   float r = length(d);
-  vec3 oc = mix(AZUR, VIO, .4);
-  oc = mix(oc, CYAN, smoothstep(.2, -.34, d.y + d.x*.45)*.75);
-  oc *= mix(1., .22, smoothstep(-.02, .36, d.y - d.x*.15));
+  vec3 oc = mix(NAVY, AZUR, smoothstep(.3, -.3, d.y));
+  oc = mix(oc, VIO*.85, smoothstep(.05, .36, d.x) * .42);
+  oc = mix(oc, GRN*.85, smoothstep(.1, -.32, d.x) * .35);
+  oc = mix(oc, COR*.95, smoothstep(.08, -.28, d.y) * smoothstep(-.05, .28, d.x) * .72);
+  oc = mix(oc, AMB*.95, smoothstep(.15, -.34, d.y) * (1. - smoothstep(-.1, .2, d.x)*.5) * .62);
+  oc *= mix(1., .16, smoothstep(-.02, .36, d.y - d.x*.15));
   c = mix(c, oc, smoothstep(.43, .2, r));
-  c += ICE * .14 * smoothstep(.12, .0, length(d + vec2(.12, .14)));
+  c += ICE * .15 * smoothstep(.12, .0, length(d + vec2(.12, .14)));
   return c; }
 vec3 s3(vec2 q, float t){
   vec2 ce = vec2(0.6019, 0.6111), d = flow(q, t*.2, .012, 4.) - ce;
@@ -376,44 +416,52 @@ vec3 s3(vec2 q, float t){
   float n = .5 + .5*sin(a*3. + t*.25 + 1.3*sin(a*5. - t*.2)), m = .5 + .5*sin(a - 2.2 + .5*sin(t*.1));
   float I = r > R0 ? exp(-(r - R0) * (3.2 + 7.*n)) : exp(-(R0 - r) * 46.);
   I *= .35 + .65*m;
-  vec3 c = mix(INK*.85, NAVY*.75, smoothstep(.2, 1.7, q.y));
-  c = mix(c, VIO*.8, smoothstep(.02, .3, I));
-  c = mix(c, NAVY*1.4, smoothstep(.2, .5, I));
-  c = mix(c, AZUR, smoothstep(.38, .68, I));
-  c = mix(c, CYAN, smoothstep(.6, .85, I));
-  c = mix(c, ICE, smoothstep(.82, 1., I));
+  float ang = .5 + .5*sin(a + t*.12);
+  vec3 c = mix(OBS, mix(NAVY, VIO*.35, ang), smoothstep(.2, 1.7, q.y)*.48);
+  c = mix(c, mix(COR*.78, VIO*.72, smoothstep(.2, .8, sin(a + .6)*.5 + .5)), smoothstep(.02, .28, I));
+  c = mix(c, AZUR, smoothstep(.20, .58, I));
+  c = mix(c, mix(AZUR, GRN*.85, .22), smoothstep(.46, .70, I));
+  c = mix(c, mix(AMB, COR, .5 + .5*cos(a)), smoothstep(.60, .82, I) * .55);
+  c = mix(c, CYAN, smoothstep(.74, .92, I));
+  c = mix(c, ICE, smoothstep(.88, 1., I));
   return c; }
 vec3 s4(vec2 q, float t){
   vec2 w = flow(mat2(.94, .34, -.34, .94) * q * vec2(1., .5) + vec2(.2, 0.), t*.2, .3, 1.5);
   float x = w.x*5.5 + 1.7*sin(w.y*1.9) - 2.1, f = .5 + .5*sin(x), g = .5 + .5*sin(w.y*1.5 + x*.35);
   float lit = smoothstep(-.3, .75, q.x + .12*sin(q.y*1.7 + 1.)) * (.6 + .4*smoothstep(1.78, .3, q.y));
-  vec3 fold = mix(NAVY*.9, VIO*.75, f);
-  fold = mix(fold, mix(GBLU, AZUR, g), smoothstep(.35, .9, f)*.9);
-  fold = mix(fold, CYAN, pow(f, 9.)*.8);
-  fold += ICE * pow(.5 + .5*sin(x + 2.5), 18.) * .42 + ICE * streak(x*2. + w.y*3., 22.) * .16;
-  return mix(INK*.85 + NAVY*.15, fold, lit); }
+  vec3 fold = mix(NAVY*.95, VIO*.65, f * .55);
+  fold = mix(fold, AZUR, smoothstep(.30, .88, f) * .9);
+  fold = mix(fold, GRN*.72, smoothstep(.25, .85, g) * smoothstep(.5, .95, 1. - q.y*.5) * .28);
+  fold = mix(fold, mix(COR*.9, AMB*.9, g), pow(f, 6.5) * .68);
+  fold = mix(fold, CYAN, pow(f, 10.) * .75);
+  fold += ICE * pow(.5 + .5*sin(x + 2.5), 18.) * .36 + ICE * streak(x*2. + w.y*3., 22.) * .14;
+  return mix(OBS, fold, lit); }
 vec3 s5(vec2 q, float t){
   vec2 d = q - vec2(.50, .58); float r = length(d), a = atan(d.y, d.x) + 1.5/(r*3. + .4) - t*.12;
   vec2 w = flow(vec2(cos(a), sin(a)) * r * 2.4, t*.2, .34, 1.9);
   float f = .5 + .5*sin(w.x*2.6 + w.y*1.9), g = .5 + .5*sin(w.y*3.1 - w.x*1.3 + f*2.);
-  vec3 c = mix(NAVY*.7, VIO*.85, g);
-  c = mix(c, GRN*.75, f*g*.45);
-  c = mix(c, mix(GBLU, AZUR, g), smoothstep(.45, .9, f));
-  c = mix(c, CYAN, smoothstep(.8, 1., f) * .85);
-  c += ICE * streak(w.x*5. + w.y*3. + g*3., 14.) * .3;
-  c = mix(c, mix(CYAN, ICE, .5), exp(-r*13.) * .82);
-  c += ICE * streak(w.x*7. - w.y*4. + f*4., 20.) * .2;
+  float qang = atan(d.y, d.x);
+  vec3 c = mix(NAVY*.9, AZUR, .45 + .55*f);
+  c = mix(c, COR*.92, smoothstep(.35, .95, sin(qang + 0.5)*.5 + .5) * .52);
+  c = mix(c, AMB*.92, smoothstep(.40, .95, cos(qang - 0.9)*.5 + .5) * .48);
+  c = mix(c, GRN*.82, smoothstep(.55, .98, sin(qang + 2.4)*.5 + .5) * .32);
+  c = mix(c, VIO*.82, smoothstep(.55, .98, cos(qang + 2.1)*.5 + .5) * .30);
+  c += ICE * streak(w.x*5. + w.y*3. + g*3., 14.) * .26;
+  c = mix(c, mix(CYAN, ICE, .55), exp(-r*13.) * .84);
+  c += ICE * streak(w.x*7. - w.y*4. + f*4., 20.) * .18;
   float fall = smoothstep(.72, .2, r) * smoothstep(1.2, .78, q.y);
-  return mix(INK*.85 + NAVY*.15, c, fall); }
+  return mix(OBS, c, fall); }
 vec3 s6(vec2 q, float t){
   vec2 w = flow(mat2(.8, -.6, .6, .8) * q * 1.15 + vec2(1.7,.4), t*.2, .5, 1.6);
   float f = .5 + .5*sin(w.x*1.6 + w.y*1.2), g = .5 + .5*sin(w.y*2.2 - w.x + f*3.);
-  vec3 c = mix(VIO*.8, GBLU*.9, g);
-  c = mix(c, mix(NAVY, AZUR, g)*.95, smoothstep(.3, .8, f));
-  c += CYAN * pow(max(0., 1. - abs(f - .3)*4.), 3.) * .3;
-  c += ICE * streak(w.x*4. + w.y*3. + g*2., 18.) * .32;
+  vec3 c = mix(NAVY*.95, AZUR, .4 + .6*g);
+  c = mix(c, VIO*.75, smoothstep(.5, .95, q.x) * .36);
+  c = mix(c, GRN*.78, smoothstep(.6, .15, q.x) * smoothstep(.2, .65, f) * .30);
+  c = mix(c, mix(COR*.92, AMB*.92, smoothstep(.1, .85, q.x)), smoothstep(.42, .88, f) * .56);
+  c += CYAN * pow(max(0., 1. - abs(f - .3)*4.), 3.) * .34;
+  c += ICE * streak(w.x*4. + w.y*3. + g*2., 18.) * .28;
   float m = smoothstep(.74, .56, q.y + .05*sin(w.x*2.));
-  return mix(INK*.88 + NAVY*.08, c, m); }
+  return mix(OBS, c, m); }
 vec3 scene(int i, vec2 q, float t){
   if (i == 0) return s0(q, t); if (i == 1) return s1(q, t); if (i == 2) return s2(q, t); if (i == 3) return s3(q, t);
   if (i == 4) return s4(q, t); if (i == 5) return s5(q, t); return s6(q, t); }
@@ -620,13 +668,13 @@ async function renderCardPngCanvas() {
           x.textAlign = { start: 'left', middle: 'center', end: 'right' }[cs.textAnchor] || 'left';
           x.fillText(e.textContent, a('x'), a('y'));
         } else if (e.tagName === 'path') {
-          if (cs.fill && cs.fill !== 'none') { x.fillStyle = cs.fill; x.fill(new Path2D(e.getAttribute('d'))); }
-          if (x.lineWidth) x.stroke(new Path2D(e.getAttribute('d')));
+          if (cs.fill && cs.fill !== 'none') { x.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; x.fill(new Path2D(e.getAttribute('d'))); }
+          if (x.lineWidth && cs.stroke && cs.stroke !== 'none') x.stroke(new Path2D(e.getAttribute('d')));
         } else {
           x.beginPath();
           e.tagName === 'line' ? (x.moveTo(a('x1'), a('y1')), x.lineTo(a('x2'), a('y2'))) : x.arc(a('cx'), a('cy'), a('r'), 0, Math.PI * 2);
-          if (cs.fill && cs.fill !== 'none') { x.fillStyle = cs.fill; x.fill(); }
-          if (x.lineWidth) x.stroke();
+          if (cs.fill && cs.fill !== 'none') { x.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; x.fill(); }
+          if (x.lineWidth && cs.stroke && cs.stroke !== 'none') x.stroke();
         }
       }
       x.restore();
@@ -660,7 +708,8 @@ document.getElementById('share')?.addEventListener('click', async () => {
   const out = await renderCardPngCanvas();
   const fileName = 'antigravity-wrapped-' + DATA.year + '-' + pad(cur + 1) + '.png';
   if (APP_MODE === 'desktop' && window.antigravityWrapped?.savePng) {
-    window.antigravityWrapped.savePng({ dataUrl: out.toDataURL('image/png'), defaultFileName: fileName });
+    const res = await window.antigravityWrapped.savePng({ dataUrl: out.toDataURL('image/png'), defaultFileName: fileName });
+    if (res && res.saved) showToast('Saved ' + fileName);
     return;
   }
   out.toBlob(async b => {
@@ -713,26 +762,96 @@ document.getElementById('btn-qr-close')?.addEventListener('click', async () => {
   document.getElementById('qr-dialog')?.close();
 });
 
+const loadingWrap = document.getElementById('loading-wrap');
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function showToast(msg) {
+  if (!toastEl) return;
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+const SAMPLE_PREVIEW_STATS = {
+  schemaVersion: 1, year: 2026, availableYears: [2026, 2025], timeZone: 'America/Los_Angeles', redactedProjects: false,
+  totals: { sessions: 412, userPrompts: 3180, modelResponses: 4920, inputTokens: 142500000, cacheReadTokens: 4850000000, outputTokens: 68400000, totalTokens: 5060900000, cacheHitRate: 97.1, totalToolCalls: 48920, subagentSessions: 146, maxNestingDepth: 3 },
+  topProjects: [{ name: 'orbital-studio', sessions: 124 }, { name: 'nebula-api', sessions: 88 }, { name: 'launch-deck', sessions: 64 }, { name: 'design-tokens', sessions: 41 }, { name: 'cli-toolkit', sessions: 29 }],
+  topTools: [{ name: 'run_command', count: 14820 }, { name: 'view_file', count: 10940 }, { name: 'edit_file', count: 8410 }, { name: 'grep_search', count: 6120 }],
+  toolCategories: [{ category: 'Reading & Search', count: 19200, percentage: 39.2 }],
+  activity: { activeDays: 164, longestStreak: 38, currentStreak: 12, peakHour: 22, peakWeekday: 'Thu', busiestDay: { date: '2026-10-14', prompts: 94 }, hourlyPrompts: [110,64,28,12,8,14,42,95,140,190,215,185,170,205,224,198,182,165,154,178,240,310,386,270] },
+  marathon: { steps: 248 },
+  aura: { id: 'swarm-conductor', name: 'The Swarm Conductor', subtitle: 'Orchestrating parallel agents like a symphony' },
+  sourceStatus: { dataFound: true }
+};
+
+function setPausedState(nextPaused) {
+  paused = Boolean(nextPaused);
+  const bp = document.getElementById('btn-pause');
+  if (bp) {
+    bp.setAttribute('aria-pressed', String(paused));
+    bp.innerHTML = paused
+      ? '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M4 3l9 5-9 5z"/></svg>'
+      : '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3" width="3" height="10" rx="0.8"/><rect x="9.5" y="3" width="3" height="10" rx="0.8"/></svg>';
+  }
+}
+
+function setRedactState(nextRedact) {
+  redactNames = Boolean(nextRedact);
+  const br = document.getElementById('btn-redact');
+  if (br) br.setAttribute('aria-pressed', String(redactNames));
+}
+
 async function loadDesktopStats(options) {
   if (!window.antigravityWrapped) return;
-  DATA = await window.antigravityWrapped.getStats(options || {});
+  if (loadingWrap) loadingWrap.hidden = false;
+  if (emptyWrap) emptyWrap.hidden = true;
+  try {
+    DATA = await window.antigravityWrapped.getStats(options || {});
+  } finally {
+    if (loadingWrap) loadingWrap.hidden = true;
+  }
   cur = -1;
   renderStory();
 }
 
-document.getElementById('btn-empty-folder')?.addEventListener('click', async () => {
+function openSamplePreview() {
+  if (loadingWrap) loadingWrap.hidden = true;
+  if (emptyWrap) emptyWrap.hidden = true;
+  DATA = SAMPLE_PREVIEW_STATS;
+  cur = -1;
+  renderStory();
+  showToast('Showing sample preview');
+}
+
+document.getElementById('btn-prev')?.addEventListener('click', () => go(cur - 1));
+document.getElementById('btn-next')?.addEventListener('click', () => go(cur + 1));
+document.getElementById('btn-pause')?.addEventListener('click', () => { setPausedState(!paused); showToast(paused ? 'Paused' : 'Playing'); });
+document.getElementById('btn-redact')?.addEventListener('click', () => {
+  setRedactState(!redactNames);
+  renderStory();
+  showToast(redactNames ? 'Project names hidden' : 'Project names visible');
+});
+const pickDesktopFolder = async () => {
   const picked = await window.antigravityWrapped?.selectDataDir();
   if (picked) await loadDesktopStats({ dataDir: picked, redactProjects: redactNames });
-});
+};
+document.getElementById('btn-folder')?.addEventListener('click', pickDesktopFolder);
+document.getElementById('btn-empty-folder')?.addEventListener('click', pickDesktopFolder);
+document.getElementById('btn-loading-folder')?.addEventListener('click', pickDesktopFolder);
+document.getElementById('btn-empty-demo')?.addEventListener('click', openSamplePreview);
+document.getElementById('btn-loading-demo')?.addEventListener('click', openSamplePreview);
 
 if (window.antigravityWrapped?.onMenuAction) {
   window.antigravityWrapped.onMenuAction(async (action) => {
     if (!action) return;
     if (action.type === 'toggle-redact') {
-      redactNames = !redactNames;
+      setRedactState(!redactNames);
       renderStory();
+      showToast(redactNames ? 'Project names hidden' : 'Project names visible');
     } else if (action.type === 'toggle-pause') {
-      paused = !paused;
+      setPausedState(!paused);
+      showToast(paused ? 'Paused' : 'Playing');
     } else if (action.type === 'set-year') {
       await loadDesktopStats({ year: action.year, redactProjects: redactNames });
     } else if (action.type === 'set-folder') {
@@ -750,7 +869,7 @@ addEventListener('keydown', e => {
   if (qrOpen) return;
   if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
-  else if (e.key === ' ') { e.preventDefault(); paused = !paused; }
+  else if (e.key === ' ') { e.preventDefault(); setPausedState(!paused); }
 });
 
 addEventListener('hashchange', async () => {

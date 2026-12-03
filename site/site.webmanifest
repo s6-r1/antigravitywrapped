@@ -4,8 +4,8 @@
   "description": "Your Antigravity year in review as shareable 9:16 story cards.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#060911",
-  "theme_color": "#060911",
+  "background_color": "#080a0f",
+  "theme_color": "#080a0f",
   "icons": [
     {
       "src": "./favicon.svg",

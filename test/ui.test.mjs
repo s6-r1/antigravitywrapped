@@ -72,5 +72,5 @@ test('renderWrappedHtml enforces strict zero-network CSP in standalone and deskt
 
   const demo = renderWrappedHtml(sample, { mode: 'demo', allowGoogleFonts: true });
   assert.ok(demo.includes('fonts.googleapis.com'));
-  assert.ok(demo.includes('Roboto+Flex'));
+  assert.ok(demo.includes('Google+Sans+Flex'));
 });

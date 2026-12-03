@@ -10,6 +10,14 @@ export function buildDeckStyles(options = {}) {
   const localFontFaces = options.localFonts
     ? `
 @font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 75% 135%;
+  font-display: swap;
+  src: url('./fonts/google-sans-flex-latin.woff2') format('woff2');
+}
+@font-face {
   font-family: 'Roboto Flex';
   font-style: normal;
   font-weight: 200 900;
@@ -29,21 +37,24 @@ export function buildDeckStyles(options = {}) {
 
   const fontStack =
     options.allowGoogleFonts || options.localFonts
-      ? "'Roboto Flex', 'Google Sans', system-ui, -apple-system, sans-serif"
-      : "'Google Sans', 'Roboto Flex', 'Segoe UI Variable Display', 'SF Pro Display', system-ui, -apple-system, sans-serif";
+      ? "'Google Sans Flex', 'Google Sans', 'Roboto Flex', system-ui, -apple-system, sans-serif"
+      : "'Google Sans Flex', 'Google Sans', 'Roboto Flex', 'Segoe UI Variable Display', 'SF Pro Display', system-ui, -apple-system, sans-serif";
 
   return `
 ${localFontFaces}
 :root {
-  --page: #060911;
-  --card: #0c101a;
-  --ice: #f2f7ff;
-  --ink: #0a0f1c;
-  --azure: #1a6dff;
+  --page: #080a0f;
+  --card: #0e1118;
+  --ice: #f4f7fc;
+  --ink: #0a0f18;
+  --azure: #2b7fff;
   --cyan: #7fb0ff;
+  --green: #34a853;
+  --amber: #fbbc04;
+  --coral: #ea4335;
   --violet: #8b6eff;
-  --muted: rgba(242, 247, 255, 0.74);
-  --line: rgba(242, 247, 255, 0.28);
+  --muted: rgba(244, 247, 252, 0.76);
+  --line: rgba(244, 247, 252, 0.24);
   --font-ui: ${fontStack};
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: dark;
@@ -51,13 +62,16 @@ ${localFontFaces}
 
 @supports (color: oklch(0.5 0.1 255)) {
   :root {
-    --page: oklch(0.12 0.018 260);
-    --card: oklch(0.15 0.022 260);
-    --ice: oklch(0.97 0.015 255);
-    --ink: oklch(0.14 0.028 262);
-    --azure: oklch(0.56 0.225 260);
-    --cyan: oklch(0.75 0.13 256);
-    --violet: oklch(0.62 0.205 282);
+    --page: oklch(0.13 0.01 255);
+    --card: oklch(0.17 0.012 255);
+    --ice: oklch(0.97 0.008 255);
+    --ink: oklch(0.14 0.02 258);
+    --azure: oklch(0.60 0.21 258);
+    --cyan: oklch(0.76 0.12 254);
+    --green: oklch(0.66 0.17 148);
+    --amber: oklch(0.82 0.17 82);
+    --coral: oklch(0.63 0.21 28);
+    --violet: oklch(0.62 0.20 282);
   }
 }
 
@@ -256,40 +270,83 @@ body {
   outline-offset: -16px;
 }
 
-/* Minimal bottom action bar centered below the 1080x1920 stage */
+/* Floating bottom dock below 1080x1920 stage */
 .bottom-actions {
   position: fixed;
   z-index: 10;
   left: 50%;
-  bottom: max(10px, env(safe-area-inset-bottom));
+  bottom: max(12px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(14 17 24 / 0.82);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 #share, .share-like {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 8px;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 10px;
   border: 0;
-  background: none;
+  border-radius: 999px;
+  background: transparent;
   color: var(--ice);
-  font: 400 13px/1 var(--font-ui);
-  letter-spacing: 0.02em;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+#share:hover, .share-like:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.share-like[aria-pressed="true"] {
+  background: rgb(43 127 255 / 0.24);
+  color: #fff;
 }
 
 #share span, .share-like span {
-  padding-bottom: 5px;
-  border-bottom: 1px solid rgba(242, 247, 255, 0.48);
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgb(244 247 252 / 0.35);
 }
 
-#share:hover span, .share-like:hover span {
-  border-color: var(--ice);
+.bottom-actions .dock-sep {
+  width: 1px;
+  height: 18px;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.dock-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ice);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.dock-icon-btn:hover {
+  background: rgb(255 255 255 / 0.12);
 }
 
 .shot .bottom-actions {
@@ -433,29 +490,128 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
 }
 .qr-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
 
-/* Empty state when no local Antigravity logs exist */
-.empty-wrap {
+/* Loading & empty setup overlays */
+.loading-wrap, .empty-wrap {
   position: fixed;
   inset: 0;
-  z-index: 9;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: var(--page);
+  background: radial-gradient(circle at 65% 24%, rgb(43 127 255 / 0.18), transparent 52%), var(--page);
 }
-.empty-box {
-  max-width: 520px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 32px 0;
+.loading-box, .empty-box {
+  width: 100%;
+  max-width: 500px;
+  padding: 36px 32px;
+  border-radius: 20px;
+  background: rgb(14 17 24 / 0.92);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 32px 80px rgb(0 0 0 / 0.6);
 }
-.empty-box h1 { font-size: 38px; font-weight: 300; letter-spacing: -0.04em; }
-.empty-box p { margin-top: 14px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.loading-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.loading-logo svg {
+  animation: agPulse 2.2s ease-in-out infinite;
+}
+@keyframes agPulse {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+.loading-box h1, .empty-box h1 { font-size: 32px; font-weight: 400; letter-spacing: -0.03em; line-height: 1.15; }
+.loading-box p, .empty-box p { margin-top: 12px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+.loading-bar {
+  margin-top: 24px;
+  height: 3px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  overflow: hidden;
+  position: relative;
+}
+.loading-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  border-radius: 999px;
+  background: linear-gradient(90deg in oklch, #2b7fff, #ea4335, #fbbc04, #34a853, #2b7fff);
+  animation: agSlide 1.35s ease-in-out infinite;
+}
+@keyframes agSlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(240%); }
+}
+.setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #2b7fff;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn-primary:hover { background: #418dff; }
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  color: var(--ice);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.btn-secondary:hover { background: rgb(255 255 255 / 0.14); }
+.toast {
+  position: fixed;
+  z-index: 30;
+  top: 20px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgb(14 17 24 / 0.94);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  color: var(--ice);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
 
 @media (forced-colors: active) {
-  #stage, dialog.qr-modal { border: 1px solid CanvasText; }
-  #share, .share-like { color: ButtonText; }
+  #stage, dialog.qr-modal, .loading-box, .empty-box { border: 1px solid CanvasText; }
+  #share, .share-like, .btn-primary, .btn-secondary { color: ButtonText; }
 }
 `;
 }

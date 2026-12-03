@@ -80,13 +80,16 @@ function buildHashLink(stats, redactProjects) {
 }
 
 function createMainWindow() {
+  const iconFile = process.platform === 'win32' ? 'icon.ico' : 'icon.png';
+  const iconPath = path.join(__dirname, 'assets', iconFile);
   const win = new BrowserWindow({
     width: 1120,
     height: 860,
     minWidth: 680,
     minHeight: 640,
-    backgroundColor: '#060911',
+    backgroundColor: '#080a0f',
     title: 'Antigravity Wrapped',
+    icon: fs.existsSync(iconPath) ? iconPath : undefined,
     autoHideMenuBar: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -201,7 +204,7 @@ app.whenReady().then(() => {
 
     const fontsDir = path.join(__dirname, 'renderer', 'fonts');
     phoneFontCache = new Map();
-    for (const fileName of ['roboto-flex-latin.woff2', 'google-sans-latin.woff2']) {
+    for (const fileName of ['google-sans-flex-latin.woff2', 'roboto-flex-latin.woff2', 'google-sans-latin.woff2']) {
       const fullPath = path.join(fontsDir, fileName);
       if (fs.existsSync(fullPath)) {
         phoneFontCache.set(`/w/fonts/${fileName}`, fs.readFileSync(fullPath));
