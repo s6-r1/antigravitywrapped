@@ -20,7 +20,7 @@
     "./core": "./src/core/index.mjs"
   },
   "scripts": {
-    "test": "node --test test",
+    "test": "node --test test/core.test.mjs test/security.test.mjs test/ui.test.mjs",
     "start": "node ./bin/cli.mjs",
     "build:site": "node ./scripts/build-site.mjs",
     "build:desktop": "node ./desktop/build-renderer.mjs",
