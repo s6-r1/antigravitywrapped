@@ -7,7 +7,7 @@
 <title>Antigravity Wrapped · Interactive Demo</title>
 <meta name="description" content="Interactive 9:16 Antigravity Wrapped 2026 demo — tap through seven WebGL2 story cards or hydrate locally from a private #d= link.">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://yvs1n.github.io/antigravitywrapped/demo.html">
+<link rel="canonical" href="https://antigravitywrapped.pages.dev/demo.html">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -522,6 +522,22 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
   0% { transform: translateX(-110%); }
   100% { transform: translateX(240%); }
 }
+.setup-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  font-size: 13.5px;
+  color: var(--ice);
+  cursor: pointer;
+  user-select: none;
+}
+.setup-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: #2b7fff;
+  cursor: pointer;
+}
 .setup-actions {
   display: flex;
   flex-wrap: wrap;
@@ -594,8 +610,8 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
   <div class="grain" aria-hidden="true"></div>
   <div id="bars" aria-hidden="true"></div>
   <div class="frame" aria-hidden="true"><span id="mark"></span><span id="folio"></span></div>
-  <p class="credit site" id="site"><b>yassinr.me</b><i></i></p>
-  <p class="credit" id="credit"><i></i><span>inspired by <b>potakaaa</b></span></p>
+  <p class="credit site" id="site"><b>antigravitywrapped.pages.dev</b><i></i></p>
+  <p class="credit" id="credit"><i></i><span><b>yassinr.me</b> · inspired by <b>potakaaa</b></span></p>
   <button class="nav prev" type="button" aria-label="Previous card"></button>
   <button class="nav next" type="button" aria-label="Next card"></button>
 </main>
@@ -609,6 +625,7 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
     <h1 id="loading-title">Scanning your Antigravity year…</h1>
     <p id="loading-desc">Reading timestamps, token counts, and workspace basenames from <code>~/.gemini/antigravity</code>. Prompts and code stay untouched.</p>
     <div class="loading-bar" aria-hidden="true"></div>
+    <label class="setup-check"><input type="checkbox" id="chk-loading-redact"><span>Anonymize project names (<code>Project A</code>, <code>Project B</code>…) before scanning &amp; exporting</span></label>
     <div class="setup-actions">
       <button id="btn-loading-folder" class="btn-secondary" type="button">Choose folder…</button>
       <button id="btn-loading-demo" class="btn-secondary" type="button">Preview sample</button>
@@ -624,6 +641,7 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
     </div>
     <h1 id="empty-title">No Antigravity activity found</h1>
     <p id="empty-desc">Checked <code>~/.gemini/antigravity</code> for local session history. Pick your Antigravity data folder or preview with sample metrics.</p>
+    <label class="setup-check"><input type="checkbox" id="chk-empty-redact"><span>Anonymize project names (<code>Project A</code>, <code>Project B</code>…)</span></label>
     
   </div>
 </div>
@@ -660,7 +678,13 @@ const hr = h => ((h % 12) || 12) + (h < 12 ? ' AM' : ' PM');
 const dayFmt = s => s ? new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
 const pl = (n, one, many) => +n === 1 ? one : (many || one + 's');
 const pad = n => String(n).padStart(2, '0');
-const spark = (s = 24) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 100 100" fill="currentColor" stroke="none" aria-hidden="true"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></svg>';
+const spark = (s = 26) => '<svg data-ag-logo width="' + s + '" height="' + s + '" viewBox="0 0 100 100" fill="none" aria-hidden="true">'
+  + '<defs><clipPath id="mkagm"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></clipPath>'
+  + '<radialGradient id="mkagb" cx="50%" cy="88%" r="85%"><stop offset="0%" stop-color="#2b8cff"/><stop offset="100%" stop-color="#1a6dff"/></radialGradient>'
+  + '<radialGradient id="mkagg" cx="26%" cy="40%" r="46%"><stop offset="0%" stop-color="#34c759" stop-opacity=".95"/><stop offset="100%" stop-color="#34c759" stop-opacity="0"/></radialGradient>'
+  + '<radialGradient id="mkagy" cx="48%" cy="14%" r="36%"><stop offset="0%" stop-color="#fbbc04"/><stop offset="100%" stop-color="#fbbc04" stop-opacity="0"/></radialGradient>'
+  + '<radialGradient id="mkagr" cx="70%" cy="32%" r="42%"><stop offset="0%" stop-color="#ea4335" stop-opacity=".95"/><stop offset="100%" stop-color="#ea4335" stop-opacity="0"/></radialGradient></defs>'
+  + '<g clip-path="url(#mkagm)"><rect width="100" height="100" fill="url(#mkagb)"/><rect width="100" height="100" fill="url(#mkagg)"/><rect width="100" height="100" fill="url(#mkagr)"/><rect width="100" height="100" fill="url(#mkagy)"/></g></svg>';
 const arrow = (w = 250) => '<svg width="' + w + '" height="14" viewBox="0 0 ' + w + ' 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 7h' + (w - 1) + 'M' + (w - 7) + ' 1l6 6-6 6"/></svg>';
 
 let redactNames = Boolean(DATA && DATA.redactedProjects);
@@ -1394,6 +1418,7 @@ function go(n) {
   stage.classList.toggle('lt', !!META[cur].lt);
   folio.textContent = pad(cur + 1) + ' / ' + pad(cards.length);
   countUp(cards[cur]);
+  schedulePrewarm();
   if (APP_MODE !== 'desktop' && !location.hash.includes('d=')) {
     history.replaceState(null, '', location.pathname + location.search + '#' + (n + 1));
   }
@@ -1483,6 +1508,18 @@ async function renderCardPngCanvas() {
     for (const svg of root.querySelectorAll('svg')) {
       const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = r.width / s / vb.width;
       x.save(); x.translate(X(r), Yy(r)); x.scale(k, k); x.translate(-vb.x, -vb.y);
+      if (svg.hasAttribute('data-ag-logo')) {
+        const agPath = new Path2D('M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z');
+        x.save();
+        x.clip(agPath);
+        const gb = x.createRadialGradient(50, 88, 0, 50, 88, 85); gb.addColorStop(0, '#2b8cff'); gb.addColorStop(1, '#1a6dff'); x.fillStyle = gb; x.fillRect(0, 0, 100, 100);
+        const gg = x.createRadialGradient(26, 40, 0, 26, 40, 46); gg.addColorStop(0, 'rgba(52,199,89,0.95)'); gg.addColorStop(1, 'rgba(52,199,89,0)'); x.fillStyle = gg; x.fillRect(0, 0, 100, 100);
+        const gr = x.createRadialGradient(70, 32, 0, 70, 32, 42); gr.addColorStop(0, 'rgba(234,67,53,0.95)'); gr.addColorStop(1, 'rgba(234,67,53,0)'); x.fillStyle = gr; x.fillRect(0, 0, 100, 100);
+        const gy = x.createRadialGradient(48, 14, 0, 48, 14, 36); gy.addColorStop(0, '#fbbc04'); gy.addColorStop(1, 'rgba(251,188,4,0)'); x.fillStyle = gy; x.fillRect(0, 0, 100, 100);
+        x.restore();
+        x.restore();
+        continue;
+      }
       for (const e of svg.querySelectorAll('line,circle,path,text')) {
         const cs = getComputedStyle(e), a = n => +e.getAttribute(n);
         x.strokeStyle = /current/i.test(cs.stroke) ? cs.color : cs.stroke;
@@ -1521,6 +1558,33 @@ async function renderCardPngCanvas() {
   return out;
 }
 
+function canvasToPngFile(canvas, fileName) {
+  const dataUrl = canvas.toDataURL('image/png');
+  const b64 = dataUrl.slice('data:image/png;base64,'.length);
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new File([bytes], fileName, { type: 'image/png' });
+}
+
+let prewarmedShare = null;
+let prewarmTimer = null;
+function schedulePrewarm() {
+  if (APP_MODE === 'desktop' || !DATA || !cards.length) return;
+  if (prewarmTimer) clearTimeout(prewarmTimer);
+  const targetIdx = cur;
+  const targetRedact = redactNames;
+  prewarmTimer = setTimeout(async () => {
+    if (cur !== targetIdx || redactNames !== targetRedact || !DATA) return;
+    try {
+      const canvas = await renderCardPngCanvas();
+      if (cur !== targetIdx || redactNames !== targetRedact) return;
+      const fileName = 'antigravity-wrapped-' + DATA.year + '-' + pad(targetIdx + 1) + '.png';
+      prewarmedShare = { key: targetIdx + ':' + targetRedact, file: canvasToPngFile(canvas, fileName) };
+    } catch {}
+  }, 550);
+}
+
 document.querySelector('.nav.prev')?.addEventListener('pointerdown', () => { downAt = performance.now(); held = true; });
 document.querySelector('.nav.next')?.addEventListener('pointerdown', () => { downAt = performance.now(); held = true; });
 addEventListener('pointerup', () => { held = false; });
@@ -1529,21 +1593,43 @@ document.querySelector('.nav.next')?.addEventListener('click', () => { if (perfo
 
 document.getElementById('share')?.addEventListener('click', async () => {
   if (!DATA) return;
-  const out = await renderCardPngCanvas();
+  const key = cur + ':' + redactNames;
   const fileName = 'antigravity-wrapped-' + DATA.year + '-' + pad(cur + 1) + '.png';
+
+  // Use pre-warmed PNG File immediately inside click handler so iOS Safari / Android Chrome preserve user gesture for navigator.share
+  if (APP_MODE !== 'desktop' && prewarmedShare && prewarmedShare.key === key && navigator.share) {
+    const f = prewarmedShare.file;
+    try {
+      if (!navigator.canShare || navigator.canShare({ files: [f] })) {
+        await navigator.share({ files: [f], title: 'Antigravity Wrapped ' + DATA.year });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+
+  const out = await renderCardPngCanvas();
   if (APP_MODE === 'desktop' && window.antigravityWrapped?.savePng) {
     const res = await window.antigravityWrapped.savePng({ dataUrl: out.toDataURL('image/png'), defaultFileName: fileName });
     if (res && res.saved) showToast('Saved ' + fileName);
     return;
   }
-  out.toBlob(async b => {
-    if (!b) return;
-    const f = new File([b], fileName, { type: 'image/png' });
-    try { if (navigator.canShare && navigator.canShare({ files: [f] })) return await navigator.share({ files: [f], title: 'Antigravity Wrapped ' + DATA.year }); }
-    catch (e) { if (e.name === 'AbortError') return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  }, 'image/png');
+
+  const f = canvasToPngFile(out, fileName);
+  prewarmedShare = { key, file: f };
+  try {
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [f] }))) {
+      await navigator.share({ files: [f], title: 'Antigravity Wrapped ' + DATA.year });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  if (!window.isSecureContext) showToast('Saved PNG — open via HTTPS QR for native OS share');
+  else showToast('Saved ' + fileName);
 });
 
 let qrTimer = null;
@@ -1551,8 +1637,16 @@ async function openPhoneShareModal() {
   if (!DATA || !window.antigravityWrapped?.startPhoneShare) return;
   const res = await window.antigravityWrapped.startPhoneShare({ stats: DATA, redactProjects: redactNames });
   const dlg = document.getElementById('qr-dialog');
-  document.getElementById('qr-svg-wrap').innerHTML = res.qrSvg;
-  document.getElementById('qr-url').textContent = res.url;
+  let useLan = false;
+  const applyQrMode = () => {
+    document.getElementById('qr-svg-wrap').innerHTML = useLan ? res.lanQrSvg : res.qrSvg;
+    document.getElementById('qr-url').textContent = useLan ? res.lanUrl : res.hashLink;
+    document.getElementById('qr-url').style.display = useLan ? 'block' : 'none';
+    document.getElementById('btn-qr-mode').innerHTML = useLan ? '<span>Use HTTPS OS-share QR</span>' : '<span>Use local Wi-Fi QR</span>';
+    document.getElementById('qr-countdown').innerHTML = useLan
+      ? 'Scan on the same Wi-Fi · auto-deletes in <b>' + document.getElementById('qr-countdown').dataset.t + '</b>'
+      : 'Zero-server HTTPS link · native OS Share Sheet ready';
+  };
   document.getElementById('qr-copy-status').textContent = '';
 
   if (qrTimer) clearInterval(qrTimer);
@@ -1560,18 +1654,23 @@ async function openPhoneShareModal() {
     const leftSec = Math.max(0, Math.ceil((res.expiresAtMs - Date.now()) / 1000));
     const mm = String(Math.floor(leftSec / 60)).padStart(2, '0');
     const ss = String(leftSec % 60).padStart(2, '0');
-    document.getElementById('qr-countdown').innerHTML = leftSec > 0
-      ? 'Scan on the same Wi-Fi · auto-deletes in <b>' + mm + ':' + ss + '</b>'
-      : 'Session expired &amp; wiped.';
+    document.getElementById('qr-countdown').dataset.t = mm + ':' + ss;
+    if (useLan) {
+      document.getElementById('qr-countdown').innerHTML = leftSec > 0
+        ? 'Scan on the same Wi-Fi · auto-deletes in <b>' + mm + ':' + ss + '</b>'
+        : 'Session expired &amp; wiped.';
+    }
     if (leftSec === 0 && qrTimer) { clearInterval(qrTimer); qrTimer = null; }
   };
   updateCountdown();
+  applyQrMode();
   qrTimer = setInterval(updateCountdown, 1000);
 
+  document.getElementById('btn-qr-mode').onclick = () => { useLan = !useLan; applyQrMode(); };
   document.getElementById('btn-qr-copy-link').onclick = async () => {
     try {
       await navigator.clipboard.writeText(res.hashLink);
-      document.getElementById('qr-copy-status').textContent = 'Copied private #link';
+      document.getElementById('qr-copy-status').textContent = 'Copied private HTTPS #link';
     } catch {
       document.getElementById('qr-copy-status').textContent = 'Copy unavailable';
     }
@@ -1624,7 +1723,14 @@ function setRedactState(nextRedact) {
   redactNames = Boolean(nextRedact);
   const br = document.getElementById('btn-redact');
   if (br) br.setAttribute('aria-pressed', String(redactNames));
+  const c1 = document.getElementById('chk-loading-redact');
+  const c2 = document.getElementById('chk-empty-redact');
+  if (c1) c1.checked = redactNames;
+  if (c2) c2.checked = redactNames;
 }
+
+document.getElementById('chk-loading-redact')?.addEventListener('change', (e) => setRedactState(e.target.checked));
+document.getElementById('chk-empty-redact')?.addEventListener('change', (e) => setRedactState(e.target.checked));
 
 async function loadDesktopStats(options) {
   if (!window.antigravityWrapped) return;

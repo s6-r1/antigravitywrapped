@@ -550,6 +550,22 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
   0% { transform: translateX(-110%); }
   100% { transform: translateX(240%); }
 }
+.setup-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  font-size: 13.5px;
+  color: var(--ice);
+  cursor: pointer;
+  user-select: none;
+}
+.setup-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: #2b7fff;
+  cursor: pointer;
+}
 .setup-actions {
   display: flex;
   flex-wrap: wrap;

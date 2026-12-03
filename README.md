@@ -4,7 +4,7 @@
 
 100% local-first, zero-telemetry desktop app (Windows, macOS, Linux) and zero-dependency CLI. Inspired by [Claude Wrapped](https://github.com/potakaaa/claude-wrapped) by **Rald Helbiro (`potakaaa`)**, re-engineered for Antigravity with a Google/Antigravity OKLCH visual system.
 
-[**Live Website & Interactive Demo →**](https://yvs1n.github.io/antigravitywrapped/)
+[**Live Website & Interactive Demo →**](https://antigravitywrapped.pages.dev/)
 
 ---
 
@@ -86,7 +86,7 @@ npm run dist:linux  # Linux (.AppImage + .deb)
 
 ## Public Website & Live Demo
 
-- Live site: `https://yvs1n.github.io/antigravitywrapped/`
+- Live site: `https://antigravitywrapped.pages.dev/` (also mirrored on GitHub Pages)
 - `site/index.html` — Landing page & download guide (`Roboto Flex` + `Google Sans`)
 - `site/demo.html` — Interactive story-card demo powered by synthetic sample data (and `#d=` private URL hydration)
 - Rebuild `site/demo.html` anytime with: `npm run build:site`

@@ -75,7 +75,7 @@ function buildHashLink(stats, redactProjects) {
   };
   const deflated = zlib.deflateRawSync(Buffer.from(JSON.stringify(compact), 'utf8'));
   const b64url = deflated.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const baseUrl = process.env.WRAPPED_PUBLIC_URL || 'https://yvs1n.github.io/antigravitywrapped/demo.html';
+  const baseUrl = process.env.WRAPPED_PUBLIC_URL || 'https://antigravitywrapped.pages.dev/demo.html';
   return `${baseUrl}#d=${b64url}`;
 }
 
@@ -247,20 +247,27 @@ app.whenReady().then(() => {
     const address = phoneServer.address();
     const port = typeof address === 'object' && address ? address.port : 0;
     const lanIp = getLanIpAddress();
-    const url = `http://${lanIp}:${port}/w/${phoneToken}`;
-    const qrSvg = await QRCode.toString(url, {
+    const lanUrl = `http://${lanIp}:${port}/w/${phoneToken}`;
+    const hashLink = buildHashLink(stats, redact);
+    const qrOpts = {
       type: 'svg',
       margin: 1,
-      color: { dark: '#f2f7ff', light: '#0c101a' },
-    });
+      color: { dark: '#f4f7fc', light: '#0e1118' },
+    };
+    const [qrSvg, lanQrSvg] = await Promise.all([
+      QRCode.toString(hashLink, qrOpts),
+      QRCode.toString(lanUrl, qrOpts),
+    ]);
     const expiresAtMs = Date.now() + PHONE_SHARE_TTL_MS;
     phoneTimer = setTimeout(stopPhoneShareServer, PHONE_SHARE_TTL_MS);
 
     return {
-      url,
+      url: hashLink,
       qrSvg,
+      lanUrl,
+      lanQrSvg,
       expiresAtMs,
-      hashLink: buildHashLink(stats, redact),
+      hashLink,
     };
   });
 

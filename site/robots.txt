@@ -19,4 +19,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://yvs1n.github.io/antigravitywrapped/sitemap.xml
+Sitemap: https://antigravitywrapped.pages.dev/sitemap.xml
