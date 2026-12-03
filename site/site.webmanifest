@@ -1,0 +1,21 @@
+{
+  "name": "Antigravity Wrapped",
+  "short_name": "AG Wrapped",
+  "description": "Your Antigravity year in review as shareable 9:16 story cards.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060911",
+  "theme_color": "#060911",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

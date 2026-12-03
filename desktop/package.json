@@ -1,0 +1,56 @@
+{
+  "name": "antigravity-wrapped-desktop",
+  "version": "0.1.0",
+  "description": "Cross-platform privacy-first desktop app for Antigravity Wrapped.",
+  "main": "main.cjs",
+  "license": "MIT",
+  "scripts": {
+    "build:renderer": "node ./build-renderer.mjs",
+    "start": "npm run build:renderer && electron .",
+    "dist:win": "npm run build:renderer && electron-builder --publish=never --win",
+    "dist:mac": "npm run build:renderer && electron-builder --publish=never --mac",
+    "dist:linux": "npm run build:renderer && electron-builder --publish=never --linux"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "dev.antigravity.wrapped",
+    "productName": "Antigravity Wrapped",
+    "directories": {
+      "output": "../dist-desktop"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "renderer/**/*",
+      "core-bundle/**/*",
+      "ui-bundle/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "linux": {
+      "category": "Development",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    }
+  }
+}

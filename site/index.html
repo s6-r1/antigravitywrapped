@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Antigravity Wrapped 2026 · Your Antigravity year in review</title>
+<meta name="description" content="Spotify Wrapped for Antigravity. Your 2026 prompts, tokens, cache efficiency, subagent swarms, peak hour, top projects and coding aura as 9:16 story cards. Runs locally, nothing uploaded.">
+<meta name="author" content="Yassin Ragab (yassinr.me)">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#060911">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Antigravity Wrapped">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Antigravity Wrapped 2026 · Your Antigravity year in review">
+<meta property="og:description" content="Your year in Antigravity as story cards you can post. Prompts, tokens, cache efficiency, subagent swarms, peak hour and your coding aura. Runs locally, nothing uploaded.">
+<meta property="og:image" content="./og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Antigravity Wrapped story cards on an electric azure liquid-silk gradient">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Antigravity Wrapped 2026 · Your Antigravity year in review">
+<meta name="twitter:description" content="Your year in Antigravity as story cards you can post. Runs locally, nothing uploaded.">
+<meta name="twitter:image" content="./og.png">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Roboto+Flex:opsz,wdth,wght@8..144,64..150,200..900&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"Antigravity Wrapped","inLanguage":"en","author":{"@type":"Person","name":"Yassin Ragab","url":"https://yassinr.me"}},
+{"@type":"SoftwareApplication","name":"Antigravity Wrapped","description":"A Spotify-Wrapped-style year in review for Antigravity, built from local metadata and exported as 9:16 story cards.","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","isAccessibleForFree":true,"license":"https://opensource.org/licenses/MIT"}
+]}
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060911;
+  --card:#0c101a;
+  --ice:#F2F7FF;
+  --muted:rgba(242,247,255,.72);
+  --line:rgba(242,247,255,.26);
+  --cyan:#7FB0FF;
+  --azure:#1A6DFF;
+  --violet:#8B6EFF;
+  --gut:clamp(20px,5.8vw,84px);
+  --font:'Roboto Flex','Google Sans',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font:300 16px/1.6 var(--font);font-variation-settings:'wdth' 120;color:var(--ice);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+
+/* Fixed silk canvas behind hero and footer; middle sections are solid obsidian */
+#silk{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;display:block}
+.nogl #silk{display:none}
+.nogl body{background:linear-gradient(200deg,transparent 40%,var(--bg) 78%),conic-gradient(from 200deg at 74% 26%,#051752,#1a6dff 22%,#7fb0ff 34%,#8b6eff 52%,#060911 70%,#051752) fixed}
+.grain{position:fixed;inset:0;z-index:9;pointer-events:none;background-size:256px 256px}
+main,footer,header{position:relative;z-index:1}
+.solid{background:var(--bg)}
+.wrap{padding-left:var(--gut);padding-right:var(--gut)}
+.cap{display:flex;align-items:center;gap:16px;font-size:clamp(13px,1.1vw,15px);font-weight:400;color:var(--muted)}
+.cap span{white-space:nowrap}
+.cap svg{flex:0 1 auto;min-width:0}
+.t{font-weight:300;letter-spacing:-.045em;line-height:.98}
+.link{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:400;font-size:14px}
+.link span{padding-bottom:4px;border-bottom:1px solid var(--line);transition:border-color .2s}
+.link:hover span{border-color:var(--ice)}
+.link svg{transition:transform .25s}.link:hover svg{transform:translateX(4px)}
+
+.cmd{display:flex;align-items:center;gap:16px;min-width:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:56px}
+.cmd code{flex:1;min-width:0;overflow-x:auto;white-space:pre;font:400 clamp(12px,1.1vw,15px)/1.7 var(--mono);padding:14px 0;scrollbar-width:none;color:var(--ice)}
+.cmd code::-webkit-scrollbar{display:none}
+.cmd button{flex:none;min-width:64px;min-height:44px;border:0;background:none;color:var(--muted);font:400 12.5px/1 var(--font);text-align:right;cursor:pointer;transition:color .2s}
+.cmd button:hover,.cmd button.ok{color:var(--ice)}
+
+/* Hero */
+.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding-top:clamp(18px,2.4vw,34px);font-size:clamp(12.5px,1.05vw,15px);font-weight:400}
+.top .mark{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.top .link{white-space:nowrap}.top .link i{font-style:normal}
+@media (max-width:520px){.top .link i{display:none}.cmd{gap:8px}.cmd button{min-width:50px}.cmd code{white-space:pre-wrap;overflow-wrap:anywhere}}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-top:120px;padding-bottom:clamp(40px,6vw,84px)}
+.hero h1{font-size:clamp(56px,min(17.5vw,20svh),184px);line-height:.9;margin:clamp(18px,2vw,30px) 0 0 -.04em}
+.hero .pitch{font-size:clamp(16px,1.7vw,24px);line-height:1.45;letter-spacing:-.015em;color:var(--muted);max-width:28em;margin-top:clamp(22px,2.6vw,40px)}
+.hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 44px;margin-top:clamp(28px,3vw,48px)}
+.hero .cmd{flex:1 1 320px;max-width:560px}
+
+/* Cards fan showcase — real rendered 9:16 card images */
+.show{padding-top:clamp(72px,9vw,140px);padding-bottom:clamp(36px,5vw,80px);overflow:hidden}
+.show h2,.get h2,.auras-s h2,.faq h2{font-size:clamp(34px,5.6vw,84px);margin-top:20px}
+.show .sub,.auras-s .sub{color:var(--muted);font-size:clamp(14px,1.25vw,17px);max-width:32em;margin-top:22px}
+.fan{list-style:none;display:flex;gap:14px;margin:clamp(40px,5vw,70px) calc(var(--gut)*-1) 0;padding:10px var(--gut) 30px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.fan::-webkit-scrollbar{display:none}
+.fan li{flex:none;width:min(72vw,310px);scroll-snap-align:center}
+.fan a{display:block;border-radius:10px;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.2,.8,.2,1);border:1px solid rgba(242,247,255,.14)}
+.fan img{display:block;width:100%;height:auto;aspect-ratio:9/16;background:var(--card)}
+@media (min-width:900px){
+  .fan{justify-content:center;gap:0;overflow:visible;margin-top:clamp(60px,6vw,96px);padding-bottom:clamp(90px,11vw,170px)}
+  .fan li{width:clamp(170px,19.5vw,300px);margin:0 -3.5vw;transform:rotate(calc(var(--i)*6deg)) translateY(calc(var(--i)*var(--i)*1.3vw));transform-origin:50% 130%;transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:calc(4 - max(var(--i),-1*var(--i)))}
+  .fan li:hover,.fan li:focus-within{transform:rotate(calc(var(--i)*2deg)) translateY(calc(var(--i)*var(--i)*1.3vw - 3.4vw)) scale(1.07);z-index:8}
+}
+.show .after{display:flex;justify-content:center;margin-top:8px}
+
+/* Auras: custom fine-hairline geometric orbital art */
+.auras-s{padding-top:clamp(48px,6vw,90px);padding-bottom:clamp(48px,6vw,90px)}
+.auras{list-style:none;margin-top:clamp(30px,4vw,56px);border-top:1px solid var(--line)}
+.auras li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:2px 18px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.auras svg{width:88px;height:88px;grid-row:span 2;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.auras h3{font-weight:300;font-size:19px;letter-spacing:-.03em;line-height:1.2;align-self:end}
+.auras p{color:var(--muted);font-size:13.5px;line-height:1.5;align-self:start}
+@media (min-width:900px){
+  .auras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 clamp(18px,2.2vw,34px);border:0}
+  .auras li{display:block;padding:18px 0 0;border:0;border-top:1px solid var(--line)}
+  .auras svg{width:112px;height:112px;margin:4px 0 12px -8px}
+  .auras li:hover svg{transform:translateY(-6px) rotate(-5deg)}
+  .auras h3{font-size:clamp(17px,1.5vw,22px)}
+  .auras p{margin-top:8px;font-size:clamp(12.5px,1vw,14.5px)}
+}
+
+/* Get yours */
+.get{padding-top:clamp(48px,6vw,90px);padding-bottom:clamp(56px,8vw,130px)}
+.routes{list-style:none;margin-top:clamp(40px,5vw,72px);border-bottom:1px solid var(--line)}
+.routes li>*{min-width:0}
+.routes li{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 40px;padding:clamp(26px,3vw,42px) 0;border-top:1px solid var(--line)}
+.routes .no{font-size:clamp(34px,4vw,60px);font-weight:300;letter-spacing:-.05em;line-height:1;color:var(--cyan)}
+.routes h3{font-size:clamp(19px,1.9vw,27px);font-weight:300;letter-spacing:-.03em;line-height:1.2}
+.routes p{color:var(--muted);font-size:clamp(13.5px,1.1vw,15.5px);margin-top:8px;max-width:34em}
+.routes .cmd{margin-top:10px;align-self:center;border-color:rgba(242,247,255,.18)}
+@media (min-width:1100px){.routes li{grid-template-columns:96px minmax(0,.85fr) minmax(0,1.45fr);align-items:center}.routes .cmd{margin-top:0}}
+.end{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 40px;margin-top:clamp(24px,3vw,40px)}
+.private{color:var(--muted);font-size:clamp(13.5px,1.1vw,15.5px);max-width:44em}
+.private b{font-weight:400;color:var(--ice)}
+
+/* FAQ */
+.faq{padding-top:clamp(48px,6vw,90px);padding-bottom:clamp(56px,8vw,130px)}
+.qa{margin-top:clamp(30px,4vw,56px);border-bottom:1px solid var(--line)}
+.qa details{border-top:1px solid var(--line)}
+.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:64px;padding:14px 0;font-size:clamp(16px,1.6vw,22px);letter-spacing:-.03em}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:'+';color:var(--cyan)}
+.qa details[open] summary::after{content:'–'}
+.qa p{color:var(--muted);font-size:clamp(13.5px,1.1vw,15.5px);max-width:46em;padding-bottom:22px}
+.qa code{font-family:var(--mono);font-size:.92em}
+
+/* Footer window onto silk */
+footer{min-height:max(500px,72svh);display:flex;flex-direction:column;justify-content:flex-end;padding-top:140px;padding-bottom:clamp(28px,3.4vw,48px)}
+footer::before{content:'';position:absolute;inset:0 0 auto;height:160px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.by{display:inline-block;font-size:clamp(60px,9.5vw,138px);line-height:.94;margin:14px 0 0 -.04em}
+.by small{display:block;font-size:.24em;letter-spacing:-.02em;color:var(--muted);margin:.7em 0 0 .22em;transition:color .2s}
+.by:hover small{color:var(--ice)}
+.repo{display:inline-flex;align-items:center;gap:14px;min-height:44px;font-size:clamp(14px,1.8vw,22px);font-weight:300;letter-spacing:-.03em;color:var(--ice)}
+.repo span{padding-bottom:5px;border-bottom:1px solid var(--line);transition:border-color .2s}.repo:hover span{border-color:var(--ice)}
+.repo svg{flex:none;transition:transform .25s}.repo:hover svg{transform:translateX(5px)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 32px;margin-top:clamp(36px,5vw,72px);padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;font-weight:400;color:var(--muted)}
+.foot a{text-decoration:underline;text-underline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+@media (forced-colors:active){.fan a,.cmd{border-color:CanvasText}}
+</style>
+</head>
+<body>
+<canvas id="silk" data-silk aria-hidden="true"></canvas>
+<div class="grain" data-grain aria-hidden="true"></div>
+
+<header class="top wrap">
+  <span class="mark"><svg width="18" height="18" viewBox="-12 -12 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M0-10.5V10.5M-10.5 0H10.5M-4.6-4.6 4.6 4.6M-4.6 4.6 4.6-4.6"/></svg>antigravity wrapped</span>
+  <a class="link" href="./demo.html"><span>Try <i>the </i>demo</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></a>
+</header>
+
+<main>
+  <section class="hero wrap" data-window>
+    <p class="cap"><span>2026</span><svg width="110" height="14" viewBox="0 0 110 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 7h109M103 1l6 6-6 6"/></svg><span>a year of Antigravity</span></p>
+    <h1 class="t">Your year,<br>wrapped.</h1>
+    <p class="pitch">Prompts, tokens, cache efficiency, subagent swarms, peak hours and your coding aura as story cards you can post. Runs locally, nothing uploaded.</p>
+    <div class="cta">
+      <div class="cmd">
+        <code>npx -y github:yvs1n/antigravitywrapped --html --open</code>
+        <button type="button" data-copy aria-label="Copy CLI command">Copy</button>
+      </div>
+      <a class="link" href="./demo.html"><span>See the demo</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></a>
+      <a class="link" href="https://github.com/yvs1n/antigravitywrapped/releases" target="_blank" rel="noopener noreferrer"><span>Desktop app</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></a>
+    </div>
+  </section>
+
+  <section class="show solid wrap" aria-labelledby="h-cards">
+    <p class="cap"><span>01</span><svg width="110" height="14" viewBox="0 0 110 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 7h109M103 1l6 6-6 6"/></svg><span>The cards</span></p>
+    <h2 class="t" id="h-cards">Seven cards.<br>One very busy year.</h2>
+    <p class="sub">Your Antigravity stats: prompts, tokens, cache efficiency, peak hour, top workspaces, toolbelt and coding aura. Sample numbers below.</p>
+    <ol class="fan">
+      <li style="--i:-3"><a href="./demo.html#1"><img src="./cards/1.png" width="540" height="960" decoding="async" alt="Antigravity Wrapped intro card: Your year, wrapped."></a></li>
+      <li style="--i:-2"><a href="./demo.html#2"><img src="./cards/2.png" width="540" height="960" decoding="async" alt="Antigravity prompts card: 3,180 prompts sent."></a></li>
+      <li style="--i:-1"><a href="./demo.html#3"><img src="./cards/3.png" width="540" height="960" decoding="async" alt="Antigravity token usage card: 5 billion tokens processed."></a></li>
+      <li style="--i:0"><a href="./demo.html#7"><img src="./cards/7.png" width="540" height="960" decoding="async" alt="Antigravity Wrapped summary poster card."></a></li>
+      <li style="--i:1"><a href="./demo.html#4"><img src="./cards/4.png" width="540" height="960" decoding="async" alt="Peak coding hour card: 10 PM eclipse dial."></a></li>
+      <li style="--i:2"><a href="./demo.html#5"><img src="./cards/5.png" width="540" height="960" decoding="async" alt="Top Antigravity workspaces and lead tool card."></a></li>
+      <li style="--i:3"><a href="./demo.html#6"><img src="./cards/6.png" width="540" height="960" decoding="async" alt="Coding aura card: The Swarm Conductor."></a></li>
+    </ol>
+    <p class="after"><a class="link" href="./demo.html"><span>Play the live demo</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></a></p>
+  </section>
+
+  <section class="auras-s solid wrap" aria-labelledby="h-aura">
+    <p class="cap"><span>02</span><svg width="110" height="14" viewBox="0 0 110 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 7h109M103 1l6 6-6 6"/></svg><span>Your aura</span></p>
+    <h2 class="t" id="h-aura">Five auras.<br>Which one are you?</h2>
+    <p class="sub">Card six names your coding persona, derived purely from your local session cadence, tool ratios, and swarm depth.</p>
+    <ol class="auras">
+      <li>
+        <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <defs><radialGradient id="ag1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a6dff" stop-opacity=".45"/><stop offset="100%" stop-color="#1a6dff" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="60" cy="60" r="52" fill="url(#ag1)"/>
+          <circle cx="60" cy="60" r="42" stroke="#7fb0ff" stroke-opacity=".45" stroke-width="1.2"/>
+          <circle cx="60" cy="60" r="28" stroke="#f2f7ff" stroke-opacity=".7" stroke-width="1.2" stroke-dasharray="4 6"/>
+          <circle cx="60" cy="60" r="12" stroke="#f2f7ff" stroke-width="1.4"/>
+          <circle cx="60" cy="18" r="4" fill="#4285f4"/><circle cx="102" cy="60" r="4" fill="#34a853"/><circle cx="60" cy="102" r="4" fill="#fbbc04"/><circle cx="18" cy="60" r="4" fill="#ea4335"/>
+        </svg>
+        <h3>The Swarm Conductor</h3>
+        <p>You orchestrate parallel subagents and multi-depth workflows like a symphony.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <defs><radialGradient id="ag2" cx="62%" cy="38%" r="50%"><stop offset="0%" stop-color="#8b6eff" stop-opacity=".5"/><stop offset="100%" stop-color="#8b6eff" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="60" cy="60" r="52" fill="url(#ag2)"/>
+          <circle cx="60" cy="60" r="36" stroke="#7fb0ff" stroke-opacity=".55" stroke-width="1.2"/>
+          <circle cx="68" cy="52" r="22" fill="#060911" stroke="#f2f7ff" stroke-width="1.4"/>
+          <line x1="60" y1="12" x2="60" y2="24" stroke="#f2f7ff" stroke-width="1.4"/>
+          <line x1="94" y1="26" x2="86" y2="34" stroke="#7fb0ff" stroke-width="1.2"/>
+        </svg>
+        <h3>The Midnight Compiler</h3>
+        <p>Peak creativity hits after 10 PM when the rest of the world logs off.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <defs><radialGradient id="ag3" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#7fb0ff" stop-opacity=".5"/><stop offset="100%" stop-color="#1a6dff" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="60" cy="60" r="50" fill="url(#ag3)"/>
+          <circle cx="60" cy="60" r="40" stroke="#7fb0ff" stroke-opacity=".35" stroke-width="1.2"/>
+          <circle cx="60" cy="60" r="28" stroke="#7fb0ff" stroke-opacity=".6" stroke-width="1.2"/>
+          <circle cx="60" cy="60" r="16" stroke="#f2f7ff" stroke-width="1.4"/>
+          <circle cx="60" cy="60" r="4" fill="#f2f7ff"/>
+        </svg>
+        <h3>The Context Whisperer</h3>
+        <p>Deep, sustained sessions with massive context cache reuse.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <defs><radialGradient id="ag4" cx="40%" cy="60%" r="55%"><stop offset="0%" stop-color="#4285f4" stop-opacity=".42"/><stop offset="100%" stop-color="#4285f4" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="60" cy="60" r="50" fill="url(#ag4)"/>
+          <line x1="22" y1="42" x2="98" y2="42" stroke="#7fb0ff" stroke-opacity=".45" stroke-width="1.2"/>
+          <line x1="22" y1="78" x2="98" y2="78" stroke="#7fb0ff" stroke-opacity=".45" stroke-width="1.2"/>
+          <path d="M36 52L48 60L36 68" stroke="#f2f7ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="56" y1="68" x2="82" y2="68" stroke="#7fb0ff" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <h3>The Terminal Tactician</h3>
+        <p>Build, test, verify — straight from the command line.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <defs><radialGradient id="ag5" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f2f7ff" stop-opacity=".3"/><stop offset="100%" stop-color="#1a6dff" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="60" cy="60" r="50" fill="url(#ag5)"/>
+          <path d="M60 16L67 53L104 60L67 67L60 104L53 67L16 60L53 53Z" stroke="#f2f7ff" stroke-width="1.4" stroke-linejoin="round"/>
+          <circle cx="60" cy="60" r="32" stroke="#7fb0ff" stroke-opacity=".45" stroke-width="1.1" stroke-dasharray="3 5"/>
+        </svg>
+        <h3>The Deep Explorer</h3>
+        <p>Curious, methodical, and balanced across reading, planning, and shipping.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="get solid wrap" id="get" aria-labelledby="h-get">
+    <p class="cap"><span>03</span><svg width="110" height="14" viewBox="0 0 110 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 7h109M103 1l6 6-6 6"/></svg><span>Get yours</span></p>
+    <h2 class="t" id="h-get">Yours, in about<br>thirty seconds.</h2>
+    <ol class="routes">
+      <li>
+        <span class="no" aria-hidden="true">01</span>
+        <div>
+          <h3>Desktop App + 10-Min Phone QR</h3>
+          <p>Sandboxed Electron app for Windows, macOS &amp; Linux. Click <b>Send to phone</b> to scan a 10-minute ephemeral Wi-Fi QR code and post directly from your phone.</p>
+        </div>
+        <div class="cmd">
+          <code>https://github.com/yvs1n/antigravitywrapped/releases</code>
+          <button type="button" data-copy aria-label="Copy releases URL">Copy</button>
+        </div>
+      </li>
+      <li>
+        <span class="no" aria-hidden="true">02</span>
+        <div>
+          <h3>One command in your terminal</h3>
+          <p>Zero runtime dependencies. Generates a single offline HTML file and opens it in your browser.</p>
+        </div>
+        <div class="cmd">
+          <code>npx -y github:yvs1n/antigravitywrapped --html --open</code>
+          <button type="button" data-copy aria-label="Copy terminal command">Copy</button>
+        </div>
+      </li>
+      <li>
+        <span class="no" aria-hidden="true">03</span>
+        <div>
+          <h3>With project names redacted</h3>
+          <p>Anonymize client or NDA repository names into <code>Project A</code>, <code>Project B</code> before exporting or scanning.</p>
+        </div>
+        <div class="cmd">
+          <code>npx -y github:yvs1n/antigravitywrapped --html --redact --open</code>
+          <button type="button" data-copy aria-label="Copy redacted command">Copy</button>
+        </div>
+      </li>
+    </ol>
+    <div class="end">
+      <p class="private"><b>Private by design.</b> It runs on your computer, reads only numeric counters and folder basenames from <code>~/.gemini/antigravity</code>, and never uploads anything.</p>
+      <a class="link" href="#faq"><span>Read privacy FAQ</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></a>
+    </div>
+  </section>
+
+  <section class="faq solid wrap" id="faq" aria-labelledby="h-faq">
+    <p class="cap"><span>04</span><svg width="110" height="14" viewBox="0 0 110 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 7h109M103 1l6 6-6 6"/></svg><span>Questions</span></p>
+    <h2 class="t" id="h-faq">Fair<br>questions.</h2>
+    <div class="qa">
+      <details><summary>What is Antigravity Wrapped?</summary><p>A Spotify Wrapped style year in review for Antigravity. It turns your local session logs into seven 9:16 story cards — prompts, tokens, cache hit rate, peak hour, top workspaces, tools, subagents, and your coding aura.</p></details>
+      <details><summary>How do I get the cards onto my phone to post?</summary><p>In the desktop app, click <b>Send to phone</b>. It creates a temporary local Wi-Fi URL with a random 128-bit token and QR code that automatically deletes itself after 10 minutes — or copy the zero-server <code>#d=</code> private link that lives entirely in the URL fragment.</p></details>
+      <details><summary>Is my code or prompt text ever read or uploaded?</summary><p>Never. The core parser ignores <code>content</code>, <code>thinking</code>, <code>title</code>, <code>preview</code>, and <code>tool_calls[].args</code>, and has zero network code. The desktop app blocks all outbound renderer requests.</p></details>
+      <details><summary>How do I hide private project names before posting?</summary><p>Press <b>Cmd/Ctrl + H</b> (or View → Hide Project Names) in the desktop app, or pass <code>--redact</code> to the CLI.</p></details>
+      <details><summary>Is it official?</summary><p>No. Antigravity Wrapped is an independent open-source project by Yassin Ragab (yassinr.me), inspired by Claude Wrapped by Rald Helbiro (potakaaa, MIT). Not affiliated with Google.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap" data-window>
+  <p class="cap"><span>Made by</span><svg width="110" height="14" viewBox="0 0 110 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 7h109M103 1l6 6-6 6"/></svg></p>
+  <div><a class="by t" href="https://yassinr.me" target="_blank" rel="noopener noreferrer">Yassin Ragab<small>yassinr.me · built for Antigravity</small></a></div>
+  <div class="foot">
+    <a class="repo" href="https://github.com/yvs1n/antigravitywrapped" target="_blank" rel="noopener noreferrer"><span>github.com/yvs1n/antigravitywrapped</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></a>
+    <span>Inspired by <a href="https://github.com/potakaaa/claude-wrapped" target="_blank" rel="noopener noreferrer">Claude Wrapped</a> (@potakaaa, MIT) · Not affiliated with Google</span>
+  </div>
+</footer>
+
+<script src="./silk.js"></script>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const code = b.parentElement.querySelector('code');
+  try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren(code); b.textContent = 'Press ⌘C'; }
+  b.classList.add('ok');
+  setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('ok'); }, 1600);
+}));
+</script>
+</body>
+</html>

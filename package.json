@@ -1,0 +1,36 @@
+{
+  "name": "antigravity-wrapped",
+  "version": "0.1.0",
+  "description": "Local-first, privacy-preserving Year in Review (Wrapped) engine and desktop app for Antigravity.",
+  "homepage": "https://yvs1n.github.io/antigravitywrapped/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yvs1n/antigravitywrapped.git"
+  },
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "antigravity-wrapped": "./bin/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/core/index.mjs",
+    "./core": "./src/core/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node ./bin/cli.mjs",
+    "build:site": "node ./scripts/build-site.mjs",
+    "build:desktop": "node ./desktop/build-renderer.mjs",
+    "build": "npm run build:site && npm run build:desktop"
+  },
+  "keywords": [
+    "antigravity",
+    "wrapped",
+    "analytics",
+    "local-first",
+    "privacy"
+  ]
+}
