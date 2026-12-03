@@ -25,9 +25,10 @@ layout(location=0) in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 precision highp float;
 uniform vec2 R; uniform float T;
 out vec4 o;
-const vec3 OBS=vec3(.031,.039,.059), NAVY=vec3(.051,.141,.440), AZUR=vec3(.169,.498,1.000);
-const vec3 CYAN=vec3(.498,.725,1.000), GRN=vec3(.204,.698,.384), AMB=vec3(.984,.737,.055);
-const vec3 COR=vec3(.918,.282,.224), VIO=vec3(.565,.388,.969), ICE=vec3(.957,.969,.988);
+const vec3 OBS=vec3(.071,.075,.090), NAVY=vec3(.082,.204,.545), AZUR=vec3(.200,.529,.996);
+const vec3 CYAN=vec3(.369,.761,1.000), TEAL=vec3(.235,.710,.635), GRN=vec3(.545,.808,.353);
+const vec3 AMB=vec3(.969,.678,.165), COR=vec3(.925,.345,.282), ROSE=vec3(.722,.404,.604);
+const vec3 VIO=vec3(.475,.486,.804), ICE=vec3(.961,.973,.992);
 vec2 flow(vec2 p, float t, float a, float k){
   for (int i = 1; i < 6; i++){ float f = float(i);
     p.x += a/f * sin(f*k*p.y + t + f*1.7);
@@ -36,22 +37,21 @@ vec2 flow(vec2 p, float t, float a, float k){
 void main(){
   vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;
   float asp = R.x / R.y;
-  vec2 q = (uv - .5) * vec2(asp, 1.) / sqrt(asp) * 1.45;
-  vec2 w = flow(q*vec2(1.25, 1.) + vec2(.95, .75), T*.22, .52, 1.7);
-  float f = sin(w.x*1.7 + w.y*1.15), g = sin(w.y*2.4 - w.x*.8 + f*1.6);
-  // Blue ~60% majority, equal Coral Red & Amber Yellow crests (~12% each), subtle Emerald & Violet edges (~8% each)
-  vec3 c = mix(NAVY*.85, AZUR*.95, .45 + .55*g);
-  c = mix(c, VIO*.72, smoothstep(.62, .96, uv.x) * .42);
-  c = mix(c, GRN*.78, smoothstep(.78, .28, uv.x) * smoothstep(.18, .55, uv.y) * .28);
-  vec3 rc = mix(NAVY, AZUR, .55 + .45*g);
-  rc = mix(rc, COR*.95, smoothstep(.58, .92, uv.x) * smoothstep(.25, .85, f) * .52);
-  rc = mix(rc, AMB*.95, smoothstep(.72, .98, f) * smoothstep(.42, .88, 1. - uv.y) * .45);
-  rc = mix(rc, CYAN, smoothstep(.58, 1., f) * .68);
-  c = mix(c, rc, smoothstep(.0, .56, f));
-  c += mix(COR, AMB, smoothstep(.35, .75, uv.x)) * pow(max(0., 1. - abs(f + .24)*3.4), 3.0) * .42;
-  c += ICE * pow(.5 + .5*sin(w.x*4.2 + w.y*3.1 + g*2.2), 16.) * .28;
-  float sh = smoothstep(.9, .42, uv.y*.9 + (1. - uv.x)*.75);
-  o = vec4(mix(OBS, c, sh), 1.); }`;
+  vec2 q = (uv - .5) * vec2(asp, 1.) / sqrt(asp) * 1.35;
+  vec2 w = flow(q + vec2(2., .5), T*.20, .22, 1.25);
+  float f = sin(w.x*1.6 + w.y*1.15);
+  float u = 1. - (uv.y*1.08 - .36*uv.x + .10 + .16*sin(w.x*1.9 + w.y*1.3));
+  vec3 c = OBS;
+  c = mix(c, NAVY*.95, smoothstep(.42, .58, u));
+  c = mix(c, AZUR, smoothstep(.52, .78, u));
+  c = mix(c, TEAL*.95, smoothstep(.66, .84, u) * smoothstep(.15, .58, 1. - uv.x) * .68);
+  c = mix(c, GRN*.94, smoothstep(.74, .92, u) * smoothstep(.35, .75, 1. - uv.x) * .66);
+  c = mix(c, COR*.96, smoothstep(.80, 1.00, u) * smoothstep(.25, .85, uv.x) * .78);
+  c = mix(c, AMB*.98, smoothstep(.88, 1.08, u) * (1. - smoothstep(.45, .90, uv.x)*.45));
+  c = mix(c, ROSE*.88, smoothstep(.78, .98, u) * smoothstep(.62, .96, uv.x) * .54);
+  c += mix(AZUR, AMB, smoothstep(.4, .9, u)) * pow(.5 + .5*f, 4.) * .08;
+  c += ICE * .16 * exp(-length(q - vec2(.52, -.12))*3.2);
+  o = vec4(c, 1.); }`;
 
   let gl = null;
   const U = {};

@@ -8,7 +8,7 @@
 <meta name="keywords" content="Antigravity Wrapped, Antigravity year in review, AI coding stats, Antigravity analytics, coding wrapped, developer year in review, local-first AI stats">
 <meta name="author" content="Yassin Ragab (yassinr.me)">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-<meta name="theme-color" content="#080a0f">
+<meta name="theme-color" content="#121317">
 <link rel="canonical" href="https://antigravitywrapped.pages.dev/">
 <link rel="alternate" type="text/plain" title="LLM Summary" href="./llms.txt">
 <meta property="og:type" content="website">
@@ -48,17 +48,19 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#080a0f;
-  --card:#0e1118;
-  --ice:#F4F7FC;
-  --muted:rgba(244,247,252,.76);
-  --line:rgba(244,247,252,.24);
-  --cyan:#7FB0FF;
-  --azure:#2B7FFF;
-  --green:#34A853;
-  --amber:#FBBC04;
-  --coral:#EA4335;
-  --violet:#8B6EFF;
+  --bg:#121317;
+  --card:#16181f;
+  --ice:#F5F8FD;
+  --muted:rgba(245,248,253,.76);
+  --line:rgba(245,248,253,.24);
+  --cyan:#5EC2FF;
+  --azure:#3387FE;
+  --teal:#4FAC98;
+  --green:#8BCE5A;
+  --amber:#F7AD2A;
+  --coral:#EC5848;
+  --rose:#B8679A;
+  --violet:#797CCD;
   --gut:clamp(20px,5.8vw,84px);
   --font:'Google Sans Flex','Google Sans','Roboto Flex',system-ui,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -68,10 +70,10 @@ body{font:300 16px/1.6 var(--font);font-stretch:expanded;font-variation-settings
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
 
-/* Fixed silk canvas behind hero and footer; middle sections are solid obsidian */
+/* Fixed silk canvas behind hero and footer; middle sections are solid charcoal */
 #silk{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;display:block}
 .nogl #silk{display:none}
-.nogl body{background:linear-gradient(200deg,transparent 40%,var(--bg) 78%),conic-gradient(from 200deg at 74% 26%,#0d246b,#2b7fff 20%,#34a853 34%,#fbbc04 46%,#ea4335 58%,#080a0f 74%,#0d246b) fixed}
+.nogl body{background:linear-gradient(200deg,transparent 40%,var(--bg) 78%),conic-gradient(from 200deg at 74% 26%,#15348b,#3387fe 18%,#4fac98 28%,#8bce5a 37%,#f7ad2a 48%,#ec5848 58%,#b8679a 67%,#797ccd 76%,#121317 88%,#15348b) fixed}
 .grain{position:fixed;inset:0;z-index:9;pointer-events:none;background-size:256px 256px}
 main,footer,header{position:relative;z-index:1}
 .solid{background:var(--bg)}
@@ -139,7 +141,7 @@ main,footer,header{position:relative;z-index:1}
 .routes{list-style:none;margin-top:clamp(40px,5vw,72px);border-bottom:1px solid var(--line)}
 .routes li>*{min-width:0}
 .routes li{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 40px;padding:clamp(26px,3vw,42px) 0;border-top:1px solid var(--line)}
-.routes .no{font-size:clamp(34px,4vw,60px);font-weight:300;letter-spacing:-.05em;line-height:1;color:var(--cyan)}
+.routes .no{font-size:clamp(34px,4vw,60px);font-weight:300;letter-spacing:-.05em;line-height:1;background:linear-gradient(135deg,var(--green),var(--amber),var(--coral),var(--azure));-webkit-background-clip:text;background-clip:text;color:transparent}
 .routes h3{font-size:clamp(19px,1.9vw,27px);font-weight:300;letter-spacing:-.03em;line-height:1.2}
 .routes p{color:var(--muted);font-size:clamp(13.5px,1.1vw,15.5px);margin-top:8px;max-width:34em}
 .routes .cmd{margin-top:10px;align-self:center;border-color:rgba(242,247,255,.18)}
@@ -180,7 +182,7 @@ footer::before{content:'';position:absolute;inset:0 0 auto;height:160px;backgrou
 <div class="grain" data-grain aria-hidden="true"></div>
 
 <header class="top wrap">
-  <span class="mark"><svg width="20" height="20" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></svg>antigravity wrapped</span>
+  <span class="mark"><svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ag-mark-b" x1="12%" y1="90%" x2="88%" y2="90%"><stop offset="0%" stop-color="#3088f9"/><stop offset="50%" stop-color="#3587f2"/><stop offset="100%" stop-color="#3387fe"/></linearGradient><radialGradient id="ag-mark-warm" cx="55%" cy="16%" r="60%"><stop offset="0%" stop-color="#f7ad2a"/><stop offset="42%" stop-color="#ec5848"/><stop offset="76%" stop-color="#b8679a" stop-opacity=".6"/><stop offset="100%" stop-color="#3387fe" stop-opacity="0"/></radialGradient><radialGradient id="ag-mark-cool" cx="26%" cy="32%" r="52%"><stop offset="0%" stop-color="#8bce5a"/><stop offset="48%" stop-color="#4fac98" stop-opacity=".85"/><stop offset="100%" stop-color="#3088f9" stop-opacity="0"/></radialGradient></defs><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-mark-b)"/><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-mark-cool)"/><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-mark-warm)"/></svg>antigravity wrapped</span>
   <a class="link" href="./demo.html"><span>Try <i>the </i>demo</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></a>
 </header>
 
@@ -222,58 +224,163 @@ footer::before{content:'';position:absolute;inset:0 0 auto;height:160px;backgrou
     <ol class="auras">
       <li>
         <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-          <defs><radialGradient id="ag1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1a6dff" stop-opacity=".45"/><stop offset="100%" stop-color="#1a6dff" stop-opacity="0"/></radialGradient></defs>
+          <defs>
+            <radialGradient id="ag1" cx="50%" cy="50%" r="52%">
+              <stop offset="0%" stop-color="#3387fe" stop-opacity=".46"/>
+              <stop offset="55%" stop-color="#4fac98" stop-opacity=".18"/>
+              <stop offset="100%" stop-color="#121317" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="ag1-ring" x1="12%" y1="88%" x2="88%" y2="12%">
+              <stop offset="0%" stop-color="#3387fe"/>
+              <stop offset="28%" stop-color="#4fac98"/>
+              <stop offset="48%" stop-color="#8bce5a"/>
+              <stop offset="66%" stop-color="#f7ad2a"/>
+              <stop offset="82%" stop-color="#ec5848"/>
+              <stop offset="100%" stop-color="#797ccd"/>
+            </linearGradient>
+            <linearGradient id="ag1-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8bce5a"/>
+              <stop offset="50%" stop-color="#f7ad2a"/>
+              <stop offset="100%" stop-color="#b8679a"/>
+            </linearGradient>
+          </defs>
           <circle cx="60" cy="60" r="52" fill="url(#ag1)"/>
-          <circle cx="60" cy="60" r="42" stroke="#7fb0ff" stroke-opacity=".45" stroke-width="1.2"/>
-          <circle cx="60" cy="60" r="28" stroke="#f2f7ff" stroke-opacity=".7" stroke-width="1.2" stroke-dasharray="4 6"/>
-          <circle cx="60" cy="60" r="12" stroke="#f2f7ff" stroke-width="1.4"/>
-          <circle cx="60" cy="18" r="4" fill="#4285f4"/><circle cx="102" cy="60" r="4" fill="#34a853"/><circle cx="60" cy="102" r="4" fill="#fbbc04"/><circle cx="18" cy="60" r="4" fill="#ea4335"/>
+          <circle cx="60" cy="60" r="42" stroke="url(#ag1-ring)" stroke-opacity=".85" stroke-width="1.4"/>
+          <circle cx="60" cy="60" r="28" stroke="url(#ag1-inner)" stroke-opacity=".75" stroke-width="1.3" stroke-dasharray="4 6"/>
+          <circle cx="60" cy="60" r="12" stroke="#5ec2ff" stroke-width="1.5"/>
+          <circle cx="60" cy="60" r="4" fill="#f7ad2a"/>
+          <circle cx="60" cy="18" r="4.5" fill="#f7ad2a"/><circle cx="102" cy="60" r="4.5" fill="#ec5848"/><circle cx="60" cy="102" r="4.5" fill="#3387fe"/><circle cx="18" cy="60" r="4.5" fill="#8bce5a"/>
         </svg>
         <h3>The Swarm Conductor</h3>
         <p>You orchestrate parallel subagents and multi-depth workflows like a symphony.</p>
       </li>
       <li>
         <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-          <defs><radialGradient id="ag2" cx="62%" cy="38%" r="50%"><stop offset="0%" stop-color="#8b6eff" stop-opacity=".5"/><stop offset="100%" stop-color="#8b6eff" stop-opacity="0"/></radialGradient></defs>
+          <defs>
+            <radialGradient id="ag2" cx="62%" cy="38%" r="52%">
+              <stop offset="0%" stop-color="#ec5848" stop-opacity=".36"/>
+              <stop offset="48%" stop-color="#797ccd" stop-opacity=".30"/>
+              <stop offset="100%" stop-color="#121317" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="ag2-ring" x1="15%" y1="85%" x2="85%" y2="15%">
+              <stop offset="0%" stop-color="#3387fe"/>
+              <stop offset="32%" stop-color="#4fac98"/>
+              <stop offset="54%" stop-color="#f7ad2a"/>
+              <stop offset="76%" stop-color="#ec5848"/>
+              <stop offset="100%" stop-color="#797ccd"/>
+            </linearGradient>
+            <linearGradient id="ag2-moon" x1="20%" y1="20%" x2="80%" y2="85%">
+              <stop offset="0%" stop-color="#f7ad2a"/>
+              <stop offset="42%" stop-color="#ec5848"/>
+              <stop offset="72%" stop-color="#b8679a"/>
+              <stop offset="100%" stop-color="#3387fe"/>
+            </linearGradient>
+          </defs>
           <circle cx="60" cy="60" r="52" fill="url(#ag2)"/>
-          <circle cx="60" cy="60" r="36" stroke="#7fb0ff" stroke-opacity=".55" stroke-width="1.2"/>
-          <circle cx="68" cy="52" r="22" fill="#060911" stroke="#f2f7ff" stroke-width="1.4"/>
-          <line x1="60" y1="12" x2="60" y2="24" stroke="#f2f7ff" stroke-width="1.4"/>
-          <line x1="94" y1="26" x2="86" y2="34" stroke="#7fb0ff" stroke-width="1.2"/>
+          <circle cx="60" cy="60" r="36" stroke="url(#ag2-ring)" stroke-opacity=".85" stroke-width="1.4"/>
+          <circle cx="68" cy="52" r="22" fill="#121317" stroke="url(#ag2-moon)" stroke-width="1.6"/>
+          <line x1="60" y1="12" x2="60" y2="24" stroke="#f7ad2a" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="94" y1="26" x2="86" y2="34" stroke="#ec5848" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="26" y1="94" x2="34" y2="86" stroke="#3387fe" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="44" cy="30" r="2.5" fill="#8bce5a"/>
         </svg>
         <h3>The Midnight Compiler</h3>
         <p>Peak creativity hits after 10 PM when the rest of the world logs off.</p>
       </li>
       <li>
         <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-          <defs><radialGradient id="ag3" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#7fb0ff" stop-opacity=".5"/><stop offset="100%" stop-color="#1a6dff" stop-opacity="0"/></radialGradient></defs>
+          <defs>
+            <radialGradient id="ag3" cx="50%" cy="50%" r="52%">
+              <stop offset="0%" stop-color="#4fac98" stop-opacity=".42"/>
+              <stop offset="55%" stop-color="#3387fe" stop-opacity=".24"/>
+              <stop offset="100%" stop-color="#121317" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="ag3-r1" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3387fe"/>
+              <stop offset="35%" stop-color="#4fac98"/>
+              <stop offset="65%" stop-color="#8bce5a"/>
+              <stop offset="100%" stop-color="#f7ad2a"/>
+            </linearGradient>
+            <linearGradient id="ag3-r2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ec5848"/>
+              <stop offset="45%" stop-color="#b8679a"/>
+              <stop offset="100%" stop-color="#3387fe"/>
+            </linearGradient>
+            <linearGradient id="ag3-r3" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#8bce5a"/>
+              <stop offset="50%" stop-color="#f7ad2a"/>
+              <stop offset="100%" stop-color="#ec5848"/>
+            </linearGradient>
+          </defs>
           <circle cx="60" cy="60" r="50" fill="url(#ag3)"/>
-          <circle cx="60" cy="60" r="40" stroke="#7fb0ff" stroke-opacity=".35" stroke-width="1.2"/>
-          <circle cx="60" cy="60" r="28" stroke="#7fb0ff" stroke-opacity=".6" stroke-width="1.2"/>
-          <circle cx="60" cy="60" r="16" stroke="#f2f7ff" stroke-width="1.4"/>
-          <circle cx="60" cy="60" r="4" fill="#f2f7ff"/>
+          <circle cx="60" cy="60" r="40" stroke="url(#ag3-r1)" stroke-opacity=".75" stroke-width="1.3"/>
+          <circle cx="60" cy="60" r="28" stroke="url(#ag3-r2)" stroke-opacity=".85" stroke-width="1.4"/>
+          <circle cx="60" cy="60" r="16" stroke="url(#ag3-r3)" stroke-width="1.5"/>
+          <circle cx="60" cy="60" r="4.5" fill="#f7ad2a"/>
         </svg>
         <h3>The Context Whisperer</h3>
         <p>Deep, sustained sessions with massive context cache reuse.</p>
       </li>
       <li>
         <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-          <defs><radialGradient id="ag4" cx="40%" cy="60%" r="55%"><stop offset="0%" stop-color="#4285f4" stop-opacity=".42"/><stop offset="100%" stop-color="#4285f4" stop-opacity="0"/></radialGradient></defs>
+          <defs>
+            <radialGradient id="ag4" cx="42%" cy="56%" r="55%">
+              <stop offset="0%" stop-color="#3387fe" stop-opacity=".40"/>
+              <stop offset="55%" stop-color="#797ccd" stop-opacity=".18"/>
+              <stop offset="100%" stop-color="#121317" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="ag4-rails" gradientUnits="userSpaceOnUse" x1="22" y1="50" x2="98" y2="50">
+              <stop offset="0%" stop-color="#3387fe"/>
+              <stop offset="28%" stop-color="#4fac98"/>
+              <stop offset="52%" stop-color="#8bce5a"/>
+              <stop offset="74%" stop-color="#f7ad2a"/>
+              <stop offset="100%" stop-color="#ec5848"/>
+            </linearGradient>
+            <linearGradient id="ag4-prompt" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f7ad2a"/>
+              <stop offset="100%" stop-color="#ec5848"/>
+            </linearGradient>
+            <linearGradient id="ag4-cursor" gradientUnits="userSpaceOnUse" x1="56" y1="68" x2="82" y2="68">
+              <stop offset="0%" stop-color="#4fac98"/>
+              <stop offset="100%" stop-color="#3387fe"/>
+            </linearGradient>
+          </defs>
           <circle cx="60" cy="60" r="50" fill="url(#ag4)"/>
-          <line x1="22" y1="42" x2="98" y2="42" stroke="#7fb0ff" stroke-opacity=".45" stroke-width="1.2"/>
-          <line x1="22" y1="78" x2="98" y2="78" stroke="#7fb0ff" stroke-opacity=".45" stroke-width="1.2"/>
-          <path d="M36 52L48 60L36 68" stroke="#f2f7ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="56" y1="68" x2="82" y2="68" stroke="#7fb0ff" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="22" y1="42" x2="98" y2="42" stroke="url(#ag4-rails)" stroke-opacity=".85" stroke-width="1.4"/>
+          <line x1="22" y1="78" x2="98" y2="78" stroke="url(#ag4-rails)" stroke-opacity=".85" stroke-width="1.4"/>
+          <path d="M36 52L48 60L36 68" stroke="url(#ag4-prompt)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="56" y1="68" x2="82" y2="68" stroke="url(#ag4-cursor)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="88" cy="54" r="2.8" fill="#8bce5a"/>
         </svg>
         <h3>The Terminal Tactician</h3>
         <p>Build, test, verify — straight from the command line.</p>
       </li>
       <li>
         <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
-          <defs><radialGradient id="ag5" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f2f7ff" stop-opacity=".3"/><stop offset="100%" stop-color="#1a6dff" stop-opacity="0"/></radialGradient></defs>
+          <defs>
+            <radialGradient id="ag5" cx="50%" cy="50%" r="52%">
+              <stop offset="0%" stop-color="#f7ad2a" stop-opacity=".28"/>
+              <stop offset="50%" stop-color="#3387fe" stop-opacity=".24"/>
+              <stop offset="100%" stop-color="#121317" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="ag5-star" x1="15%" y1="15%" x2="85%" y2="85%">
+              <stop offset="0%" stop-color="#8bce5a"/>
+              <stop offset="30%" stop-color="#f7ad2a"/>
+              <stop offset="58%" stop-color="#ec5848"/>
+              <stop offset="80%" stop-color="#b8679a"/>
+              <stop offset="100%" stop-color="#3387fe"/>
+            </linearGradient>
+            <linearGradient id="ag5-ring" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3387fe"/>
+              <stop offset="35%" stop-color="#4fac98"/>
+              <stop offset="70%" stop-color="#f7ad2a"/>
+              <stop offset="100%" stop-color="#ec5848"/>
+            </linearGradient>
+          </defs>
           <circle cx="60" cy="60" r="50" fill="url(#ag5)"/>
-          <path d="M60 16L67 53L104 60L67 67L60 104L53 67L16 60L53 53Z" stroke="#f2f7ff" stroke-width="1.4" stroke-linejoin="round"/>
-          <circle cx="60" cy="60" r="32" stroke="#7fb0ff" stroke-opacity=".45" stroke-width="1.1" stroke-dasharray="3 5"/>
+          <circle cx="60" cy="60" r="32" stroke="url(#ag5-ring)" stroke-opacity=".72" stroke-width="1.3" stroke-dasharray="3 5"/>
+          <path d="M60 16L67 53L104 60L67 67L60 104L53 67L16 60L53 53Z" fill="url(#ag5-star)" fill-opacity=".14" stroke="url(#ag5-star)" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="60" cy="16" r="2.6" fill="#f7ad2a"/><circle cx="104" cy="60" r="2.6" fill="#ec5848"/><circle cx="60" cy="104" r="2.6" fill="#3387fe"/><circle cx="16" cy="60" r="2.6" fill="#8bce5a"/>
         </svg>
         <h3>The Deep Explorer</h3>
         <p>Curious, methodical, and balanced across reading, planning, and shipping.</p>

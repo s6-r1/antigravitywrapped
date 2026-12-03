@@ -73,7 +73,6 @@ ${googleFontsLinks}
   <div id="bars" aria-hidden="true"></div>
   <div class="frame" aria-hidden="true"><span id="mark"></span><span id="folio"></span></div>
   <p class="credit site" id="site"><b>antigravitywrapped.pages.dev</b><i></i></p>
-  <p class="credit" id="credit"><i></i><span><b>yassinr.me</b> · inspired by <b>potakaaa</b></span></p>
   <button class="nav prev" type="button" aria-label="Previous card"></button>
   <button class="nav next" type="button" aria-label="Next card"></button>
 </main>
@@ -83,7 +82,7 @@ ${mode === 'demo' ? '<a class="back-pill" href="./index.html" aria-label="Back t
 <div class="loading-wrap" id="loading-wrap" role="status" aria-live="polite" ${mode === 'desktop' ? '' : 'hidden'}>
   <div class="loading-box">
     <div class="loading-logo">
-      <svg width="24" height="24" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></svg>
+      <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ag-ld-b" x1="12%" y1="90%" x2="88%" y2="90%"><stop offset="0%" stop-color="#3088f9"/><stop offset="100%" stop-color="#3387fe"/></linearGradient><radialGradient id="ag-ld-w" cx="55%" cy="16%" r="60%"><stop offset="0%" stop-color="#f7ad2a"/><stop offset="45%" stop-color="#ec5848"/><stop offset="100%" stop-color="#3387fe" stop-opacity="0"/></radialGradient><radialGradient id="ag-ld-c" cx="26%" cy="32%" r="52%"><stop offset="0%" stop-color="#8bce5a"/><stop offset="50%" stop-color="#4fac98" stop-opacity=".85"/><stop offset="100%" stop-color="#3088f9" stop-opacity="0"/></radialGradient></defs><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-ld-b)"/><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-ld-c)"/><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-ld-w)"/></svg>
       <span>Antigravity Wrapped</span>
     </div>
     <h1 id="loading-title">Scanning your Antigravity year…</h1>
@@ -100,7 +99,7 @@ ${mode === 'demo' ? '<a class="back-pill" href="./index.html" aria-label="Back t
 <div class="empty-wrap" id="empty-wrap" hidden>
   <div class="empty-box">
     <div class="loading-logo">
-      <svg width="24" height="24" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></svg>
+      <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ag-em-b" x1="12%" y1="90%" x2="88%" y2="90%"><stop offset="0%" stop-color="#3088f9"/><stop offset="100%" stop-color="#3387fe"/></linearGradient><radialGradient id="ag-em-w" cx="55%" cy="16%" r="60%"><stop offset="0%" stop-color="#f7ad2a"/><stop offset="45%" stop-color="#ec5848"/><stop offset="100%" stop-color="#3387fe" stop-opacity="0"/></radialGradient><radialGradient id="ag-em-c" cx="26%" cy="32%" r="52%"><stop offset="0%" stop-color="#8bce5a"/><stop offset="50%" stop-color="#4fac98" stop-opacity=".85"/><stop offset="100%" stop-color="#3088f9" stop-opacity="0"/></radialGradient></defs><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-em-b)"/><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-em-c)"/><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-em-w)"/></svg>
       <span>Setup</span>
     </div>
     <h1 id="empty-title">No Antigravity activity found</h1>
@@ -179,12 +178,42 @@ function projLabel(name, idx) {
 }
 
 function buildAuraEmblem(auraId) {
-  const rings = '<circle cx="270" cy="270" r="210" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/>'
-    + '<circle cx="270" cy="270" r="146" stroke="currentColor" stroke-opacity=".48" stroke-width="1.5" stroke-dasharray="8 10"/>'
-    + '<circle cx="270" cy="270" r="82" stroke="currentColor" stroke-opacity=".75" stroke-width="1.8"/>';
-  const core = auraId === 'swarm-conductor'
-    ? '<circle cx="270" cy="60" r="11" fill="#4285f4"/><circle cx="416" cy="270" r="10" fill="#34a853"/><circle cx="270" cy="416" r="10" fill="#fbbc04"/><circle cx="124" cy="270" r="10" fill="#ea4335"/>'
-    : '<path d="M270 150L295 245L390 270L295 295L270 390L245 295L150 270L245 245Z" stroke="currentColor" stroke-width="2" fill="rgba(242,247,255,0.12)"/>';
+  const rings = '<circle cx="270" cy="270" r="210" stroke="rgba(94,194,255,0.45)" stroke-width="1.6"/>'
+    + '<circle cx="270" cy="270" r="146" stroke="rgba(247,173,42,0.58)" stroke-width="1.6" stroke-dasharray="8 10"/>'
+    + '<circle cx="270" cy="270" r="82" stroke="rgba(245,248,253,0.78)" stroke-width="1.8"/>';
+  let core;
+  if (auraId === 'swarm-conductor') {
+    core = '<circle cx="270" cy="60" r="12" fill="#f7ad2a"/>'
+      + '<circle cx="480" cy="270" r="11" fill="#ec5848"/>'
+      + '<circle cx="270" cy="480" r="11" fill="#3387fe"/>'
+      + '<circle cx="60" cy="270" r="11" fill="#8bce5a"/>'
+      + '<circle cx="373" cy="167" r="8" fill="#b8679a"/>'
+      + '<circle cx="167" cy="373" r="8" fill="#4fac98"/>';
+  } else if (auraId === 'midnight-compiler') {
+    core = '<circle cx="298" cy="242" r="78" fill="#121317" stroke="#f7ad2a" stroke-width="2.5"/>'
+      + '<circle cx="270" cy="60" r="10" fill="#f7ad2a"/>'
+      + '<circle cx="416" cy="270" r="9" fill="#ec5848"/>'
+      + '<circle cx="124" cy="270" r="9" fill="#3387fe"/>'
+      + '<circle cx="270" cy="416" r="9" fill="#797ccd"/>';
+  } else if (auraId === 'context-whisperer') {
+    core = '<circle cx="270" cy="270" r="112" stroke="#4fac98" stroke-width="1.6"/>'
+      + '<circle cx="270" cy="270" r="46" stroke="#ec5848" stroke-width="2"/>'
+      + '<circle cx="270" cy="270" r="14" fill="#f7ad2a"/>'
+      + '<circle cx="270" cy="124" r="9" fill="#8bce5a"/>'
+      + '<circle cx="270" cy="416" r="9" fill="#3387fe"/>';
+  } else if (auraId === 'terminal-tactician') {
+    core = '<path d="M210 225L278 270L210 315" stroke="#f7ad2a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<line x1="286" y1="315" x2="346" y2="315" stroke="#4fac98" stroke-width="5" stroke-linecap="round"/>'
+      + '<circle cx="270" cy="60" r="10" fill="#8bce5a"/>'
+      + '<circle cx="480" cy="270" r="10" fill="#ec5848"/>'
+      + '<circle cx="270" cy="480" r="10" fill="#3387fe"/>';
+  } else {
+    core = '<path d="M270 144L296 244L396 270L296 296L270 396L244 296L144 270L244 244Z" stroke="#f7ad2a" stroke-width="2.4" fill="rgba(51,135,254,0.18)"/>'
+      + '<circle cx="270" cy="144" r="9" fill="#f7ad2a"/>'
+      + '<circle cx="396" cy="270" r="9" fill="#ec5848"/>'
+      + '<circle cx="270" cy="396" r="9" fill="#3387fe"/>'
+      + '<circle cx="144" cy="270" r="9" fill="#8bce5a"/>';
+  }
   return '<svg class="aura-emblem aura-spin" viewBox="0 0 540 540" fill="none" aria-hidden="true">' + rings + core + '</svg>';
 }
 
@@ -211,6 +240,29 @@ async function decodeHashPayload() {
 }
 
 const DIAL = { x: 650, y: 660, r: 300 };
+const DIAL_WIDE = { x: 500, y: 500, r: 220 };
+
+function renderDialSvg(act, ph, hMax, wide) {
+  const d = wide ? DIAL_WIDE : DIAL;
+  const rBase = wide ? d.r : d.r + 34;
+  const maxBar = wide ? 165 : 200;
+  const lblR = wide ? d.r - 36 : d.r - 6;
+  const pkPad = wide ? 26 : 34;
+  const cls = wide ? 'dial dial-wide' : 'dial dial-portrait';
+  const vb = wide ? '0 0 1000 1000' : '0 0 1080 1920';
+  return '<svg class="' + cls + '" viewBox="' + vb + '" role="img" aria-label="Prompts by hour of day, peak at ' + esc(hr(ph)) + '">'
+    + '<circle cx="' + d.x + '" cy="' + d.y + '" r="' + rBase + '"/>'
+    + act.hourlyPrompts.map((v, h) => {
+        const a = h / 24 * Math.PI * 2 - Math.PI / 2, c = Math.cos(a), s = Math.sin(a), r0 = rBase, r1 = r0 + 10 + maxBar * v / hMax;
+        return '<line class="' + (h === ph ? 'pk' : '') + '" style="--h:' + h + '" x1="' + (d.x + c * r0).toFixed(1) + '" y1="' + (d.y + s * r0).toFixed(1) + '" x2="' + (d.x + c * r1).toFixed(1) + '" y2="' + (d.y + s * r1).toFixed(1) + '"/>'
+          + (h === ph ? '<text class="pk" x="' + (d.x + c * (r1 + pkPad)).toFixed(1) + '" y="' + (d.y + s * (r1 + pkPad)).toFixed(1) + '" style="text-anchor:' + (c < -.3 ? 'end' : c > .3 ? 'start' : 'middle') + '">' + esc(hr(ph)) + '</text>' : '');
+      }).join('')
+    + [[0, '00'], [6, '06'], [12, '12'], [18, '18']].map(([h, l]) => {
+        const a = h / 24 * Math.PI * 2 - Math.PI / 2;
+        return '<text x="' + (d.x + Math.cos(a) * lblR).toFixed(1) + '" y="' + (d.y + Math.sin(a) * lblR).toFixed(1) + '">' + l + '</text>';
+      }).join('')
+    + '</svg>';
+}
 
 function buildCardsMeta(D) {
   const t = D.totals, act = D.activity, ph = act.peakHour;
@@ -238,21 +290,25 @@ function buildCardsMeta(D) {
 
   return [
     {
-      fb: 'conic-gradient(from 200deg at 72% 30%, #051752, #1a6dff 24%, #7fb0ff 36%, #8b6eff 54%, #0c101a 72%, #051752)',
-      fs: 'linear-gradient(200deg, transparent 45%, rgba(6,9,17,.82) 80%)',
-      html: '<div class="blk" style="bottom:250px">'
+      cls: 'card-1',
+      fb: 'conic-gradient(from 200deg at 72% 30%, #15348b, #3387fe 18%, #4fac98 28%, #8bce5a 37%, #f7ad2a 48%, #ec5848 58%, #b8679a 68%, #797ccd 78%, #121317 90%, #15348b)',
+      fs: 'linear-gradient(200deg, transparent 45%, rgba(18,19,23,.85) 80%)',
+      html: '<div class="blk c1-main">'
         + '<p class="m in">' + esc(D.year) + ' · ' + esc(D.timeZone) + ' · a year of Antigravity</p>'
-        + '<h1 class="t in" style="--d:1;font-size:138px;margin-top:34px"><span class="fit">Your year,</span><span class="fit">wrapped.</span></h1>'
-        + '<p class="p in" style="--d:3;margin-top:44px;max-width:780px">' + nf(t.userPrompts) + ' ' + pl(t.userPrompts, 'prompt') + ' across ' + nf(t.sessions) + ' ' + pl(t.sessions, 'session') + ' and ' + nf(act.activeDays) + ' active ' + pl(act.activeDays, 'day') + ' — one very busy agent swarm.</p>'
+        + '<h1 class="t in c1-title" style="--d:1"><span class="fit">Your year,</span><span class="fit">wrapped.</span></h1>'
+        + '<p class="p in c1-p" style="--d:3">' + nf(t.userPrompts) + ' ' + pl(t.userPrompts, 'prompt') + ' across ' + nf(t.sessions) + ' ' + pl(t.sessions, 'session') + ' and ' + nf(act.activeDays) + ' active ' + pl(act.activeDays, 'day') + ' — one very busy agent swarm.</p>'
         + '<div class="arrow m in" style="--d:5"><span>01</span>' + arrow(260) + '<span>Tap to begin</span></div>'
         + '</div>'
     },
     {
-      fb: 'linear-gradient(20deg, #060911 38%, #7fb0ff 54%, #1a6dff 68%, #4285f4 82%, #8b6eff)',
-      html: '<div class="blk" style="bottom:236px">'
-        + '<h2 class="t fit in" style="font-size:62px">You had a lot to say.</h2>'
-        + '<div class="n fit in" style="--d:1;font-size:250px;margin-top:34px">' + N(t.userPrompts) + '</div>'
-        + '<p class="p in" style="--d:2;margin-top:26px"><b>' + nf(perDay) + ' ' + pl(perDay, 'prompt') + ' a day</b> across ' + nf(act.activeDays) + ' active ' + pl(act.activeDays, 'day') + '.</p>'
+      cls: 'card-2',
+      fb: 'linear-gradient(20deg, #121317 34%, #3387fe 50%, #4fac98 62%, #8bce5a 72%, #f7ad2a 84%, #ec5848)',
+      html: '<div class="blk c2-main">'
+        + '<div class="c2-left">'
+        +   '<h2 class="t fit in c2-title">You had a lot to say.</h2>'
+        +   '<div class="n fit in c2-num" style="--d:1">' + N(t.userPrompts) + '</div>'
+        +   '<p class="p in c2-p" style="--d:2"><b>' + nf(perDay) + ' ' + pl(perDay, 'prompt') + ' a day</b> across ' + nf(act.activeDays) + ' active ' + pl(act.activeDays, 'day') + '.</p>'
+        + '</div>'
         + '<div class="rows m in" style="--d:3">'
         +   '<div><span>Sessions completed</span><b>' + N(t.sessions) + '</b></div>'
         +   '<div><span>Model responses</span><b>' + N(t.modelResponses) + '</b></div>'
@@ -261,14 +317,15 @@ function buildCardsMeta(D) {
         + '</div>'
     },
     {
+      cls: 'card-3',
       lt: true,
-      fb: 'radial-gradient(circle at 60% 62%, #1a6dff 0 20%, #8b6eff 28%, #f2f7ff 46%, #dbe9ff 72%, #060911)',
-      html: '<div class="blk ink" style="top:236px">'
-        + '<div style="display:flex;align-items:baseline;gap:20px"><span class="n" style="font-size:228px">' + N(t.totalTokens, 'bigN') + '</span><span class="t in" style="--d:1;font-size:84px">' + esc(bigU(t.totalTokens, true)) + '</span></div>'
-        + '<h2 class="t in" style="--d:1;font-size:56px;margin-top:16px">tokens processed.</h2>'
-        + '<p class="p in" style="--d:2;margin-top:24px;max-width:760px">Roughly <i>War and Peace</i> <b>' + nf(wp) + ' ' + pl(wp, 'time') + '</b> over.</p>'
+      fb: 'radial-gradient(circle at 66% 54%, #3387fe 0 16%, #8bce5a 22%, #f7ad2a 28%, #ec5848 34%, #f5f8fd 46%, #e4ecfb 68%, #121317)',
+      html: '<div class="blk ink c3-top">'
+        + '<div style="display:flex;align-items:baseline;gap:20px"><span class="n c3-num">' + N(t.totalTokens, 'bigN') + '</span><span class="t in c3-unit" style="--d:1">' + esc(bigU(t.totalTokens, true)) + '</span></div>'
+        + '<h2 class="t in c3-sub" style="--d:1">tokens processed.</h2>'
+        + '<p class="p in c3-wp" style="--d:2">Roughly <i>War and Peace</i> <b>' + nf(wp) + ' ' + pl(wp, 'time') + '</b> over.</p>'
         + '</div>'
-        + '<div class="blk" style="bottom:236px">'
+        + '<div class="blk c3-bot">'
         +   '<p class="p in" style="--d:3">' + (t.cacheHitRate >= 50 ? '<b>' + esc(t.cacheHitRate) + '%</b> served straight from cache, keeping huge codebase reads effortless.' : 'Fresh context streamed at <b>' + big(tokPerPrompt) + ' tokens</b> per prompt.') + '</p>'
         +   '<div class="rows m in" style="--d:4">'
         +     '<div><span>Input context</span><b>' + big(t.inputTokens) + '</b></div>'
@@ -279,23 +336,14 @@ function buildCardsMeta(D) {
         + '</div>'
     },
     {
-      fb: 'radial-gradient(circle at 60% 34%, #060911 0 15%, #f2f7ff 16%, #7fb0ff 21%, #1a6dff 32%, #0a1438 48%, #060911)',
-      html: '<svg class="dial" viewBox="0 0 1080 1920" role="img" aria-label="Prompts by hour of day, peak at ' + esc(hr(ph)) + '">'
-        + '<circle cx="' + DIAL.x + '" cy="' + DIAL.y + '" r="' + (DIAL.r + 34) + '"/>'
-        + act.hourlyPrompts.map((v, h) => {
-            const a = h / 24 * Math.PI * 2 - Math.PI / 2, c = Math.cos(a), s = Math.sin(a), r0 = DIAL.r + 34, r1 = r0 + 10 + 200 * v / hMax;
-            return '<line class="' + (h === ph ? 'pk' : '') + '" style="--h:' + h + '" x1="' + (DIAL.x + c * r0).toFixed(1) + '" y1="' + (DIAL.y + s * r0).toFixed(1) + '" x2="' + (DIAL.x + c * r1).toFixed(1) + '" y2="' + (DIAL.y + s * r1).toFixed(1) + '"/>'
-              + (h === ph ? '<text class="pk" x="' + (DIAL.x + c * (r1 + 34)).toFixed(1) + '" y="' + (DIAL.y + s * (r1 + 34)).toFixed(1) + '" style="text-anchor:' + (c < -.3 ? 'end' : c > .3 ? 'start' : 'middle') + '">' + esc(hr(ph)) + '</text>' : '');
-          }).join('')
-        + [[0, '00'], [6, '06'], [12, '12'], [18, '18']].map(([h, l]) => {
-            const a = h / 24 * Math.PI * 2 - Math.PI / 2;
-            return '<text x="' + (DIAL.x + Math.cos(a) * (DIAL.r - 6)).toFixed(1) + '" y="' + (DIAL.y + Math.sin(a) * (DIAL.r - 6)).toFixed(1) + '">' + l + '</text>';
-          }).join('')
-        + '</svg>'
-        + '<div class="blk" style="bottom:236px">'
+      cls: 'card-4',
+      fb: 'radial-gradient(circle at 60% 34%, #121317 0 15%, #f5f8fd 16%, #f7ad2a 20%, #ec5848 26%, #3387fe 34%, #15348b 48%, #121317)',
+      html: renderDialSvg(act, ph, hMax, false)
+        + renderDialSvg(act, ph, hMax, true)
+        + '<div class="blk c4-main">'
         +   '<p class="m in">Peak hour · ' + nf(act.hourlyPrompts[ph] || 0) + ' ' + pl(act.hourlyPrompts[ph] || 0, 'prompt') + '</p>'
-        +   '<div class="in" style="--d:1;font-size:300px;margin:14px 0 0 -18px;white-space:nowrap;line-height:.9"><span class="n" style="display:inline">' + esc(hr(ph).split(' ')[0]) + '</span><span class="t" style="font-size:.36em;margin-left:.2em">' + esc(hr(ph).split(' ')[1]) + '</span></div>'
-        +   '<p class="p in" style="--d:2;margin-top:34px"><b>' + esc(owl) + '.</b> ' + esc(OWL[owl]) + '</p>'
+        +   '<div class="in c4-num-wrap" style="--d:1"><span class="n" style="display:inline">' + esc(hr(ph).split(' ')[0]) + '</span><span class="t" style="font-size:.36em;margin-left:.2em">' + esc(hr(ph).split(' ')[1]) + '</span></div>'
+        +   '<p class="p in c4-p" style="--d:2"><b>' + esc(owl) + '.</b> ' + esc(OWL[owl]) + '</p>'
         +   '<div class="spec m in" style="--d:3">'
         +     '<span>Longest streak</span><b>' + nf(act.longestStreak) + ' ' + pl(act.longestStreak, 'day') + '</b>'
         +     '<span>Busiest weekday</span><b>' + esc(act.peakWeekday) + '</b>'
@@ -304,29 +352,31 @@ function buildCardsMeta(D) {
         + '</div>'
     },
     {
-      fb: 'repeating-linear-gradient(96deg, #060911 0 7%, #072f8f 11%, #1a6dff 13.5%, #0c101a 16% 21%)',
-      fs: 'linear-gradient(90deg, rgba(6,9,17,.88) 30%, rgba(6,9,17,.45))',
-      html: '<div class="blk" style="top:236px">'
+      cls: 'card-5',
+      fb: 'repeating-linear-gradient(96deg, #121317 0 7%, #15348b 10%, #3387fe 13%, #4fac98 15%, #f7ad2a 17%, #121317 21%)',
+      fs: 'linear-gradient(90deg, rgba(18,19,23,.88) 30%, rgba(18,19,23,.48))',
+      html: '<div class="blk c5-top">'
         + '<p class="m in">Where the year went · by sessions</p>'
-        + '<ol class="pl" style="margin-top:34px">'
-        + (projs.length ? projs.map((p, k) => '<li class="in" style="--d:' + (k + 1) + '"><span class="m">' + pad(k + 1) + ' · ' + nf(p.sessions) + ' ' + pl(p.sessions, 'session') + '</span><span class="t fit" style="font-size:' + ([118, 64, 58, 52, 46][k] || 44) + 'px">' + esc(projLabel(p.name, k)) + '</span></li>').join('') : '<li class="in"><span class="t" style="font-size:56px">Local sessions</span></li>')
+        + '<ol class="pl">'
+        + (projs.length ? projs.map((p, k) => '<li class="in" style="--d:' + (k + 1) + '"><span class="m">' + pad(k + 1) + ' · ' + nf(p.sessions) + ' ' + pl(p.sessions, 'session') + '</span><span class="t fit pl-' + k + '">' + esc(projLabel(p.name, k)) + '</span></li>').join('') : '<li class="in"><span class="t" style="font-size:56px">Local sessions</span></li>')
         + '</ol>'
         + '</div>'
-        + '<div class="blk" style="bottom:236px">'
+        + '<div class="blk c5-bot">'
         +   '<p class="m in" style="--d:6">Lead instrument</p>'
-        +   '<div class="n fit in" style="--d:7;font-size:112px;margin-top:16px">' + esc(T0.name) + '</div>'
-        +   '<p class="p in" style="--d:8;margin-top:22px">called <b>' + nf(T0.count) + '</b> times — <b>' + toolPct + '%</b> of all tool calls.</p>'
-        +   (T1 ? '<p class="m fit in" style="--d:9;margin-top:26px">With ' + tools.slice(1).map(x => '<b>' + esc(x.name) + '</b> ' + nf(x.count)).join(' · ') + '</p>' : '')
+        +   '<div class="n fit in c5-tool" style="--d:7">' + esc(T0.name) + '</div>'
+        +   '<p class="p in c5-p" style="--d:8">called <b>' + nf(T0.count) + '</b> times — <b>' + toolPct + '%</b> of all tool calls.</p>'
+        +   (T1 ? '<p class="m fit in c5-more" style="--d:9">With ' + tools.slice(1).map(x => '<b>' + esc(x.name) + '</b> ' + nf(x.count)).join(' · ') + '</p>' : '')
         + '</div>'
     },
     {
-      fb: 'conic-gradient(from 40deg at 50% 36%, #7fb0ff, #1a6dff, #4285f4, #8b6eff, #060911, #34a853, #1a6dff, #7fb0ff)',
-      fs: 'linear-gradient(180deg, transparent 40%, rgba(6,9,17,.92) 64%)',
+      cls: 'card-6',
+      fb: 'conic-gradient(from 40deg at 50% 36%, #3387fe, #4fac98, #8bce5a, #f7ad2a, #ec5848, #b8679a, #797ccd, #121317, #3387fe)',
+      fs: 'linear-gradient(180deg, transparent 40%, rgba(18,19,23,.92) 64%)',
       html: buildAuraEmblem(D.aura.id)
-        + '<div class="blk" style="bottom:236px">'
+        + '<div class="blk c6-main">'
         +   '<p class="m in" style="--d:1">Your aura</p>'
-        +   '<h2 class="in" style="--d:1;margin-top:20px">' + (archHead ? '<span class="t" style="display:block;font-size:80px">' + esc(archHead) + '</span>' : '') + '<span class="n fit" style="font-size:140px;margin-top:6px;line-height:1">' + esc(archTail) + '</span></h2>'
-        +   '<p class="p in" style="--d:2;margin-top:24px;max-width:800px">' + esc(D.aura.subtitle) + '</p>'
+        +   '<h2 class="in" style="--d:1;margin-top:20px">' + (archHead ? '<span class="t c6-head">' + esc(archHead) + '</span>' : '') + '<span class="n fit c6-tail">' + esc(archTail) + '</span></h2>'
+        +   '<p class="p in c6-p" style="--d:2">' + esc(D.aura.subtitle) + '</p>'
         +   '<div class="rows m in" style="--d:3">'
         +     '<div><span>Subagent swarms</span><b>' + N(t.subagentSessions) + ' · depth ' + nf(t.maxNestingDepth) + '</b></div>'
         +     '<div><span>Total tool calls</span><b>' + N(t.totalToolCalls) + '</b></div>'
@@ -335,17 +385,20 @@ function buildCardsMeta(D) {
         + '</div>'
     },
     {
-      fb: 'conic-gradient(from 250deg at 40% 20%, #1a6dff, #4285f4, #8b6eff, #051752, #1a6dff)',
-      fs: 'linear-gradient(180deg, transparent 30%, #060911 42%)',
-      html: '<div class="blk" style="top:226px">'
+      cls: 'card-7',
+      fb: 'conic-gradient(from 250deg at 40% 20%, #3387fe, #4fac98, #8bce5a, #f7ad2a, #ec5848, #797ccd, #121317, #3387fe)',
+      fs: 'linear-gradient(180deg, transparent 30%, #121317 42%)',
+      html: '<div class="blk c7-top">'
         + '<p class="m in" style="color:var(--ice)">My year in Antigravity</p>'
-        + '<div class="n fit in" style="--d:1;font-size:320px;margin:20px 0 0 -18px">' + esc(D.year) + '</div>'
+        + '<div class="n fit in c7-year" style="--d:1">' + esc(D.year) + '</div>'
         + '</div>'
-        + '<div class="blk" style="top:776px">'
-        +   '<h2 class="t fit in" style="--d:2;font-size:84px">' + esc(D.aura.name) + '</h2>'
-        +   '<p class="p in" style="--d:2;margin-top:18px;font-size:29px">' + esc(D.aura.subtitle) + '</p>'
-        +   '<p class="sum-p in" style="--d:3;margin-top:44px;padding-top:40px;border-top:1px solid var(--line)"><b>' + nf(t.userPrompts) + '</b> ' + pl(t.userPrompts, 'prompt') + '. <b>' + big(t.totalTokens) + '</b> tokens. <b>' + esc(t.cacheHitRate) + '%</b> cache hit. <b>' + nf(act.activeDays) + '</b> active ' + pl(act.activeDays, 'day') + '. A <b>' + nf(act.longestStreak) + '-day</b> streak. Peaks at <b>' + esc(hr(ph)) + '</b>.</p>'
-        +   '<div class="cols m in" style="--d:4;margin-top:44px;padding-top:30px;border-top:1px solid var(--line)">'
+        + '<div class="blk c7-bot">'
+        +   '<div class="c7-head">'
+        +     '<h2 class="t fit in c7-aura" style="--d:2">' + esc(D.aura.name) + '</h2>'
+        +     '<p class="p in c7-sub" style="--d:2">' + esc(D.aura.subtitle) + '</p>'
+        +   '</div>'
+        +   '<p class="sum-p in" style="--d:3"><b>' + nf(t.userPrompts) + '</b> ' + pl(t.userPrompts, 'prompt') + '. <b>' + big(t.totalTokens) + '</b> tokens. <b>' + esc(t.cacheHitRate) + '%</b> cache hit. <b>' + nf(act.activeDays) + '</b> active ' + pl(act.activeDays, 'day') + '. A <b>' + nf(act.longestStreak) + '-day</b> streak. Peaks at <b>' + esc(hr(ph)) + '</b>.</p>'
+        +   '<div class="cols m in" style="--d:4">'
         +     '<div><p>Top workspaces</p><ol>' + (projs.length ? projs.map((p, k) => '<li>' + pad(k + 1) + ' ' + esc(projLabel(p.name, k)) + '</li>').join('') : '<li>—</li>') + '</ol></div>'
         +     '<dl><dt>Top Tool</dt><dd>' + esc(T0.name) + '</dd><dt>Subagents</dt><dd>' + nf(t.subagentSessions) + ' runs</dd><dt>Peak Day</dt><dd>' + esc(act.peakWeekday) + '</dd></dl>'
         +   '</div>'
@@ -359,9 +412,10 @@ const FS = \`#version 300 es
 precision highp float;
 uniform vec2 R; uniform float T, K, G; uniform int A, B;
 out vec4 o;
-const vec3 OBS=vec3(.031,.039,.059), NAVY=vec3(.051,.141,.420), AZUR=vec3(.169,.498,1.000);
-const vec3 CYAN=vec3(.498,.725,1.000), GRN=vec3(.204,.698,.384), AMB=vec3(.984,.737,.055);
-const vec3 COR=vec3(.918,.282,.224), VIO=vec3(.565,.388,.969), ICE=vec3(.957,.969,.988);
+const vec3 OBS=vec3(.071,.075,.090), NAVY=vec3(.082,.204,.545), AZUR=vec3(.200,.529,.996);
+const vec3 CYAN=vec3(.369,.761,1.000), TEAL=vec3(.235,.710,.635), GRN=vec3(.545,.808,.353);
+const vec3 AMB=vec3(.969,.678,.165), COR=vec3(.925,.345,.282), ROSE=vec3(.722,.404,.604);
+const vec3 VIO=vec3(.475,.486,.804), ICE=vec3(.961,.973,.992);
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
   return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+1.), f.x), f.y); }
@@ -372,108 +426,137 @@ vec2 flow(vec2 p, float t, float a, float k){
   return p; }
 float streak(float x, float e){ return pow(.5 + .5*sin(x), e); }
 
-vec3 s0(vec2 q, float t){
-  vec2 w = flow(q*vec2(1.25,1.0) + vec2(.35,.15), t*.22, .52, 1.7);
-  float f = sin(w.x*1.7 + w.y*1.15), g = sin(w.y*2.4 - w.x*.8 + f*1.6);
-  // ~60% Antigravity Blue majority, ~12% Coral Red + ~12% Amber Gold, ~8% Emerald + ~8% Violet
-  vec3 c = mix(NAVY*.85, AZUR*.95, .45 + .55*g);
-  c = mix(c, VIO*.72, smoothstep(.62, .96, q.x) * .42);
-  c = mix(c, GRN*.78, smoothstep(.78, .28, q.x) * smoothstep(.18, .65, q.y) * .28);
-  vec3 rc = mix(NAVY, AZUR, .55 + .45*g);
-  rc = mix(rc, COR*.95, smoothstep(.58, .92, q.x) * smoothstep(.25, .85, f) * .52);
-  rc = mix(rc, AMB*.95, smoothstep(.72, .98, f) * smoothstep(.42, .88, 1. - q.y*.6) * .45);
-  rc = mix(rc, CYAN, smoothstep(.58, 1., f) * .68);
-  c = mix(c, rc, smoothstep(.0, .56, f));
-  c += mix(COR, AMB, smoothstep(.35, .75, q.x)) * pow(max(0., 1. - abs(f + .24)*3.4), 3.0) * .42;
-  c += ICE * streak(w.x*4.2 + w.y*3.1 + g*2.2, 16.) * .28;
-  float sh = smoothstep(1.62, .78, q.y + (1.-q.x)*.42);
-  return mix(OBS, c, sh); }
-vec3 s1(vec2 q, float t){
-  vec2 w = flow(q + vec2(2.,.5), t*.2, .2, 1.25);
-  float u = 1. - (w.y - .3*w.x + .24) / 1.6;
+vec3 s0(vec2 q, vec2 uv, float t){
+  bool wide = R.x > R.y;
+  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) / sqrt(R.x / R.y) * 1.35 : q;
+  vec2 w = flow(qs + vec2(2., .5), t*.20, .24, 1.25);
+  float f = sin(w.x*1.6 + w.y*1.15);
+  float u = wide
+    ? (1. - (uv.y*1.08 - .36*uv.x + .10 + .16*sin(w.x*1.9 + w.y*1.3)))
+    : (1. - (w.y - .34*w.x + .16) / 1.55);
   vec3 c = OBS;
-  c = mix(c, NAVY*.95, smoothstep(.45, .60, u));
-  c = mix(c, AZUR, smoothstep(.55, .80, u));
-  c = mix(c, mix(GRN*.85, VIO*.85, .5 + .5*sin(w.x*2.4)), smoothstep(.78, .90, u) * .45);
-  c = mix(c, COR*.95, smoothstep(.86, 1.02, u) * smoothstep(.2, .85, q.x) * .78);
-  c = mix(c, AMB*.95, smoothstep(.93, 1.12, u) * (1. - smoothstep(.35, .85, q.x)*.45));
-  c += ICE * .22 * exp(-length(q - vec2(.92, .48))*3.);
+  c = mix(c, NAVY*.95, smoothstep(.42, .58, u));
+  c = mix(c, AZUR, smoothstep(.52, .78, u));
+  c = mix(c, TEAL*.95, smoothstep(.66, .84, u) * smoothstep(.15, .58, 1. - uv.x) * .68);
+  c = mix(c, GRN*.94, smoothstep(.74, .92, u) * smoothstep(.35, .75, 1. - uv.x) * .66);
+  c = mix(c, COR*.96, smoothstep(.80, 1.00, u) * smoothstep(.25, .85, uv.x) * .78);
+  c = mix(c, AMB*.98, smoothstep(.88, 1.08, u) * (1. - smoothstep(.45, .90, uv.x)*.45));
+  c = mix(c, ROSE*.88, smoothstep(.78, .98, u) * smoothstep(.62, .96, uv.x) * .54);
+  c += mix(AZUR, AMB, smoothstep(.4, .9, u)) * pow(.5 + .5*f, 4.) * .08;
+  c += ICE * .16 * exp(-length(qs - (wide ? vec2(.52, -.12) : vec2(.92, .48)))*3.2);
   return c; }
-vec3 s2(vec2 q, float t){
-  vec2 w = flow(q, t*.2, .035, 2.2);
-  float v = w.y*.62 + w.x*.3;
-  vec3 c = mix(ICE, mix(ICE, CYAN, .25), smoothstep(.2, .55, v));
-  c = mix(c, OBS, smoothstep(.42, .74, v));
-  vec2 ce = vec2(.65 + .02*sin(t*.3), .68 + .02*cos(t*.24)), d = w - ce;
+vec3 s1(vec2 q, vec2 uv, float t){
+  bool wide = R.x > R.y;
+  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) / sqrt(R.x / R.y) * 1.35 : q;
+  vec2 w = flow(qs + vec2(2.,.5), t*.2, .22, 1.25);
+  float u = wide ? (1. - (uv.y*1.12 - .34*uv.x + .12 + .18*sin(w.x*2.1 + w.y))) : (1. - (w.y - .3*w.x + .24) / 1.6);
+  vec3 c = OBS;
+  c = mix(c, NAVY*.95, smoothstep(.42, .58, u));
+  c = mix(c, AZUR, smoothstep(.52, .78, u));
+  c = mix(c, TEAL*.95, smoothstep(.66, .84, u) * smoothstep(.15, .58, 1. - uv.x) * .65);
+  c = mix(c, GRN*.92, smoothstep(.74, .92, u) * smoothstep(.35, .75, 1. - uv.x) * .62);
+  c = mix(c, COR*.95, smoothstep(.80, 1.00, u) * smoothstep(.25, .85, uv.x) * .76);
+  c = mix(c, AMB*.98, smoothstep(.88, 1.08, u) * (1. - smoothstep(.45, .9, uv.x)*.45));
+  c = mix(c, ROSE*.85, smoothstep(.78, .98, u) * smoothstep(.62, .96, uv.x) * .52);
+  c += ICE * .22 * exp(-length(qs - (wide ? vec2(.52, -.12) : vec2(.92, .48)))*3.);
+  return c; }
+vec3 s2(vec2 q, vec2 uv, float t){
+  bool wide = R.x > R.y;
+  vec2 w = flow(wide ? uv * vec2(R.x / R.y, 1.) : q, t*.2, .035, 2.2);
+  float v = wide ? (uv.y + .035*sin(w.x*2.4 + w.y*1.8)) : (w.y*.62 + w.x*.3);
+  vec3 c = mix(ICE, mix(ICE, CYAN, .20), smoothstep(.18, .50, v));
+  c = mix(c, OBS, wide ? smoothstep(.40, .58, v) : smoothstep(.42, .74, v));
+  vec2 ce = wide ? vec2(.74 * R.x, .48 * R.y) : vec2(.65 + .02*sin(t*.3), .68 + .02*cos(t*.24));
+  float S = wide ? min(.46 * R.y, .28 * R.x) : 1.0;
+  vec2 d = wide ? ((uv * R - ce) / S + .04*sin(w*3.)) : (w - ce);
   float r = length(d);
-  vec3 oc = mix(NAVY, AZUR, smoothstep(.3, -.3, d.y));
-  oc = mix(oc, VIO*.85, smoothstep(.05, .36, d.x) * .42);
-  oc = mix(oc, GRN*.85, smoothstep(.1, -.32, d.x) * .35);
-  oc = mix(oc, COR*.95, smoothstep(.08, -.28, d.y) * smoothstep(-.05, .28, d.x) * .72);
-  oc = mix(oc, AMB*.95, smoothstep(.15, -.34, d.y) * (1. - smoothstep(-.1, .2, d.x)*.5) * .62);
-  oc *= mix(1., .16, smoothstep(-.02, .36, d.y - d.x*.15));
-  c = mix(c, oc, smoothstep(.43, .2, r));
-  c += ICE * .15 * smoothstep(.12, .0, length(d + vec2(.12, .14)));
+  vec3 oc = mix(NAVY, AZUR, smoothstep(.4, -.4, d.y));
+  oc = mix(oc, TEAL*.96, smoothstep(.02, -.40, d.x) * smoothstep(-.2, .25, d.y) * .74);
+  oc = mix(oc, GRN*.95, smoothstep(-.04, -.40, d.x) * smoothstep(.08, -.34, d.y) * .84);
+  oc = mix(oc, ROSE*.92, smoothstep(.04, .40, d.x) * smoothstep(-.2, .35, d.y) * .68);
+  oc = mix(oc, COR*.98, smoothstep(.10, -.32, d.y) * smoothstep(-.02, .35, d.x) * .88);
+  oc = mix(oc, AMB, smoothstep(.14, -.38, d.y) * (1. - smoothstep(-.05, .28, d.x)*.45) * .86);
+  oc *= mix(1., .22, smoothstep(-.02, .42, d.y - d.x*.15));
+  c = mix(c, oc, wide ? smoothstep(.88, .44, r) : smoothstep(.43, .2, r));
+  c += ICE * .14 * smoothstep(wide ? .24 : .12, .0, length(d + vec2(wide ? .22 : .12, wide ? .24 : .14)));
   return c; }
-vec3 s3(vec2 q, float t){
-  vec2 ce = vec2(0.6019, 0.6111), d = flow(q, t*.2, .012, 4.) - ce;
-  float r = length(d), a = atan(d.y, d.x), R0 = 0.2778;
+vec3 s3(vec2 q, vec2 uv, float t){
+  bool wide = R.x > R.y;
+  float S = wide ? min(.82 * R.y, .46 * R.x) : 1.0;
+  vec2 ce = wide ? vec2(.70 * R.x, .50 * R.y) : vec2(0.6019, 0.6111);
+  vec2 d = wide ? (flow((uv * R - ce) / S, t*.2, .012, 4.)) : (flow(q, t*.2, .012, 4.) - ce);
+  float r = length(d), a = atan(d.y, d.x), R0 = wide ? 0.22 : 0.2778;
   float n = .5 + .5*sin(a*3. + t*.25 + 1.3*sin(a*5. - t*.2)), m = .5 + .5*sin(a - 2.2 + .5*sin(t*.1));
-  float I = r > R0 ? exp(-(r - R0) * (3.2 + 7.*n)) : exp(-(R0 - r) * 46.);
+  float I = r > R0 ? exp(-(r - R0) * ((wide ? 4.2 : 3.2) + 7.*n)) : exp(-(R0 - r) * 46.);
   I *= .35 + .65*m;
   float ang = .5 + .5*sin(a + t*.12);
-  vec3 c = mix(OBS, mix(NAVY, VIO*.35, ang), smoothstep(.2, 1.7, q.y)*.48);
-  c = mix(c, mix(COR*.78, VIO*.72, smoothstep(.2, .8, sin(a + .6)*.5 + .5)), smoothstep(.02, .28, I));
+  vec3 c = mix(OBS, mix(NAVY, VIO*.45, ang), smoothstep(.15, 1.5, wide ? uv.y : q.y)*.42);
+  c = mix(c, mix(COR*.86, ROSE*.82, smoothstep(.2, .8, sin(a + .6)*.5 + .5)), smoothstep(.02, .28, I));
   c = mix(c, AZUR, smoothstep(.20, .58, I));
-  c = mix(c, mix(AZUR, GRN*.85, .22), smoothstep(.46, .70, I));
-  c = mix(c, mix(AMB, COR, .5 + .5*cos(a)), smoothstep(.60, .82, I) * .55);
+  c = mix(c, mix(TEAL, GRN*.92, .5 + .5*sin(a - 1.2)), smoothstep(.42, .68, I) * .52);
+  c = mix(c, mix(AMB, COR, .5 + .5*cos(a)), smoothstep(.58, .82, I) * .68);
   c = mix(c, CYAN, smoothstep(.74, .92, I));
   c = mix(c, ICE, smoothstep(.88, 1., I));
   return c; }
-vec3 s4(vec2 q, float t){
-  vec2 w = flow(mat2(.94, .34, -.34, .94) * q * vec2(1., .5) + vec2(.2, 0.), t*.2, .3, 1.5);
+vec3 s4(vec2 q, vec2 uv, float t){
+  bool wide = R.x > R.y;
+  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) * 1.15 + vec2(.5, .5) : q;
+  vec2 w = flow(mat2(.94, .34, -.34, .94) * qs * vec2(1., .5) + vec2(.2, 0.), t*.2, .3, 1.5);
   float x = w.x*5.5 + 1.7*sin(w.y*1.9) - 2.1, f = .5 + .5*sin(x), g = .5 + .5*sin(w.y*1.5 + x*.35);
-  float lit = smoothstep(-.3, .75, q.x + .12*sin(q.y*1.7 + 1.)) * (.6 + .4*smoothstep(1.78, .3, q.y));
-  vec3 fold = mix(NAVY*.95, VIO*.65, f * .55);
-  fold = mix(fold, AZUR, smoothstep(.30, .88, f) * .9);
-  fold = mix(fold, GRN*.72, smoothstep(.25, .85, g) * smoothstep(.5, .95, 1. - q.y*.5) * .28);
-  fold = mix(fold, mix(COR*.9, AMB*.9, g), pow(f, 6.5) * .68);
-  fold = mix(fold, CYAN, pow(f, 10.) * .75);
-  fold += ICE * pow(.5 + .5*sin(x + 2.5), 18.) * .36 + ICE * streak(x*2. + w.y*3., 22.) * .14;
+  float lit = wide
+    ? (smoothstep(-.12, .82, uv.x + .1*sin(uv.y*2.4 + 1.)) * (.58 + .42*smoothstep(1.0, .1, uv.y)))
+    : (smoothstep(-.3, .75, q.x + .12*sin(q.y*1.7 + 1.)) * (.6 + .4*smoothstep(1.78, .3, q.y)));
+  vec3 fold = mix(NAVY*.95, AZUR, smoothstep(.20, .82, f));
+  fold = mix(fold, TEAL*.95, smoothstep(.18, .58, uv.x) * smoothstep(.35, .85, g) * .68);
+  fold = mix(fold, GRN*.94, smoothstep(.26, .62, uv.x) * smoothstep(.50, .92, f) * smoothstep(.85, .42, uv.x) * .72);
+  fold = mix(fold, AMB*.98, smoothstep(.46, .84, uv.x) * smoothstep(.42, .88, f) * .74);
+  fold = mix(fold, COR*.96, smoothstep(.62, .94, uv.x) * smoothstep(.28, .78, g) * .72);
+  fold = mix(fold, ROSE*.88, smoothstep(.74, .98, uv.x) * smoothstep(.20, .70, f) * .56);
+  fold += mix(AZUR, AMB, smoothstep(.3, .8, uv.x)) * pow(f, 5.5) * .22;
+  fold += ICE * pow(.5 + .5*sin(x + 2.5), 18.) * .18;
   return mix(OBS, fold, lit); }
-vec3 s5(vec2 q, float t){
-  vec2 d = q - vec2(.50, .58); float r = length(d), a = atan(d.y, d.x) + 1.5/(r*3. + .4) - t*.12;
+vec3 s5(vec2 q, vec2 uv, float t){
+  bool wide = R.x > R.y;
+  float S = wide ? min(.84 * R.y, .46 * R.x) : 1.0;
+  vec2 ce = wide ? vec2(.70 * R.x, .50 * R.y) : vec2(.50, .58);
+  vec2 d = wide ? ((uv * R - ce) / S) : (q - ce);
+  float r = length(d), a = atan(d.y, d.x) + 1.5/(r*3. + .4) - t*.12;
   vec2 w = flow(vec2(cos(a), sin(a)) * r * 2.4, t*.2, .34, 1.9);
   float f = .5 + .5*sin(w.x*2.6 + w.y*1.9), g = .5 + .5*sin(w.y*3.1 - w.x*1.3 + f*2.);
   float qang = atan(d.y, d.x);
-  vec3 c = mix(NAVY*.9, AZUR, .45 + .55*f);
-  c = mix(c, COR*.92, smoothstep(.35, .95, sin(qang + 0.5)*.5 + .5) * .52);
-  c = mix(c, AMB*.92, smoothstep(.40, .95, cos(qang - 0.9)*.5 + .5) * .48);
-  c = mix(c, GRN*.82, smoothstep(.55, .98, sin(qang + 2.4)*.5 + .5) * .32);
-  c = mix(c, VIO*.82, smoothstep(.55, .98, cos(qang + 2.1)*.5 + .5) * .30);
-  c += ICE * streak(w.x*5. + w.y*3. + g*3., 14.) * .26;
-  c = mix(c, mix(CYAN, ICE, .55), exp(-r*13.) * .84);
-  c += ICE * streak(w.x*7. - w.y*4. + f*4., 20.) * .18;
-  float fall = smoothstep(.72, .2, r) * smoothstep(1.2, .78, q.y);
+  vec3 c = mix(NAVY*.95, AZUR, .48 + .52*f);
+  c = mix(c, COR*.96, smoothstep(.30, .92, sin(qang + 0.5)*.5 + .5) * .68);
+  c = mix(c, AMB*.98, smoothstep(.35, .92, cos(qang - 0.9)*.5 + .5) * .66);
+  c = mix(c, TEAL*.95, smoothstep(.42, .92, sin(qang + 1.8)*.5 + .5) * .56);
+  c = mix(c, GRN*.94, smoothstep(.45, .95, sin(qang + 2.5)*.5 + .5) * .58);
+  c = mix(c, ROSE*.90, smoothstep(.48, .96, cos(qang + 2.1)*.5 + .5) * .52);
+  c += mix(AZUR, AMB, .5 + .5*sin(qang)) * streak(w.x*5. + w.y*3. + g*3., 14.) * .16;
+  c = mix(c, mix(AZUR, ICE, .42), exp(-r*(wide ? 11. : 13.)) * .68);
+  float fall = wide ? smoothstep(.78, .18, r) : (smoothstep(.72, .2, r) * smoothstep(1.2, .78, q.y));
   return mix(OBS, c, fall); }
-vec3 s6(vec2 q, float t){
-  vec2 w = flow(mat2(.8, -.6, .6, .8) * q * 1.15 + vec2(1.7,.4), t*.2, .5, 1.6);
-  float f = .5 + .5*sin(w.x*1.6 + w.y*1.2), g = .5 + .5*sin(w.y*2.2 - w.x + f*3.);
-  vec3 c = mix(NAVY*.95, AZUR, .4 + .6*g);
-  c = mix(c, VIO*.75, smoothstep(.5, .95, q.x) * .36);
-  c = mix(c, GRN*.78, smoothstep(.6, .15, q.x) * smoothstep(.2, .65, f) * .30);
-  c = mix(c, mix(COR*.92, AMB*.92, smoothstep(.1, .85, q.x)), smoothstep(.42, .88, f) * .56);
-  c += CYAN * pow(max(0., 1. - abs(f - .3)*4.), 3.) * .34;
-  c += ICE * streak(w.x*4. + w.y*3. + g*2., 18.) * .28;
-  float m = smoothstep(.74, .56, q.y + .05*sin(w.x*2.));
+vec3 s6(vec2 q, vec2 uv, float t){
+  bool wide = R.x > R.y;
+  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) + .5 : q;
+  vec2 w = flow(qs + vec2(1.4, .3), t*.20, .24, 1.4);
+  float u = clamp(uv.x + .12*sin(w.x*2.0 + w.y*1.5), 0., 1.);
+  float f = sin(w.x*1.8 + w.y*1.3);
+  vec3 c = mix(NAVY*.95, AZUR, smoothstep(.0, .28, u));
+  c = mix(c, TEAL*.96, smoothstep(.20, .42, u) * .85);
+  c = mix(c, GRN*.95, smoothstep(.36, .56, u) * .85);
+  c = mix(c, AMB*.98, smoothstep(.52, .72, u) * .90);
+  c = mix(c, COR*.96, smoothstep(.68, .88, u) * .88);
+  c = mix(c, ROSE*.92, smoothstep(.82, 1.0, u) * .72);
+  c += mix(AZUR, AMB, u) * pow(.5 + .5*f, 4.) * .12;
+  c += ICE * streak(w.x*4. + w.y*3., 18.) * .14;
+  float m = wide ? smoothstep(.42, .26, uv.y + .035*sin(w.x*2.4)) : smoothstep(.74, .56, q.y + .05*sin(w.x*2.));
   return mix(OBS, c, m); }
-vec3 scene(int i, vec2 q, float t){
-  if (i == 0) return s0(q, t); if (i == 1) return s1(q, t); if (i == 2) return s2(q, t); if (i == 3) return s3(q, t);
-  if (i == 4) return s4(q, t); if (i == 5) return s5(q, t); return s6(q, t); }
+vec3 scene(int i, vec2 q, vec2 uv, float t){
+  if (i == 0) return s0(q, uv, t); if (i == 1) return s1(q, uv, t); if (i == 2) return s2(q, uv, t); if (i == 3) return s3(q, uv, t);
+  if (i == 4) return s4(q, uv, t); if (i == 5) return s5(q, uv, t); return s6(q, uv, t); }
 void main(){
   vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;
   vec2 q = vec2(uv.x, uv.y * R.y / R.x);
-  vec3 c = K >= 1. ? scene(B, q, T) : K <= 0. ? scene(A, q, T) : mix(scene(A, q, T), scene(B, q, T), K);
+  vec3 c = K >= 1. ? scene(B, q, uv, T) : K <= 0. ? scene(A, q, uv, T) : mix(scene(A, q, uv, T), scene(B, q, uv, T), K);
   vec2 gp = gl_FragCoord.xy / max(1., R.x / 1080. * 1.7) + G * vec2(37.1, 17.3);
   float g = .62*vn(gp) + .38*h1(gl_FragCoord.xy + G*7.7);
   vec3 gc = vec3(g) + .35*(vec3(h1(gp + 3.1), h1(gp + 5.7), h1(gp + 9.2)) - .5);
@@ -558,9 +641,9 @@ function countUp(card) {
 function fitText() {
   document.querySelectorAll('.cnt').forEach(c => { c.textContent = F[c.dataset.f](+c.dataset.v); });
   document.querySelectorAll('.fit').forEach(e => {
-    e.style.fontSize = e.dataset.fs ??= e.style.fontSize;
+    e.style.fontSize = '';
     let fs = parseFloat(getComputedStyle(e).fontSize);
-    while (e.scrollWidth > e.clientWidth + 2 && fs > 20) { fs *= .96; e.style.fontSize = fs + 'px'; }
+    while (e.scrollWidth > e.clientWidth + 2 && fs > 18) { fs *= .96; e.style.fontSize = fs + 'px'; }
   });
 }
 
@@ -596,7 +679,7 @@ function renderStory() {
 
   META = buildCardsMeta(DATA);
   deck.innerHTML = META.map((c, k) =>
-    '<section class="card" style="--fb:' + c.fb + ';--fs:' + (c.fs || 'none') + '" aria-roledescription="slide" aria-label="' + (k + 1) + ' of ' + META.length + '" aria-hidden="true">' + c.html + '</section>'
+    '<section class="card ' + (c.cls || '') + '" style="--fb:' + c.fb + ';--fs:' + (c.fs || 'none') + '" aria-roledescription="slide" aria-label="' + (k + 1) + ' of ' + META.length + '" aria-hidden="true">' + c.html + '</section>'
   ).join('');
   cards = [...deck.children];
   barsEl.innerHTML = cards.map(() => '<i><b></b></i>').join('');
@@ -610,13 +693,29 @@ function renderStory() {
 }
 
 function fit() {
+  const isPortraitOrSmall = innerWidth < 768 || innerHeight > innerWidth * 1.15;
+  const isDesktopWide = !isPortraitOrSmall && !SHOT;
   const phone = innerWidth < 700;
+  const wasWide = html.classList.contains('desktop-wide');
   html.classList.toggle('phone', phone);
+  html.classList.toggle('desktop-wide', isDesktopWide);
+
+  if (isDesktopWide) {
+    stage.style.transform = '';
+    const scale = Math.min(devicePixelRatio || 1, 1.5) * 0.8;
+    const w = Math.max(2, Math.min(1600, Math.round(innerWidth * scale)));
+    const h = Math.max(2, Math.round(w * innerHeight / innerWidth));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; dirty = true; }
+    fitText();
+    return;
+  }
+
   const gap = phone || SHOT ? 0 : 56;
   const s = Math.min(innerWidth / 1080, (innerHeight - gap * 2) / 1920);
   stage.style.transform = 'translate(-50%,-50%) scale(' + Math.max(0.15, s) + ')';
   const w = Math.max(2, Math.min(640, Math.round(1080 * s * Math.min(devicePixelRatio || 1, 1.25))));
-  if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * 16 / 9); dirty = true; }
+  if (cv.width !== w || cv.height !== Math.round(w * 16 / 9)) { cv.width = w; cv.height = Math.round(w * 16 / 9); dirty = true; }
+  if (wasWide !== isDesktopWide) fitText();
 }
 
 function tick(now) {
@@ -638,69 +737,82 @@ async function renderCardPngCanvas() {
     try { await document.fonts.ready; } catch {}
   }
   if (!gl) return drawWrappedCardToCanvas(DATA, cur, redactNames);
-  const card = cards[cur], o = stage.getBoundingClientRect(), s = o.width / 1080;
-  const X = r => (r.left - o.left) / s, Yy = r => (r.top - o.top) / s;
-  card.getAnimations({ subtree: true }).forEach(a => a.finish());
-  card.querySelectorAll('.cnt').forEach(c => { c.textContent = F[c.dataset.f](+c.dataset.v); });
-  const out = document.createElement('canvas'); out.width = 1080; out.height = 1920;
-  const x = out.getContext('2d'), w0 = cv.width;
-  cv.width = 1080; cv.height = 1920; sA = sB = cur; paint(performance.now(), 1); x.drawImage(cv, 0, 0);
-  cv.width = w0; cv.height = Math.round(w0 * 16 / 9); dirty = true;
-  const font = cs => cs.fontStyle + ' ' + cs.fontWeight + ' expanded ' + cs.fontSize + ' ' + cs.fontFamily;
-  const applyCanvasFont = (cs) => {
-    x.font = font(cs);
-    if ('fontStretch' in x) x.fontStretch = 'expanded';
-  };
-  const rg = document.createRange();
-  for (const root of [document.getElementById('mark'), document.getElementById('site'), document.getElementById('credit'), card]) {
-    if (!root) continue;
-    for (const e of root.querySelectorAll('*')) {
-      if (e.closest('svg')) continue;
-      const cs = getComputedStyle(e), r = e.getBoundingClientRect();
-      for (const [side, y] of [['Top', Yy(r)], ['Bottom', (r.bottom - o.top) / s - 1]]) {
-        const bw = parseFloat(cs['border' + side + 'Width']);
-        if (bw) { x.fillStyle = cs['border' + side + 'Color']; x.fillRect(X(r), y, r.width / s, bw); }
-      }
-    }
-    for (const svg of root.querySelectorAll('svg')) {
-      const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = r.width / s / vb.width;
-      x.save(); x.translate(X(r), Yy(r)); x.scale(k, k); x.translate(-vb.x, -vb.y);
-      for (const e of svg.querySelectorAll('line,circle,path,text')) {
-        const cs = getComputedStyle(e), a = n => +e.getAttribute(n);
-        x.strokeStyle = /current/i.test(cs.stroke) ? cs.color : cs.stroke;
-        x.lineWidth = parseFloat(cs.strokeWidth); x.lineCap = cs.strokeLinecap;
-        if (e.tagName === 'text') {
-          applyCanvasFont(cs); x.fillStyle = cs.fill; x.textBaseline = 'middle';
-          x.textAlign = { start: 'left', middle: 'center', end: 'right' }[cs.textAnchor] || 'left';
-          x.fillText(e.textContent, a('x'), a('y'));
-        } else if (e.tagName === 'path') {
-          if (cs.fill && cs.fill !== 'none') { x.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; x.fill(new Path2D(e.getAttribute('d'))); }
-          if (x.lineWidth && cs.stroke && cs.stroke !== 'none') x.stroke(new Path2D(e.getAttribute('d')));
-        } else {
-          x.beginPath();
-          e.tagName === 'line' ? (x.moveTo(a('x1'), a('y1')), x.lineTo(a('x2'), a('y2'))) : x.arc(a('cx'), a('cy'), a('r'), 0, Math.PI * 2);
-          if (cs.fill && cs.fill !== 'none') { x.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; x.fill(); }
-          if (x.lineWidth && cs.stroke && cs.stroke !== 'none') x.stroke();
+  const wasDesktopWide = html.classList.contains('desktop-wide');
+  if (wasDesktopWide) {
+    html.classList.remove('desktop-wide');
+    stage.style.transform = 'translate(-50%,-50%) scale(1)';
+    fitText();
+  }
+  try {
+    const card = cards[cur], o = stage.getBoundingClientRect(), s = o.width / 1080;
+    const X = r => (r.left - o.left) / s, Yy = r => (r.top - o.top) / s;
+    card.getAnimations({ subtree: true }).forEach(a => a.finish());
+    card.querySelectorAll('.cnt').forEach(c => { c.textContent = F[c.dataset.f](+c.dataset.v); });
+    const out = document.createElement('canvas'); out.width = 1080; out.height = 1920;
+    const x = out.getContext('2d'), w0 = cv.width, h0 = cv.height;
+    cv.width = 1080; cv.height = 1920; sA = sB = cur; paint(performance.now(), 1); x.drawImage(cv, 0, 0);
+    cv.width = w0; cv.height = h0; dirty = true;
+    const font = cs => cs.fontStyle + ' ' + cs.fontWeight + ' expanded ' + cs.fontSize + ' ' + cs.fontFamily;
+    const applyCanvasFont = (cs) => {
+      x.font = font(cs);
+      if ('fontStretch' in x) x.fontStretch = 'expanded';
+    };
+    const rg = document.createRange();
+    for (const root of [document.getElementById('mark'), document.getElementById('site'), card]) {
+      if (!root) continue;
+      for (const e of root.querySelectorAll('*')) {
+        if (e.closest('svg') || getComputedStyle(e).display === 'none') continue;
+        const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+        for (const [side, y] of [['Top', Yy(r)], ['Bottom', (r.bottom - o.top) / s - 1]]) {
+          const bw = parseFloat(cs['border' + side + 'Width']);
+          if (bw) { x.fillStyle = cs['border' + side + 'Color']; x.fillRect(X(r), y, r.width / s, bw); }
         }
       }
-      x.restore();
-    }
-    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let n; (n = tw.nextNode());) {
-      const p = n.parentElement; if (p.closest('svg,.sr')) continue;
-      const cs = getComputedStyle(p); applyCanvasFont(cs); x.fillStyle = cs.color;
-      const asc = x.measureText('H').fontBoundingBoxAscent, t = n.data;
-      for (let i = 0; i < t.length; i++) {
-        if (!t[i].trim()) continue;
-        rg.setStart(n, i); rg.setEnd(n, i + 1);
-        const r = rg.getBoundingClientRect();
-        if (r.width) x.fillText(t[i], X(r), Yy(r) + asc);
+      for (const svg of root.querySelectorAll('svg')) {
+        if (getComputedStyle(svg).display === 'none') continue;
+        const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = r.width / s / vb.width;
+        x.save(); x.translate(X(r), Yy(r)); x.scale(k, k); x.translate(-vb.x, -vb.y);
+        for (const e of svg.querySelectorAll('line,circle,path,text')) {
+          const cs = getComputedStyle(e), a = n => +e.getAttribute(n);
+          x.strokeStyle = /current/i.test(cs.stroke) ? cs.color : cs.stroke;
+          x.lineWidth = parseFloat(cs.strokeWidth); x.lineCap = cs.strokeLinecap;
+          if (e.tagName === 'text') {
+            applyCanvasFont(cs); x.fillStyle = cs.fill; x.textBaseline = 'middle';
+            x.textAlign = { start: 'left', middle: 'center', end: 'right' }[cs.textAnchor] || 'left';
+            x.fillText(e.textContent, a('x'), a('y'));
+          } else if (e.tagName === 'path') {
+            if (cs.fill && cs.fill !== 'none') { x.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; x.fill(new Path2D(e.getAttribute('d'))); }
+            if (x.lineWidth && cs.stroke && cs.stroke !== 'none') x.stroke(new Path2D(e.getAttribute('d')));
+          } else {
+            x.beginPath();
+            e.tagName === 'line' ? (x.moveTo(a('x1'), a('y1')), x.lineTo(a('x2'), a('y2'))) : x.arc(a('cx'), a('cy'), a('r'), 0, Math.PI * 2);
+            if (cs.fill && cs.fill !== 'none') { x.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; x.fill(); }
+            if (x.lineWidth && cs.stroke && cs.stroke !== 'none') x.stroke();
+          }
+        }
+        x.restore();
+      }
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+      const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n; (n = tw.nextNode());) {
+        const p = n.parentElement; if (p.closest('svg,.sr') || getComputedStyle(p).display === 'none' || p.closest('.dial-wide')) continue;
+        const cs = getComputedStyle(p); applyCanvasFont(cs); x.fillStyle = cs.color;
+        const asc = x.measureText('H').fontBoundingBoxAscent, t = n.data;
+        for (let i = 0; i < t.length; i++) {
+          if (!t[i].trim()) continue;
+          rg.setStart(n, i); rg.setEnd(n, i + 1);
+          const r = rg.getBoundingClientRect();
+          if (r.width) x.fillText(t[i], X(r), Yy(r) + asc);
+        }
       }
     }
+    x.scale(1.5, 1.5); x.fillStyle = x.createPattern(grainTile, 'repeat'); x.fillRect(0, 0, 720, 1280);
+    return out;
+  } finally {
+    if (wasDesktopWide) {
+      fit();
+    }
   }
-  x.scale(1.5, 1.5); x.fillStyle = x.createPattern(grainTile, 'repeat'); x.fillRect(0, 0, 720, 1280);
-  return out;
 }
 
 function canvasToPngFile(canvas, fileName) {
