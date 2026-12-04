@@ -56,6 +56,11 @@ npx -y github:yvs1n/antigravitywrapped --json
 
 Download prebuilt installers (`.exe`, `.dmg`, `.AppImage`, `.deb`) + `SHA256SUMS.txt` from [GitHub Releases](https://github.com/yvs1n/antigravitywrapped/releases).
 
+> **macOS note:** Unsigned browser downloads carry a macOS quarantine flag. After dragging **Antigravity Wrapped.app** to **Applications**, if macOS Gatekeeper warns before opening, run:
+> ```bash
+> xattr -cr "/Applications/Antigravity Wrapped.app"
+> ```
+
 To cut a new GitHub Release automatically via GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
 
 ```bash

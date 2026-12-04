@@ -54,3 +54,12 @@ test('UI styles and site avoid 100vh and credit MIT source author', () => {
   assert.ok(siteIndex.includes('potakaaa'));
   assert.ok(license.includes('Rald Helbiro'));
 });
+
+test('desktop macOS build configures afterPack ad-hoc signing and entitlements', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop', 'package.json'), 'utf8'));
+  assert.equal(pkg.build.afterPack, './scripts/after-pack.cjs');
+  assert.equal(pkg.build.mac.entitlements, 'entitlements.mac.plist');
+  assert.equal(pkg.build.mac.entitlementsInherit, 'entitlements.mac.plist');
+  assert.ok(fs.existsSync(path.join(ROOT, 'desktop', 'scripts', 'after-pack.cjs')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'desktop', 'entitlements.mac.plist')));
+});

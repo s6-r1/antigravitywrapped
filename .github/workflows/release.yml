@@ -39,7 +39,12 @@ jobs:
             script: dist:linux
     runs-on: ${{ matrix.os }}
     env:
-      CSC_IDENTITY_AUTO_DISCOVERY: false
+      CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK != '' }}
+      CSC_LINK: ${{ secrets.CSC_LINK }}
+      CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,6 +56,12 @@ jobs:
       - name: Build platform installer
         working-directory: desktop
         run: npm run ${{ matrix.script }}
+      - name: Verify macOS code signature
+        if: matrix.os == 'macos-latest'
+        run: |
+          APP_PATH=$(find dist-desktop -maxdepth 3 -name "Antigravity Wrapped.app" -print -quit)
+          test -n "$APP_PATH"
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -81,6 +92,12 @@ jobs:
           tag_name: ${{ inputs.tag || github.ref_name }}
           name: Antigravity Wrapped ${{ inputs.tag || github.ref_name }}
           generate_release_notes: true
+          body: |
+            ### macOS Note
+            Unsigned browser downloads carry a macOS quarantine attribute. After dragging **Antigravity Wrapped.app** into **Applications**, if Gatekeeper blocks opening it, run:
+            ```bash
+            xattr -cr "/Applications/Antigravity Wrapped.app"
+            ```
           files: |
             artifacts/**/*
             artifacts/SHA256SUMS.txt
