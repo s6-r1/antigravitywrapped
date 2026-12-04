@@ -2,6 +2,8 @@
   "name": "antigravity-wrapped-desktop",
   "version": "0.1.0",
   "description": "Cross-platform privacy-first desktop app for Antigravity Wrapped.",
+  "homepage": "https://antigravitywrapped.pages.dev",
+  "author": "Yassin Ragab <yassin@yassinr.me>",
   "main": "main.cjs",
   "license": "MIT",
   "scripts": {
@@ -51,6 +53,7 @@
     "linux": {
       "icon": "assets/icon.png",
       "category": "Development",
+      "maintainer": "Yassin Ragab <yassin@yassinr.me>",
       "target": [
         "AppImage",
         "deb"

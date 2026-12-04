@@ -123,6 +123,7 @@ ${mode === 'demo' ? '<a class="back-pill" href="./index.html" aria-label="Back t
   <button id="btn-next" class="dock-icon-btn" type="button" title="Next card (Right arrow)" aria-label="Next card"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></button>
   <span class="dock-sep" aria-hidden="true"></span>
   <button id="btn-redact" class="share-like" type="button" title="Hide real project folder names (Ctrl/Cmd + H)" aria-pressed="false"><span>Hide names</span></button>
+  <button id="btn-view" class="share-like desktop-only-toggle" type="button" title="Toggle 9:16 mobile story view (M)" aria-pressed="false"><span>Mobile view</span></button>
   ${mode === 'desktop' ? `<button id="btn-folder" class="share-like" type="button" title="Choose a different Antigravity data folder"><span>Folder</span></button>
   <button id="btn-phone" class="share-like" type="button" title="Send story cards to your phone via private QR code"><span>Send to phone</span></button>` : ''}
   <span class="dock-sep" aria-hidden="true"></span>
@@ -322,7 +323,7 @@ function buildCardsMeta(D) {
     {
       cls: 'card-3',
       lt: true,
-      fb: 'radial-gradient(circle at 66% 54%, #3387fe 0 16%, #8bce5a 22%, #f7ad2a 28%, #ec5848 34%, #f5f8fd 46%, #e4ecfb 68%, #121317)',
+      fb: 'radial-gradient(circle at 66% 54%, #2b7fff 0 16%, #34a853 22%, #fbbc04 28%, #ea4335 34%, #f5f8fd 46%, #e4ecfb 68%, #080a0f)',
       html: '<div class="blk ink c3-top">'
         + '<div style="display:flex;align-items:baseline;gap:20px"><span class="n c3-num">' + N(t.totalTokens, 'bigN') + '</span><span class="t in c3-unit" style="--d:1">' + esc(bigU(t.totalTokens, true)) + '</span></div>'
         + '<h2 class="t in c3-sub" style="--d:1">tokens processed.</h2>'
@@ -340,7 +341,7 @@ function buildCardsMeta(D) {
     },
     {
       cls: 'card-4',
-      fb: 'radial-gradient(circle at 60% 34%, #121317 0 15%, #f5f8fd 16%, #f7ad2a 20%, #ec5848 26%, #3387fe 34%, #15348b 48%, #121317)',
+      fb: 'radial-gradient(circle at 60% 34%, #080a0f 0 15%, #f5f8fd 16%, #fbbc04 20%, #ea4335 26%, #2b7fff 34%, #0d246b 48%, #080a0f)',
       html: renderDialSvg(act, ph, hMax, false)
         + renderDialSvg(act, ph, hMax, true)
         + '<div class="blk c4-main">'
@@ -356,8 +357,8 @@ function buildCardsMeta(D) {
     },
     {
       cls: 'card-5',
-      fb: 'repeating-linear-gradient(96deg, #121317 0 7%, #15348b 10%, #3387fe 13%, #4fac98 15%, #f7ad2a 17%, #121317 21%)',
-      fs: 'linear-gradient(90deg, rgba(18,19,23,.88) 30%, rgba(18,19,23,.48))',
+      fb: 'repeating-linear-gradient(96deg, #080a0f 0 7%, #0d246b 10%, #2b7fff 13%, #4fac98 15%, #fbbc04 17%, #080a0f 21%)',
+      fs: 'linear-gradient(90deg, rgba(8,10,15,.88) 30%, rgba(8,10,15,.48))',
       html: '<div class="blk c5-top">'
         + '<p class="m in">Where the year went · by sessions</p>'
         + '<ol class="pl">'
@@ -373,8 +374,8 @@ function buildCardsMeta(D) {
     },
     {
       cls: 'card-6',
-      fb: 'conic-gradient(from 40deg at 50% 36%, #3387fe, #4fac98, #8bce5a, #f7ad2a, #ec5848, #b8679a, #797ccd, #121317, #3387fe)',
-      fs: 'linear-gradient(180deg, transparent 40%, rgba(18,19,23,.92) 64%)',
+      fb: 'conic-gradient(from 40deg at 50% 36%, #2b7fff, #4fac98, #34a853, #fbbc04, #ea4335, #8b6eff, #080a0f, #2b7fff)',
+      fs: 'linear-gradient(180deg, transparent 40%, rgba(8,10,15,.92) 64%)',
       html: buildAuraEmblem(D.aura.id)
         + '<div class="blk c6-main">'
         +   '<p class="m in" style="--d:1">Your aura</p>'
@@ -389,8 +390,8 @@ function buildCardsMeta(D) {
     },
     {
       cls: 'card-7',
-      fb: 'conic-gradient(from 250deg at 40% 20%, #3387fe, #4fac98, #8bce5a, #f7ad2a, #ec5848, #797ccd, #121317, #3387fe)',
-      fs: 'linear-gradient(180deg, transparent 30%, #121317 42%)',
+      fb: 'conic-gradient(from 250deg at 40% 20%, #2b7fff, #4fac98, #34a853, #fbbc04, #ea4335, #8b6eff, #080a0f, #2b7fff)',
+      fs: 'linear-gradient(180deg, transparent 30%, #080a0f 42%)',
       html: '<div class="blk c7-top">'
         + '<p class="m in" style="color:var(--ice)">My year in Antigravity</p>'
         + '<div class="n fit in c7-year" style="--d:1">' + esc(D.year) + '</div>'
@@ -415,10 +416,10 @@ const FS = \`#version 300 es
 precision highp float;
 uniform vec2 R; uniform float T, K, G; uniform int A, B;
 out vec4 o;
-const vec3 OBS=vec3(.071,.075,.090), NAVY=vec3(.082,.204,.545), AZUR=vec3(.200,.529,.996);
-const vec3 CYAN=vec3(.369,.761,1.000), TEAL=vec3(.235,.710,.635), GRN=vec3(.545,.808,.353);
-const vec3 AMB=vec3(.969,.678,.165), COR=vec3(.925,.345,.282), ROSE=vec3(.722,.404,.604);
-const vec3 VIO=vec3(.475,.486,.804), ICE=vec3(.961,.973,.992);
+const vec3 OBS=vec3(.031,.039,.059), NAVY=vec3(.051,.141,.440), AZUR=vec3(.169,.498,1.000);
+const vec3 CYAN=vec3(.498,.725,1.000), TEAL=vec3(.235,.710,.635), GRN=vec3(.204,.698,.384);
+const vec3 AMB=vec3(.984,.737,.055), COR=vec3(.918,.282,.224), ROSE=vec3(.722,.404,.604);
+const vec3 VIO=vec3(.565,.388,.969), ICE=vec3(.957,.969,.988);
 float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
   return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+1.), f.x), f.y); }
@@ -431,28 +432,29 @@ float streak(float x, float e){ return pow(.5 + .5*sin(x), e); }
 
 vec3 s0(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) / sqrt(R.x / R.y) * 1.35 : q;
-  vec2 w = flow(qs + vec2(2., .5), t*.20, .24, 1.25);
-  float f = sin(w.x*1.6 + w.y*1.15);
-  float u = wide
-    ? (1. - (uv.y*1.08 - .36*uv.x + .10 + .16*sin(w.x*1.9 + w.y*1.3)))
-    : (1. - (w.y - .34*w.x + .16) / 1.55);
-  vec3 c = OBS;
-  c = mix(c, NAVY*.95, smoothstep(.38, .55, u));
-  c = mix(c, AZUR, smoothstep(.48, .76, u));
-  c = mix(c, TEAL*.90, smoothstep(.68, .86, u) * smoothstep(.20, .62, 1. - uv.x) * .52);
-  c = mix(c, GRN*.88, smoothstep(.78, .96, u) * smoothstep(.42, .80, 1. - uv.x) * .48);
-  c = mix(c, COR*.96, smoothstep(.82, 1.02, u) * smoothstep(.30, .86, uv.x) * .74);
-  c = mix(c, AMB*.96, smoothstep(.90, 1.10, u) * (1. - smoothstep(.45, .90, uv.x)*.45) * .85);
-  c = mix(c, ROSE*.86, smoothstep(.80, .98, u) * smoothstep(.62, .96, uv.x) * .50);
-  c += mix(AZUR, AMB, smoothstep(.4, .9, u)) * pow(.5 + .5*f, 4.) * .08;
-  c += ICE * .16 * exp(-length(qs - (wide ? vec2(.52, -.12) : vec2(.92, .48)))*3.2);
-  return c; }
+  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) / sqrt(R.x / R.y) * 1.45 : q * vec2(1.22, 1.0);
+  vec2 w = flow(qs + vec2(.65, .25), t*.30, .50, 1.65);
+  float f = sin(w.x*1.7 + w.y*1.15), g = sin(w.y*2.4 - w.x*.8 + f*1.6);
+  // Obsidian + Antigravity Blue hero with balanced Teal/Green, Amber, Coral, and Violet silk crests
+  vec3 c = mix(NAVY*.85, AZUR*.95, .45 + .55*g);
+  c = mix(c, VIO*.72, smoothstep(.62, .96, uv.x) * .40);
+  c = mix(c, TEAL*.82, smoothstep(.78, .28, uv.x) * smoothstep(.20, .62, wide ? uv.y : q.y) * .30);
+  c = mix(c, GRN*.78, smoothstep(.78, .28, uv.x) * smoothstep(.18, .65, wide ? uv.y : q.y) * .26);
+  vec3 rc = mix(NAVY, AZUR, .55 + .45*g);
+  rc = mix(rc, COR*.95, smoothstep(.56, .92, uv.x) * smoothstep(.25, .85, f) * .54);
+  rc = mix(rc, AMB*.95, smoothstep(.70, .98, f) * smoothstep(.42, .88, 1. - uv.y) * .48);
+  rc = mix(rc, CYAN, smoothstep(.58, 1., f) * .68);
+  c = mix(c, rc, smoothstep(.0, .56, f));
+  c += mix(COR, AMB, smoothstep(.35, .75, uv.x)) * pow(max(0., 1. - abs(f + .24)*3.4), 3.0) * .40;
+  c += ICE * streak(w.x*4.2 + w.y*3.1 + g*2.2, 16.) * .28;
+  float sh = wide ? smoothstep(.92, .38, uv.y*.9 + (1. - uv.x)*.72) : smoothstep(1.62, .78, q.y + (1. - q.x)*.42);
+  return mix(OBS, c, sh); }
 vec3 s1(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) / sqrt(R.x / R.y) * 1.35 : q;
-  vec2 w = flow(qs + vec2(2.,.5), t*.2, .22, 1.25);
-  float u = wide ? (1. - (uv.y*1.12 - .34*uv.x + .12 + .18*sin(w.x*2.1 + w.y))) : (1. - (w.y - .3*w.x + .24) / 1.6);
+  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) / sqrt(R.x / R.y) * 1.40 : q;
+  vec2 w = flow(qs + vec2(2.,.5), t*.26, .34, 1.45);
+  float f = sin(w.x*1.8 + w.y*1.2);
+  float u = wide ? (1. - (uv.y*1.10 - .34*uv.x + .12 + .18*f)) : (1. - (w.y - .3*w.x + .24) / 1.6);
   vec3 c = OBS;
   c = mix(c, NAVY*.95, smoothstep(.42, .58, u));
   c = mix(c, AZUR, smoothstep(.52, .78, u));
@@ -461,6 +463,7 @@ vec3 s1(vec2 q, vec2 uv, float t){
   c = mix(c, COR*.95, smoothstep(.80, 1.00, u) * smoothstep(.25, .85, uv.x) * .76);
   c = mix(c, AMB*.98, smoothstep(.88, 1.08, u) * (1. - smoothstep(.45, .9, uv.x)*.45));
   c = mix(c, ROSE*.85, smoothstep(.78, .98, u) * smoothstep(.62, .96, uv.x) * .52);
+  c += mix(AZUR, CYAN, .5 + .5*f) * pow(max(0., 1. - abs(f - .15)*3.5), 3.0) * .18 * smoothstep(.50, .82, u);
   c += ICE * .22 * exp(-length(qs - (wide ? vec2(.52, -.12) : vec2(.92, .48)))*3.);
   return c; }
 vec3 s2(vec2 q, vec2 uv, float t){
@@ -504,7 +507,7 @@ vec3 s3(vec2 q, vec2 uv, float t){
 vec3 s4(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
   vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) * 1.15 + vec2(.5, .5) : q;
-  vec2 w = flow(mat2(.94, .34, -.34, .94) * qs * vec2(1., .5) + vec2(.2, 0.), t*.2, .3, 1.5);
+  vec2 w = flow(mat2(.94, .34, -.34, .94) * qs * vec2(1., .5) + vec2(.2, 0.), t*.26, .34, 1.55);
   float x = w.x*5.5 + 1.7*sin(w.y*1.9) - 2.1, f = .5 + .5*sin(x), g = .5 + .5*sin(w.y*1.5 + x*.35);
   float lit = wide
     ? (smoothstep(-.12, .82, uv.x + .1*sin(uv.y*2.4 + 1.)) * (.58 + .42*smoothstep(1.0, .1, uv.y)))
@@ -523,8 +526,8 @@ vec3 s5(vec2 q, vec2 uv, float t){
   float S = wide ? min(.84 * R.y, .46 * R.x) : 1.0;
   vec2 ce = wide ? vec2(.70 * R.x, .50 * R.y) : vec2(.50, .58);
   vec2 d = wide ? ((uv * R - ce) / S) : (q - ce);
-  float r = length(d), a = atan(d.y, d.x) + 1.5/(r*3. + .4) - t*.12;
-  vec2 w = flow(vec2(cos(a), sin(a)) * r * 2.4, t*.2, .34, 1.9);
+  float r = length(d), a = atan(d.y, d.x) + 1.5/(r*3. + .4) - t*.18;
+  vec2 w = flow(vec2(cos(a), sin(a)) * r * 2.4, t*.26, .38, 1.9);
   float f = .5 + .5*sin(w.x*2.6 + w.y*1.9), g = .5 + .5*sin(w.y*3.1 - w.x*1.3 + f*2.);
   float qang = atan(d.y, d.x);
   vec3 c = mix(NAVY*.95, AZUR, .48 + .52*f);
@@ -540,18 +543,18 @@ vec3 s5(vec2 q, vec2 uv, float t){
 vec3 s6(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
   vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) + .5 : q;
-  vec2 w = flow(qs + vec2(1.4, .3), t*.20, .26, 1.5);
-  float u = clamp(uv.x*.72 + (1. - uv.y)*.28 + .15*sin(w.x*2.0 + w.y*1.4), 0., 1.);
+  vec2 w = flow(qs + vec2(1.4, .3), t*.28, .40, 1.60);
   float f = sin(w.x*1.8 + w.y*1.3);
+  float u = clamp(uv.x*.70 + (1. - uv.y)*.30 + .18*f, 0., 1.);
   vec3 c = mix(NAVY*.95, AZUR, smoothstep(.0, .48, u));
   c = mix(c, TEAL*.92, smoothstep(.32, .56, u) * smoothstep(.3, .85, .5 + .5*f) * .48);
   c = mix(c, GRN*.90, smoothstep(.44, .66, u) * smoothstep(.35, .85, .5 + .5*sin(w.y*2.)) * .42);
   c = mix(c, COR*.96, smoothstep(.56, .82, u) * .72);
   c = mix(c, AMB*.96, smoothstep(.66, .92, u) * .68);
   c = mix(c, ROSE*.88, smoothstep(.78, 1.0, u) * .56);
-  c += mix(AZUR, AMB, u) * pow(.5 + .5*f, 4.) * .12;
-  c += ICE * streak(w.x*4. + w.y*3., 18.) * .14;
-  float m = wide ? smoothstep(.42, .26, uv.y + .035*sin(w.x*2.4)) : smoothstep(.74, .56, q.y + .05*sin(w.x*2.));
+  c += mix(AZUR, AMB, u) * pow(max(0., 1. - abs(f - .2)*3.4), 3.) * .22;
+  c += ICE * streak(w.x*4. + w.y*3., 16.) * .22;
+  float m = wide ? smoothstep(.44, .26, uv.y + .05*sin(w.x*2.4)) : smoothstep(.74, .56, q.y + .06*sin(w.x*2.));
   return mix(OBS, c, m); }
 vec3 scene(int i, vec2 q, vec2 uv, float t){
   if (i == 0) return s0(q, uv, t); if (i == 1) return s1(q, uv, t); if (i == 2) return s2(q, uv, t); if (i == 3) return s3(q, uv, t);
@@ -581,8 +584,8 @@ try {
 precision highp float;
 uniform vec2 R; uniform float T;
 out vec4 o;
-const vec3 OBS=vec3(.071,.075,.090), DEEP=vec3(.086,.106,.165), STEEL=vec3(.135,.185,.295);
-const vec3 MIST=vec3(.245,.325,.475), SILVER=vec3(.620,.690,.820);
+const vec3 OBS=vec3(.031,.039,.059), DEEP=vec3(.048,.082,.180), STEEL=vec3(.098,.168,.320);
+const vec3 MIST=vec3(.190,.305,.520), SILVER=vec3(.620,.720,.880);
 vec2 flow(vec2 p, float t, float a, float k){
   for (int i = 1; i < 6; i++){ float f = float(i);
     p.x += a/f * sin(f*k*p.y + t + f*1.7);
@@ -591,15 +594,16 @@ vec2 flow(vec2 p, float t, float a, float k){
 void main(){
   vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;
   float asp = R.x / R.y;
-  vec2 q = (uv - .5) * vec2(asp, 1.) / sqrt(asp) * 1.35;
-  vec2 w = flow(q + vec2(2., .5), T*.18, .22, 1.25);
-  float f = sin(w.x*1.6 + w.y*1.15);
-  float u = 1. - (uv.y*1.08 - .36*uv.x + .10 + .16*sin(w.x*1.9 + w.y*1.3));
+  vec2 q = (uv - .5) * vec2(asp, 1.) / sqrt(asp) * 1.42;
+  vec2 w = flow(q*vec2(1.15, 1.) + vec2(1.6, .5), T*.30, .44, 1.55);
+  float f = sin(w.x*1.7 + w.y*1.15), g = sin(w.y*2.3 - w.x*.8 + f*1.5);
+  float u = 1. - (uv.y*1.06 - .34*uv.x + .12 + .18*f);
   vec3 c = OBS;
-  c = mix(c, DEEP, smoothstep(.42, .62, u));
-  c = mix(c, STEEL, smoothstep(.56, .84, u));
-  c = mix(c, MIST, smoothstep(.78, 1.04, u) * .72);
-  c += MIST * pow(.5 + .5*f, 4.) * .10;
+  c = mix(c, DEEP, smoothstep(.36, .58, u));
+  c = mix(c, STEEL, smoothstep(.52, .82, u) * (.65 + .35*g));
+  c = mix(c, MIST, smoothstep(.70, 1.02, u) * .76);
+  c += MIST * pow(max(0., 1. - abs(f + .2)*3.2), 2.8) * .20;
+  c += SILVER * pow(.5 + .5*sin(w.x*3.8 + w.y*2.6 + g*1.8), 14.) * .16;
   c += SILVER * .12 * exp(-length(q - vec2(.52, -.12))*3.1);
   o = vec4(c, 1.); }\`;
     const bsh = (type, src) => { const s = bgGl.createShader(type); bgGl.shaderSource(s, src); bgGl.compileShader(s);
@@ -627,7 +631,7 @@ function drawBgSilk(now) {
   if (!bgGl || document.hidden || RM) return;
   const showingOverlay = (loadingWrap && !loadingWrap.hidden) || (emptyWrap && !emptyWrap.hidden);
   if (!showingOverlay && html.classList.contains('desktop-wide')) return;
-  if (now - bgLastDraw < 34) return;
+  if (now - bgLastDraw < 15) return;
   bgLastDraw = now;
   bgGl.viewport(0, 0, bgCv.width, bgCv.height);
   bgGl.uniform2f(bgU.R, bgCv.width, bgCv.height);
@@ -657,7 +661,7 @@ html.classList.toggle('nogl', !gl);
 
 function drawGl(now) {
   if (!gl || document.hidden) return;
-  if (!dirty && (RM || now - lastDraw < 32)) return;
+  if (!dirty && (RM || now - lastDraw < 15)) return;
   lastDraw = now; dirty = false;
   paint(now, RM ? 1 : Math.min(1, (now - mixT0) / 1100));
 }
@@ -762,16 +766,27 @@ function renderStory() {
   go(targetIdx);
 }
 
+let forceMobileView = false;
+function updateViewButton() {
+  const bv = document.getElementById('btn-view');
+  if (!bv) return;
+  bv.setAttribute('aria-pressed', String(forceMobileView));
+  const label = bv.querySelector('span');
+  if (label) label.textContent = forceMobileView ? 'Full view' : 'Mobile view';
+}
+
 function fit() {
   sizeBgSilk();
   const isPortraitOrSmall = innerWidth < 768 || innerHeight > innerWidth * 1.15;
-  const isDesktopWide = !isPortraitOrSmall && !SHOT;
+  const isDesktopWide = !isPortraitOrSmall && !SHOT && !forceMobileView;
   const phone = innerWidth < 700;
   const wasWide = html.classList.contains('desktop-wide');
   html.classList.toggle('phone', phone);
   html.classList.toggle('desktop-wide', isDesktopWide);
+  updateViewButton();
 
   if (isDesktopWide) {
+    stage.style.top = '';
     stage.style.transform = '';
     const w = Math.max(2, Math.min(760, Math.round(innerWidth * 0.65)));
     const h = Math.max(2, Math.round(w * innerHeight / Math.max(1, innerWidth)));
@@ -780,8 +795,24 @@ function fit() {
     return;
   }
 
-  const gap = phone || SHOT ? 0 : 56;
-  const s = Math.min(innerWidth / 1080, (innerHeight - gap * 2) / 1920);
+  if (SHOT) {
+    const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.top = '';
+    stage.style.transform = 'translate(-50%,-50%) scale(' + Math.max(0.15, s) + ')';
+    const w = Math.max(2, Math.min(560, Math.round(1080 * s * Math.min(devicePixelRatio || 1, 1.2))));
+    if (cv.width !== w || cv.height !== Math.round(w * 16 / 9)) { cv.width = w; cv.height = Math.round(w * 16 / 9); dirty = true; }
+    if (wasWide !== isDesktopWide) fitText();
+    return;
+  }
+
+  // Reserve clear top/bottom margins for < Back pill and floating dock in mobile & 9:16 preview views
+  const topGap = APP_MODE === 'demo' ? (phone ? 58 : 64) : (phone ? 18 : 28);
+  const botGap = phone ? 70 : 82;
+  const sideGap = phone ? 14 : 48;
+  const availW = Math.max(220, innerWidth - sideGap * 2);
+  const availH = Math.max(320, innerHeight - topGap - botGap);
+  const s = Math.min(availW / 1080, availH / 1920);
+  stage.style.top = Math.round(topGap + availH / 2) + 'px';
   stage.style.transform = 'translate(-50%,-50%) scale(' + Math.max(0.15, s) + ')';
   const w = Math.max(2, Math.min(560, Math.round(1080 * s * Math.min(devicePixelRatio || 1, 1.2))));
   if (cv.width !== w || cv.height !== Math.round(w * 16 / 9)) { cv.width = w; cv.height = Math.round(w * 16 / 9); dirty = true; }
@@ -814,7 +845,7 @@ async function renderCardPngCanvas() {
     // Freeze the current visual shader canvas over the viewport so temporarily collapsing to 1080x1920 doesn't visibly snap
     freeze = document.createElement('canvas');
     freeze.width = cv.width; freeze.height = cv.height;
-    freeze.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:25;pointer-events:none;background:#121317;';
+    freeze.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:25;pointer-events:none;background:#080a0f;';
     try { freeze.getContext('2d').drawImage(cv, 0, 0); } catch {}
     document.body.appendChild(freeze);
     html.classList.remove('desktop-wide');
@@ -1102,6 +1133,13 @@ document.getElementById('btn-redact')?.addEventListener('click', () => {
   renderStory();
   showToast(redactNames ? 'Project names hidden' : 'Project names visible');
 });
+function toggleMobileView() {
+  forceMobileView = !forceMobileView;
+  fit();
+  dirty = true;
+  showToast(forceMobileView ? '9:16 mobile preview' : 'Full widescreen view');
+}
+document.getElementById('btn-view')?.addEventListener('click', toggleMobileView);
 const pickDesktopFolder = async () => {
   const picked = await window.antigravityWrapped?.selectDataDir();
   if (picked) await loadDesktopStats({ dataDir: picked, redactProjects: redactNames });
@@ -1140,6 +1178,7 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
   else if (e.key === ' ') { e.preventDefault(); setPausedState(!paused); }
+  else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMobileView(); }
 });
 
 addEventListener('hashchange', async () => {

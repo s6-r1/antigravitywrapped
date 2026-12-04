@@ -43,18 +43,18 @@ export function buildDeckStyles(options = {}) {
   return `
 ${localFontFaces}
 :root {
-  --page: #121317;
-  --card: #16181f;
+  --page: #080a0f;
+  --card: #0e1118;
   --ice: #f5f8fd;
   --ink: #0f121a;
-  --azure: #3387fe;
-  --cyan: #5ec2ff;
+  --azure: #2b7fff;
+  --cyan: #7fb0ff;
   --teal: #4fac98;
-  --green: #8bce5a;
-  --amber: #f7ad2a;
-  --coral: #ec5848;
+  --green: #34a853;
+  --amber: #fbbc04;
+  --coral: #ea4335;
   --rose: #b8679a;
-  --violet: #797ccd;
+  --violet: #8b6eff;
   --muted: rgba(245, 248, 253, 0.76);
   --line: rgba(245, 248, 253, 0.24);
   --font-ui: ${fontStack};
@@ -64,18 +64,18 @@ ${localFontFaces}
 
 @supports (color: oklch(0.5 0.1 255)) {
   :root {
-    --page: oklch(0.185 0.01 262);
-    --card: oklch(0.21 0.014 262);
+    --page: oklch(0.13 0.015 262);
+    --card: oklch(0.16 0.02 262);
     --ice: oklch(0.975 0.008 255);
     --ink: oklch(0.17 0.018 260);
-    --azure: oklch(0.63 0.20 258);
-    --cyan: oklch(0.78 0.13 235);
+    --azure: oklch(0.62 0.21 258);
+    --cyan: oklch(0.76 0.14 235);
     --teal: oklch(0.69 0.11 174);
-    --green: oklch(0.78 0.16 128);
-    --amber: oklch(0.79 0.16 74);
-    --coral: oklch(0.65 0.19 28);
+    --green: oklch(0.67 0.17 148);
+    --amber: oklch(0.83 0.17 84);
+    --coral: oklch(0.64 0.21 28);
     --rose: oklch(0.62 0.12 340);
-    --violet: oklch(0.61 0.13 278);
+    --violet: oklch(0.63 0.18 282);
   }
 }
 
@@ -121,7 +121,12 @@ body {
   box-shadow: 0 50px 140px rgba(0, 0, 0, 0.65);
 }
 
-.phone #stage, .shot #stage {
+html:not(.desktop-wide):not(.shot) #stage {
+  border-radius: 44px;
+  box-shadow: 0 64px 160px rgba(0, 0, 0, 0.72), 0 0 0 2.5px rgb(255 255 255 / 0.16);
+}
+
+.shot #stage {
   box-shadow: none;
 }
 
@@ -362,6 +367,35 @@ html.desktop-wide #stage {
 
 .dock-icon-btn:hover {
   background: rgb(255 255 255 / 0.12);
+}
+
+.desktop-only-toggle {
+  display: inline-flex;
+}
+
+@media (max-width: 767px), (max-aspect-ratio: 10/11) {
+  .desktop-only-toggle {
+    display: none !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .bottom-actions {
+    gap: 2px;
+    padding: 4px 8px;
+  }
+  .bottom-actions .dock-sep {
+    margin: 0 2px;
+  }
+  #share, .share-like {
+    padding: 0 8px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .dock-icon-btn {
+    width: 30px;
+    height: 30px;
+  }
 }
 
 .shot .bottom-actions, .shot .back-pill, #stage[hidden] ~ .bottom-actions {
@@ -863,14 +897,14 @@ html.desktop-wide:has(#stage:not([hidden])) #bg-silk {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgb(18 19 23 / 0.42);
+  background: rgb(8 10 15 / 0.45);
 }
 .loading-box, .empty-box {
   width: 100%;
   max-width: 500px;
   padding: 36px 32px;
   border-radius: 20px;
-  background: rgb(22 24 31 / 0.86);
+  background: rgb(14 17 24 / 0.86);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgb(255 255 255 / 0.12);
