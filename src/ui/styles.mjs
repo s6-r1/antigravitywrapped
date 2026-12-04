@@ -251,11 +251,6 @@ html.desktop-wide #stage {
   color: rgba(242, 247, 255, 0.7);
 }
 
-.credit i {
-  width: 54px;
-  border-top: 1px solid rgba(242, 247, 255, 0.48);
-}
-
 .credit b {
   font-weight: 400;
   color: var(--ice);
@@ -369,7 +364,7 @@ html.desktop-wide #stage {
   background: rgb(255 255 255 / 0.12);
 }
 
-.shot .bottom-actions, .shot .back-pill {
+.shot .bottom-actions, .shot .back-pill, #stage[hidden] ~ .bottom-actions {
   display: none;
 }
 
@@ -553,16 +548,6 @@ html.desktop-wide .credit.site {
   bottom: max(22px, calc(env(safe-area-inset-bottom) + 10px));
   font-size: 13px;
   gap: 10px;
-}
-
-html.desktop-wide .credit.site i {
-  width: 28px;
-}
-
-@media (max-width: 1180px) {
-  html.desktop-wide .credit.site i {
-    display: none;
-  }
 }
 
 @media (max-width: 960px) {
@@ -855,6 +840,20 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
 }
 .qr-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
 
+/* Ambient dark liquid-silk backdrop behind setup, loading, and portrait stage */
+#bg-silk {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+html.desktop-wide:has(#stage:not([hidden])) #bg-silk {
+  opacity: 0;
+}
+
 /* Loading & empty setup overlays */
 .loading-wrap, .empty-wrap {
   position: fixed;
@@ -864,20 +863,29 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background:
-    radial-gradient(circle at 68% 24%, rgb(247 173 42 / 0.14), transparent 46%),
-    radial-gradient(circle at 34% 28%, rgb(139 206 90 / 0.12), transparent 48%),
-    radial-gradient(circle at 60% 72%, rgb(51 135 254 / 0.18), transparent 56%),
-    var(--page);
+  background: rgb(18 19 23 / 0.42);
 }
 .loading-box, .empty-box {
   width: 100%;
   max-width: 500px;
   padding: 36px 32px;
   border-radius: 20px;
-  background: rgb(22 24 31 / 0.92);
+  background: rgb(22 24 31 / 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgb(255 255 255 / 0.12);
   box-shadow: 0 32px 80px rgb(0 0 0 / 0.6);
+}
+.loading-foot {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  font-size: 12px;
+  color: rgb(245 248 253 / 0.56);
+}
+.loading-foot b {
+  font-weight: 500;
+  color: rgb(245 248 253 / 0.82);
 }
 .loading-logo {
   display: inline-flex;

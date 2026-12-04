@@ -223,11 +223,6 @@ html.desktop-wide #stage {
   color: rgba(242, 247, 255, 0.7);
 }
 
-.credit i {
-  width: 54px;
-  border-top: 1px solid rgba(242, 247, 255, 0.48);
-}
-
 .credit b {
   font-weight: 400;
   color: var(--ice);
@@ -341,7 +336,7 @@ html.desktop-wide #stage {
   background: rgb(255 255 255 / 0.12);
 }
 
-.shot .bottom-actions, .shot .back-pill {
+.shot .bottom-actions, .shot .back-pill, #stage[hidden] ~ .bottom-actions {
   display: none;
 }
 
@@ -525,16 +520,6 @@ html.desktop-wide .credit.site {
   bottom: max(22px, calc(env(safe-area-inset-bottom) + 10px));
   font-size: 13px;
   gap: 10px;
-}
-
-html.desktop-wide .credit.site i {
-  width: 28px;
-}
-
-@media (max-width: 1180px) {
-  html.desktop-wide .credit.site i {
-    display: none;
-  }
 }
 
 @media (max-width: 960px) {
@@ -827,6 +812,20 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
 }
 .qr-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
 
+/* Ambient dark liquid-silk backdrop behind setup, loading, and portrait stage */
+#bg-silk {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+html.desktop-wide:has(#stage:not([hidden])) #bg-silk {
+  opacity: 0;
+}
+
 /* Loading & empty setup overlays */
 .loading-wrap, .empty-wrap {
   position: fixed;
@@ -836,20 +835,29 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background:
-    radial-gradient(circle at 68% 24%, rgb(247 173 42 / 0.14), transparent 46%),
-    radial-gradient(circle at 34% 28%, rgb(139 206 90 / 0.12), transparent 48%),
-    radial-gradient(circle at 60% 72%, rgb(51 135 254 / 0.18), transparent 56%),
-    var(--page);
+  background: rgb(18 19 23 / 0.42);
 }
 .loading-box, .empty-box {
   width: 100%;
   max-width: 500px;
   padding: 36px 32px;
   border-radius: 20px;
-  background: rgb(22 24 31 / 0.92);
+  background: rgb(22 24 31 / 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgb(255 255 255 / 0.12);
   box-shadow: 0 32px 80px rgb(0 0 0 / 0.6);
+}
+.loading-foot {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  font-size: 12px;
+  color: rgb(245 248 253 / 0.56);
+}
+.loading-foot b {
+  font-weight: 500;
+  color: rgb(245 248 253 / 0.82);
 }
 .loading-logo {
   display: inline-flex;
@@ -973,13 +981,14 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
 </style>
 </head>
 <body>
-<main id="stage" aria-label="Antigravity Wrapped story">
+<canvas id="bg-silk" aria-hidden="true"></canvas>
+<main id="stage" aria-label="Antigravity Wrapped story" >
   <canvas id="gl" aria-hidden="true"></canvas>
   <div id="deck"></div>
   <div class="grain" aria-hidden="true"></div>
   <div id="bars" aria-hidden="true"></div>
   <div class="frame" aria-hidden="true"><span id="mark"></span><span id="folio"></span></div>
-  <p class="credit site" id="site"><b>antigravitywrapped.pages.dev</b><i></i></p>
+  <p class="credit site" id="site"><b>antigravitywrapped.pages.dev</b></p>
   <button class="nav prev" type="button" aria-label="Previous card"></button>
   <button class="nav next" type="button" aria-label="Next card"></button>
 </main>
@@ -989,7 +998,7 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
 <div class="loading-wrap" id="loading-wrap" role="status" aria-live="polite" hidden>
   <div class="loading-box">
     <div class="loading-logo">
-      <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ag-ld-b" x1="12%" y1="90%" x2="88%" y2="90%"><stop offset="0%" stop-color="#3088f9"/><stop offset="100%" stop-color="#3387fe"/></linearGradient><radialGradient id="ag-ld-w" cx="55%" cy="16%" r="60%"><stop offset="0%" stop-color="#f7ad2a"/><stop offset="45%" stop-color="#ec5848"/><stop offset="100%" stop-color="#3387fe" stop-opacity="0"/></radialGradient><radialGradient id="ag-ld-c" cx="26%" cy="32%" r="52%"><stop offset="0%" stop-color="#8bce5a"/><stop offset="50%" stop-color="#4fac98" stop-opacity=".85"/><stop offset="100%" stop-color="#3088f9" stop-opacity="0"/></radialGradient></defs><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-ld-b)"/><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-ld-c)"/><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-ld-w)"/></svg>
+      <svg width="24" height="24" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></svg>
       <span>Antigravity Wrapped</span>
     </div>
     <h1 id="loading-title">Scanning your Antigravity year…</h1>
@@ -1000,19 +1009,21 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
       <button id="btn-loading-folder" class="btn-secondary" type="button">Choose folder…</button>
       <button id="btn-loading-demo" class="btn-secondary" type="button">Preview sample</button>
     </div>
+    <p class="loading-foot">by <b>yassinr.me</b> · inspired by <b>potakaaa</b> (MIT)</p>
   </div>
 </div>
 
 <div class="empty-wrap" id="empty-wrap" hidden>
   <div class="empty-box">
     <div class="loading-logo">
-      <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ag-em-b" x1="12%" y1="90%" x2="88%" y2="90%"><stop offset="0%" stop-color="#3088f9"/><stop offset="100%" stop-color="#3387fe"/></linearGradient><radialGradient id="ag-em-w" cx="55%" cy="16%" r="60%"><stop offset="0%" stop-color="#f7ad2a"/><stop offset="45%" stop-color="#ec5848"/><stop offset="100%" stop-color="#3387fe" stop-opacity="0"/></radialGradient><radialGradient id="ag-em-c" cx="26%" cy="32%" r="52%"><stop offset="0%" stop-color="#8bce5a"/><stop offset="50%" stop-color="#4fac98" stop-opacity=".85"/><stop offset="100%" stop-color="#3088f9" stop-opacity="0"/></radialGradient></defs><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-em-b)"/><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-em-c)"/><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z" fill="url(#ag-em-w)"/></svg>
+      <svg width="24" height="24" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 7C61 7 68 25 76 54C81 71 88 83 94 89C97 92 93 96 89 93C74 82 66 64 50 64C34 64 26 82 11 93C7 96 3 92 6 89C12 83 19 71 24 54C32 25 39 7 50 7Z"/></svg>
       <span>Setup</span>
     </div>
     <h1 id="empty-title">No Antigravity activity found</h1>
     <p id="empty-desc">Checked <code>~/.gemini/antigravity</code> for local session history. Pick your Antigravity data folder or preview with sample metrics.</p>
     <label class="setup-check"><input type="checkbox" id="chk-empty-redact"><span>Anonymize project names (<code>Project A</code>, <code>Project B</code>…)</span></label>
     
+    <p class="loading-foot">by <b>yassinr.me</b> · inspired by <b>potakaaa</b> (MIT)</p>
   </div>
 </div>
 
@@ -1323,13 +1334,13 @@ vec3 s0(vec2 q, vec2 uv, float t){
     ? (1. - (uv.y*1.08 - .36*uv.x + .10 + .16*sin(w.x*1.9 + w.y*1.3)))
     : (1. - (w.y - .34*w.x + .16) / 1.55);
   vec3 c = OBS;
-  c = mix(c, NAVY*.95, smoothstep(.42, .58, u));
-  c = mix(c, AZUR, smoothstep(.52, .78, u));
-  c = mix(c, TEAL*.95, smoothstep(.66, .84, u) * smoothstep(.15, .58, 1. - uv.x) * .68);
-  c = mix(c, GRN*.94, smoothstep(.74, .92, u) * smoothstep(.35, .75, 1. - uv.x) * .66);
-  c = mix(c, COR*.96, smoothstep(.80, 1.00, u) * smoothstep(.25, .85, uv.x) * .78);
-  c = mix(c, AMB*.98, smoothstep(.88, 1.08, u) * (1. - smoothstep(.45, .90, uv.x)*.45));
-  c = mix(c, ROSE*.88, smoothstep(.78, .98, u) * smoothstep(.62, .96, uv.x) * .54);
+  c = mix(c, NAVY*.95, smoothstep(.38, .55, u));
+  c = mix(c, AZUR, smoothstep(.48, .76, u));
+  c = mix(c, TEAL*.90, smoothstep(.68, .86, u) * smoothstep(.20, .62, 1. - uv.x) * .52);
+  c = mix(c, GRN*.88, smoothstep(.78, .96, u) * smoothstep(.42, .80, 1. - uv.x) * .48);
+  c = mix(c, COR*.96, smoothstep(.82, 1.02, u) * smoothstep(.30, .86, uv.x) * .74);
+  c = mix(c, AMB*.96, smoothstep(.90, 1.10, u) * (1. - smoothstep(.45, .90, uv.x)*.45) * .85);
+  c = mix(c, ROSE*.86, smoothstep(.80, .98, u) * smoothstep(.62, .96, uv.x) * .50);
   c += mix(AZUR, AMB, smoothstep(.4, .9, u)) * pow(.5 + .5*f, 4.) * .08;
   c += ICE * .16 * exp(-length(qs - (wide ? vec2(.52, -.12) : vec2(.92, .48)))*3.2);
   return c; }
@@ -1413,11 +1424,11 @@ vec3 s5(vec2 q, vec2 uv, float t){
   float f = .5 + .5*sin(w.x*2.6 + w.y*1.9), g = .5 + .5*sin(w.y*3.1 - w.x*1.3 + f*2.);
   float qang = atan(d.y, d.x);
   vec3 c = mix(NAVY*.95, AZUR, .48 + .52*f);
-  c = mix(c, COR*.96, smoothstep(.30, .92, sin(qang + 0.5)*.5 + .5) * .68);
-  c = mix(c, AMB*.98, smoothstep(.35, .92, cos(qang - 0.9)*.5 + .5) * .66);
-  c = mix(c, TEAL*.95, smoothstep(.42, .92, sin(qang + 1.8)*.5 + .5) * .56);
-  c = mix(c, GRN*.94, smoothstep(.45, .95, sin(qang + 2.5)*.5 + .5) * .58);
-  c = mix(c, ROSE*.90, smoothstep(.48, .96, cos(qang + 2.1)*.5 + .5) * .52);
+  c = mix(c, COR*.96, smoothstep(.42, .95, sin(qang + 0.5)*.5 + .5) * .60);
+  c = mix(c, AMB*.96, smoothstep(.46, .95, cos(qang - 0.9)*.5 + .5) * .54);
+  c = mix(c, TEAL*.92, smoothstep(.55, .96, sin(qang + 1.8)*.5 + .5) * .38);
+  c = mix(c, GRN*.90, smoothstep(.60, .98, sin(qang + 2.5)*.5 + .5) * .34);
+  c = mix(c, ROSE*.88, smoothstep(.52, .96, cos(qang + 2.1)*.5 + .5) * .42);
   c += mix(AZUR, AMB, .5 + .5*sin(qang)) * streak(w.x*5. + w.y*3. + g*3., 14.) * .16;
   c = mix(c, mix(AZUR, ICE, .42), exp(-r*(wide ? 11. : 13.)) * .68);
   float fall = wide ? smoothstep(.78, .18, r) : (smoothstep(.72, .2, r) * smoothstep(1.2, .78, q.y));
@@ -1425,15 +1436,15 @@ vec3 s5(vec2 q, vec2 uv, float t){
 vec3 s6(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
   vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) + .5 : q;
-  vec2 w = flow(qs + vec2(1.4, .3), t*.20, .24, 1.4);
-  float u = clamp(uv.x + .12*sin(w.x*2.0 + w.y*1.5), 0., 1.);
+  vec2 w = flow(qs + vec2(1.4, .3), t*.20, .26, 1.5);
+  float u = clamp(uv.x*.72 + (1. - uv.y)*.28 + .15*sin(w.x*2.0 + w.y*1.4), 0., 1.);
   float f = sin(w.x*1.8 + w.y*1.3);
-  vec3 c = mix(NAVY*.95, AZUR, smoothstep(.0, .28, u));
-  c = mix(c, TEAL*.96, smoothstep(.20, .42, u) * .85);
-  c = mix(c, GRN*.95, smoothstep(.36, .56, u) * .85);
-  c = mix(c, AMB*.98, smoothstep(.52, .72, u) * .90);
-  c = mix(c, COR*.96, smoothstep(.68, .88, u) * .88);
-  c = mix(c, ROSE*.92, smoothstep(.82, 1.0, u) * .72);
+  vec3 c = mix(NAVY*.95, AZUR, smoothstep(.0, .48, u));
+  c = mix(c, TEAL*.92, smoothstep(.32, .56, u) * smoothstep(.3, .85, .5 + .5*f) * .48);
+  c = mix(c, GRN*.90, smoothstep(.44, .66, u) * smoothstep(.35, .85, .5 + .5*sin(w.y*2.)) * .42);
+  c = mix(c, COR*.96, smoothstep(.56, .82, u) * .72);
+  c = mix(c, AMB*.96, smoothstep(.66, .92, u) * .68);
+  c = mix(c, ROSE*.88, smoothstep(.78, 1.0, u) * .56);
   c += mix(AZUR, AMB, u) * pow(.5 + .5*f, 4.) * .12;
   c += ICE * streak(w.x*4. + w.y*3., 18.) * .14;
   float m = wide ? smoothstep(.42, .26, uv.y + .035*sin(w.x*2.4)) : smoothstep(.74, .56, q.y + .05*sin(w.x*2.));
@@ -1780,6 +1791,74 @@ function drawWrappedCardToCanvas(stats, cardIndex, redactEnabled) {
 }
 
 
+// Ambient liquid-silk background shader (same fluid motion as landing page in cool charcoal-slate tones)
+const bgCv = document.getElementById('bg-silk');
+let bgGl = null, bgU = {}, bgLastDraw = 0;
+try {
+  bgGl = (bgCv && !SHOT && !/[?&]nogl/.test(location.search))
+    ? bgCv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'default' })
+    : null;
+  if (bgGl) {
+    const BG_FS = `#version 300 es
+precision highp float;
+uniform vec2 R; uniform float T;
+out vec4 o;
+const vec3 OBS=vec3(.071,.075,.090), DEEP=vec3(.086,.106,.165), STEEL=vec3(.135,.185,.295);
+const vec3 MIST=vec3(.245,.325,.475), SILVER=vec3(.620,.690,.820);
+vec2 flow(vec2 p, float t, float a, float k){
+  for (int i = 1; i < 6; i++){ float f = float(i);
+    p.x += a/f * sin(f*k*p.y + t + f*1.7);
+    p.y += a/f * cos(f*k*p.x + t*.8 + f*2.3); }
+  return p; }
+void main(){
+  vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;
+  float asp = R.x / R.y;
+  vec2 q = (uv - .5) * vec2(asp, 1.) / sqrt(asp) * 1.35;
+  vec2 w = flow(q + vec2(2., .5), T*.18, .22, 1.25);
+  float f = sin(w.x*1.6 + w.y*1.15);
+  float u = 1. - (uv.y*1.08 - .36*uv.x + .10 + .16*sin(w.x*1.9 + w.y*1.3));
+  vec3 c = OBS;
+  c = mix(c, DEEP, smoothstep(.42, .62, u));
+  c = mix(c, STEEL, smoothstep(.56, .84, u));
+  c = mix(c, MIST, smoothstep(.78, 1.04, u) * .72);
+  c += MIST * pow(.5 + .5*f, 4.) * .10;
+  c += SILVER * .12 * exp(-length(q - vec2(.52, -.12))*3.1);
+  o = vec4(c, 1.); }`;
+    const bsh = (type, src) => { const s = bgGl.createShader(type); bgGl.shaderSource(s, src); bgGl.compileShader(s);
+      if (!bgGl.getShaderParameter(s, bgGl.COMPILE_STATUS)) throw new Error(bgGl.getShaderInfoLog(s)); return s; };
+    const bpr = bgGl.createProgram(); bgGl.attachShader(bpr, bsh(bgGl.VERTEX_SHADER, VS)); bgGl.attachShader(bpr, bsh(bgGl.FRAGMENT_SHADER, BG_FS)); bgGl.linkProgram(bpr);
+    if (!bgGl.getProgramParameter(bpr, bgGl.LINK_STATUS)) throw new Error(bgGl.getProgramInfoLog(bpr));
+    bgGl.useProgram(bpr); bgGl.bindBuffer(bgGl.ARRAY_BUFFER, bgGl.createBuffer());
+    bgGl.bufferData(bgGl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), bgGl.STATIC_DRAW);
+    bgGl.enableVertexAttribArray(0); bgGl.vertexAttribPointer(0, 2, bgGl.FLOAT, false, 0, 0);
+    bgU.R = bgGl.getUniformLocation(bpr, 'R'); bgU.T = bgGl.getUniformLocation(bpr, 'T');
+  }
+} catch { bgGl = null; }
+
+const loadingWrap = document.getElementById('loading-wrap');
+const emptyWrap = document.getElementById('empty-wrap');
+
+function sizeBgSilk() {
+  if (!bgGl || !bgCv) return;
+  const w = Math.max(2, Math.min(540, Math.round(innerWidth * 0.45)));
+  const h = Math.max(2, Math.round(w * innerHeight / Math.max(1, innerWidth)));
+  if (bgCv.width !== w || bgCv.height !== h) { bgCv.width = w; bgCv.height = h; }
+}
+
+function drawBgSilk(now) {
+  if (!bgGl || document.hidden || RM) return;
+  const showingOverlay = (loadingWrap && !loadingWrap.hidden) || (emptyWrap && !emptyWrap.hidden);
+  if (!showingOverlay && html.classList.contains('desktop-wide')) return;
+  if (now - bgLastDraw < 34) return;
+  bgLastDraw = now;
+  bgGl.viewport(0, 0, bgCv.width, bgCv.height);
+  bgGl.uniform2f(bgU.R, bgCv.width, bgCv.height);
+  bgGl.uniform1f(bgU.T, 40 + now / 1000);
+  bgGl.drawArrays(bgGl.TRIANGLES, 0, 3);
+}
+sizeBgSilk();
+drawBgSilk(performance.now());
+
 const cv = document.getElementById('gl');
 let gl = null, U = {}, sA = 0, sB = 0, mixT0 = -1e9, dirty = true, lastDraw = 0;
 try {
@@ -1829,7 +1908,6 @@ const grainTile = (() => {
 })();
 
 const stage = document.getElementById('stage');
-const emptyWrap = document.getElementById('empty-wrap');
 const deck = document.getElementById('deck');
 const barsEl = document.getElementById('bars');
 const folio = document.getElementById('folio');
@@ -1907,6 +1985,7 @@ function renderStory() {
 }
 
 function fit() {
+  sizeBgSilk();
   const isPortraitOrSmall = innerWidth < 768 || innerHeight > innerWidth * 1.15;
   const isDesktopWide = !isPortraitOrSmall && !SHOT;
   const phone = innerWidth < 700;
@@ -1916,9 +1995,8 @@ function fit() {
 
   if (isDesktopWide) {
     stage.style.transform = '';
-    const scale = Math.min(devicePixelRatio || 1, 1.5) * 0.8;
-    const w = Math.max(2, Math.min(1600, Math.round(innerWidth * scale)));
-    const h = Math.max(2, Math.round(w * innerHeight / innerWidth));
+    const w = Math.max(2, Math.min(760, Math.round(innerWidth * 0.65)));
+    const h = Math.max(2, Math.round(w * innerHeight / Math.max(1, innerWidth)));
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; dirty = true; }
     fitText();
     return;
@@ -1927,7 +2005,7 @@ function fit() {
   const gap = phone || SHOT ? 0 : 56;
   const s = Math.min(innerWidth / 1080, (innerHeight - gap * 2) / 1920);
   stage.style.transform = 'translate(-50%,-50%) scale(' + Math.max(0.15, s) + ')';
-  const w = Math.max(2, Math.min(640, Math.round(1080 * s * Math.min(devicePixelRatio || 1, 1.25))));
+  const w = Math.max(2, Math.min(560, Math.round(1080 * s * Math.min(devicePixelRatio || 1, 1.2))));
   if (cv.width !== w || cv.height !== Math.round(w * 16 / 9)) { cv.width = w; cv.height = Math.round(w * 16 / 9); dirty = true; }
   if (wasWide !== isDesktopWide) fitText();
 }
@@ -1942,6 +2020,7 @@ function tick(now) {
     }
   }
   fills.forEach((f, k) => { f.style.transform = 'scaleX(' + (k < cur ? 1 : k > cur ? 0 : Math.min(1, elapsed / DUR)) + ')'; });
+  drawBgSilk(now);
   drawGl(now);
   requestAnimationFrame(tick);
 }
@@ -1952,7 +2031,14 @@ async function renderCardPngCanvas() {
   }
   if (!gl) return drawWrappedCardToCanvas(DATA, cur, redactNames);
   const wasDesktopWide = html.classList.contains('desktop-wide');
+  let freeze = null;
   if (wasDesktopWide) {
+    // Freeze the current visual shader canvas over the viewport so temporarily collapsing to 1080x1920 doesn't visibly snap
+    freeze = document.createElement('canvas');
+    freeze.width = cv.width; freeze.height = cv.height;
+    freeze.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:25;pointer-events:none;background:#121317;';
+    try { freeze.getContext('2d').drawImage(cv, 0, 0); } catch {}
+    document.body.appendChild(freeze);
     html.classList.remove('desktop-wide');
     stage.style.transform = 'translate(-50%,-50%) scale(1)';
     fitText();
@@ -2026,6 +2112,7 @@ async function renderCardPngCanvas() {
     if (wasDesktopWide) {
       fit();
     }
+    if (freeze && freeze.parentNode) freeze.remove();
   }
 }
 
@@ -2161,7 +2248,6 @@ document.getElementById('btn-qr-close')?.addEventListener('click', async () => {
   document.getElementById('qr-dialog')?.close();
 });
 
-const loadingWrap = document.getElementById('loading-wrap');
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
 function showToast(msg) {
