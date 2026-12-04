@@ -63,7 +63,10 @@ test('renderWrappedHtml enforces strict zero-network CSP in standalone and deskt
   assert.ok(standalone.includes("default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"));
   assert.ok(!standalone.includes('fonts.googleapis.com'));
   assert.ok(!standalone.includes('<script>evil</script>'));
-  assert.ok(standalone.includes('potakaaa'));
+  assert.ok(standalone.includes('antigravitywrapped.pages.dev'));
+  assert.ok(!standalone.includes('yassinr.me'));
+  assert.ok(!standalone.includes('potakaaa'));
+  assert.ok(!standalone.includes('id="credit"'));
 
   const desktop = renderWrappedHtml(null, { mode: 'desktop', allowGoogleFonts: false });
   assert.ok(desktop.includes('id="share"'));

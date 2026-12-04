@@ -1,4 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="24" fill="#080a0f"/>
-  <path d="M50 18C59 18 65 32 71 54C75 68 81 78 86 83C89 86 85 90 81 87C69 78 63 63 50 63C37 63 31 78 19 87C15 90 11 86 14 83C19 78 25 68 29 54C35 32 41 18 50 18Z" fill="#f4f7fc"/>
+  <defs>
+    <linearGradient id="ag-fav-b" x1="16%" y1="88%" x2="84%" y2="88%">
+      <stop offset="0%" stop-color="#3088f9"/>
+      <stop offset="50%" stop-color="#3587f2"/>
+      <stop offset="100%" stop-color="#3387fe"/>
+    </linearGradient>
+    <radialGradient id="ag-fav-warm" cx="54%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#f7ad2a"/>
+      <stop offset="42%" stop-color="#ec5848"/>
+      <stop offset="76%" stop-color="#b8679a" stop-opacity=".6"/>
+      <stop offset="100%" stop-color="#3387fe" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ag-fav-cool" cx="28%" cy="34%" r="52%">
+      <stop offset="0%" stop-color="#8bce5a"/>
+      <stop offset="48%" stop-color="#4fac98" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#3088f9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="#121317"/>
+  <path d="M50 18C59 18 65 32 71 54C75 68 81 78 86 83C89 86 85 90 81 87C69 78 63 63 50 63C37 63 31 78 19 87C15 90 11 86 14 83C19 78 25 68 29 54C35 32 41 18 50 18Z" fill="url(#ag-fav-b)"/>
+  <path d="M50 18C59 18 65 32 71 54C75 68 81 78 86 83C89 86 85 90 81 87C69 78 63 63 50 63C37 63 31 78 19 87C15 90 11 86 14 83C19 78 25 68 29 54C35 32 41 18 50 18Z" fill="url(#ag-fav-cool)"/>
+  <path d="M50 18C59 18 65 32 71 54C75 68 81 78 86 83C89 86 85 90 81 87C69 78 63 63 50 63C37 63 31 78 19 87C15 90 11 86 14 83C19 78 25 68 29 54C35 32 41 18 50 18Z" fill="url(#ag-fav-warm)"/>
 </svg>
