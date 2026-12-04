@@ -6,7 +6,6 @@ const https = require('node:https');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const zlib = require('node:zlib');
 const QRCode = require('qrcode');
 
 const MAX_PNG_BYTES = 15 * 1024 * 1024;
@@ -235,12 +234,33 @@ async function runUpdateCheck(win) {
 }
 let selectedDataDir = null;
 
-// Ephemeral in-memory LAN server for 10-minute phone QR transfer
+// Ephemeral single-use in-memory LAN server for phone QR transfer
 let phoneServer = null;
 let phoneTimer = null;
 let phonePayloadHtml = null;
 let phoneToken = null;
-let phoneFontCache = null;
+let phoneRedeemed = false;
+let phoneShareOwnerWin = null;
+let embeddedFontCache = null;
+
+function getEmbeddedFontUris() {
+  if (embeddedFontCache) return embeddedFontCache;
+  const fontsDir = path.join(__dirname, 'renderer', 'fonts');
+  const readUri = (fileName) => {
+    const fullPath = path.join(fontsDir, fileName);
+    if (!fs.existsSync(fullPath)) return '';
+    return `data:font/woff2;base64,${fs.readFileSync(fullPath).toString('base64')}`;
+  };
+  const uris = {
+    googleSansFlex: readUri('google-sans-flex-latin.woff2'),
+    robotoFlex: readUri('roboto-flex-latin.woff2'),
+    googleSans: readUri('google-sans-latin.woff2'),
+  };
+  if (uris.googleSansFlex || uris.robotoFlex || uris.googleSans) {
+    embeddedFontCache = uris;
+  }
+  return uris;
+}
 
 function stopPhoneShareServer() {
   if (phoneTimer) {
@@ -254,56 +274,49 @@ function stopPhoneShareServer() {
   }
   phonePayloadHtml = null;
   phoneToken = null;
-  phoneFontCache = null;
+  phoneRedeemed = false;
+  phoneShareOwnerWin = null;
 }
 
 function getLanIpAddress() {
   const nets = os.networkInterfaces();
-  const candidates = [];
-  for (const list of Object.values(nets)) {
+  const virtualRe = /vethernet|wsl|hyper-v|docker|vmware|virtualbox|vboxnet|tailscale|zerotier|tun\d|tap\d|utun|loopback|bridge/i;
+  const physicalWiFiRe = /wi-fi|wifi|wlan|en0|en1|eth\d|ethernet/i;
+  const ranked = [];
+
+  for (const [ifaceName, list] of Object.entries(nets)) {
     for (const net of list || []) {
       if (net.family !== 'IPv4' || net.internal) continue;
-      if (net.address.startsWith('192.168.') || net.address.startsWith('10.') || /^172\.(1[6-9]|2\d|3[01])\./.test(net.address)) {
-        return net.address;
-      }
-      candidates.push(net.address);
+      const addr = net.address;
+      const isPrivate =
+        addr.startsWith('192.168.') ||
+        addr.startsWith('10.') ||
+        /^172\.(1[6-9]|2\d|3[01])\./.test(addr);
+      if (!isPrivate) continue;
+      let score = 0;
+      if (!virtualRe.test(ifaceName)) score += 100;
+      if (physicalWiFiRe.test(ifaceName)) score += 50;
+      if (addr.startsWith('192.168.')) score += 30;
+      else if (addr.startsWith('10.')) score += 20;
+      else score += 5;
+      ranked.push({ addr, score });
     }
   }
-  return candidates[0] || '127.0.0.1';
+  ranked.sort((a, b) => b.score - a.score);
+  return ranked[0]?.addr || '127.0.0.1';
 }
 
-function buildHashLink(stats, redactProjects) {
-  const compact = {
-    schemaVersion: stats.schemaVersion,
-    year: stats.year,
-    timeZone: stats.timeZone,
-    redactedProjects: Boolean(redactProjects),
-    totals: stats.totals,
-    topProjects: (stats.topProjects || []).slice(0, 5).map((p, idx) => ({
-      name: redactProjects ? `Project ${String.fromCharCode(65 + (idx % 26))}` : p.name,
-      sessions: p.sessions,
-      tokens: p.tokens,
-    })),
-    topTools: (stats.topTools || []).slice(0, 4),
-    toolCategories: (stats.toolCategories || []).slice(0, 4),
-    activity: {
-      activeDays: stats.activity.activeDays,
-      longestStreak: stats.activity.longestStreak,
-      peakHour: stats.activity.peakHour,
-      peakWeekday: stats.activity.peakWeekday,
-      busiestDay: stats.activity.busiestDay,
-      hourlyPrompts: stats.activity.hourlyPrompts,
-      weekdayPrompts: stats.activity.weekdayPrompts || [],
-      monthly: stats.activity.monthly || [],
-      dailyHeatmap: (stats.activity.dailyHeatmap || []).map(d => [d.date, d.prompts]),
-    },
-    marathon: stats.marathon,
-    aura: stats.aura,
+function sanitizeStatsForExport(stats, redact) {
+  return {
+    ...stats,
+    redactedProjects: redact,
+    topProjects: redact
+      ? (stats.topProjects || []).map((p, idx) => ({
+          ...p,
+          name: `Project ${String.fromCharCode(65 + (idx % 26))}`,
+        }))
+      : stats.topProjects,
   };
-  const deflated = zlib.deflateRawSync(Buffer.from(JSON.stringify(compact), 'utf8'));
-  const b64url = deflated.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const baseUrl = process.env.WRAPPED_PUBLIC_URL || 'https://agywrapped.yassinr.me/demo.html';
-  return `${baseUrl}#d=${b64url}`;
 }
 
 function createMainWindow() {
@@ -406,7 +419,7 @@ app.whenReady().then(() => {
     return { saved: true };
   });
 
-  ipcMain.handle('wrapped:startPhoneShare', async (_event, payload = {}) => {
+  ipcMain.handle('wrapped:startPhoneShare', async (event, payload = {}) => {
     stopPhoneShareServer();
     const core = await loadCoreEngine();
     const ui = await loadUiTemplate();
@@ -418,54 +431,66 @@ app.whenReady().then(() => {
     core.assertNoSensitiveFields(stats);
 
     const redact = Boolean(payload.redactProjects);
-    const sanitizedForPhone = {
-      ...stats,
-      redactedProjects: redact,
-      topProjects: redact
-        ? (stats.topProjects || []).map((p, idx) => ({
-            ...p,
-            name: `Project ${String.fromCharCode(65 + (idx % 26))}`,
-          }))
-        : stats.topProjects,
-    };
-
-    const fontsDir = path.join(__dirname, 'renderer', 'fonts');
-    phoneFontCache = new Map();
-    for (const fileName of ['google-sans-flex-latin.woff2', 'roboto-flex-latin.woff2', 'google-sans-latin.woff2']) {
-      const fullPath = path.join(fontsDir, fileName);
-      if (fs.existsSync(fullPath)) {
-        phoneFontCache.set(`/w/fonts/${fileName}`, fs.readFileSync(fullPath));
-      }
-    }
+    const sanitizedForPhone = sanitizeStatsForExport(stats, redact);
+    const fontDataUris = getEmbeddedFontUris();
 
     phonePayloadHtml = ui.renderWrappedHtml(sanitizedForPhone, {
       mode: 'standalone',
       allowGoogleFonts: false,
-      localFonts: phoneFontCache.size > 0,
+      fontDataUris,
       title: `Antigravity Wrapped · ${sanitizedForPhone.year}`,
     });
-    phoneToken = crypto.randomBytes(16).toString('hex');
+    phoneToken = crypto.randomBytes(8).toString('hex');
+    phoneRedeemed = false;
+    phoneShareOwnerWin = BrowserWindow.fromWebContents(event.sender) || null;
+
+    const expiredHtml = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR Code Expired</title><style>body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#080a0f;color:#f5f8fd;font-family:system-ui,-apple-system,sans-serif;text-align:center}div{max-width:360px;padding:28px;border-radius:18px;background:#0e1118;border:1px solid rgba(255,255,255,.16)}h1{font-size:20px;margin:0 0 10px;font-weight:500}p{font-size:14px;line-height:1.5;color:rgba(245,248,253,.72);margin:0}</style></head><body><div><h1>One-time link expired</h1><p>This QR code was already opened or closed on the desktop app. Generate a fresh QR code in Antigravity Wrapped to open on another device.</p></div></body></html>`;
 
     await new Promise((resolve, reject) => {
       phoneServer = http.createServer((req, res) => {
         const reqPath = req.url ? req.url.split('?')[0] : '';
-        const expectedPath = `/w/${phoneToken}`;
-        if (req.method === 'GET' && reqPath === expectedPath && phonePayloadHtml) {
+        const expectedPath = `/s/${phoneToken}`;
+
+        if (req.method === 'HEAD' && reqPath === expectedPath) {
+          res.writeHead(!phoneRedeemed && phonePayloadHtml ? 204 : 410, {
+            'Cache-Control': 'no-store, max-age=0',
+          });
+          res.end();
+          return;
+        }
+
+        if (req.method === 'GET' && reqPath === expectedPath && !phoneRedeemed && phonePayloadHtml) {
+          const htmlToServe = phonePayloadHtml;
+          phoneRedeemed = true;
+          phonePayloadHtml = null;
+
           res.writeHead(200, {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+            Pragma: 'no-cache',
+          });
+          res.end(htmlToServe);
+
+          if (phoneShareOwnerWin && !phoneShareOwnerWin.isDestroyed()) {
+            phoneShareOwnerWin.webContents.send('wrapped:phoneShareEvent', {
+              status: 'opened',
+              openedAtMs: Date.now(),
+            });
+          }
+          return;
+        }
+
+        if (reqPath === expectedPath) {
+          res.writeHead(410, {
             'Content-Type': 'text/html; charset=utf-8',
             'Cache-Control': 'no-store, max-age=0',
           });
-          res.end(phonePayloadHtml);
-        } else if (req.method === 'GET' && phoneFontCache && phoneFontCache.has(reqPath)) {
-          res.writeHead(200, {
-            'Content-Type': 'font/woff2',
-            'Cache-Control': 'no-store, max-age=0',
-          });
-          res.end(phoneFontCache.get(reqPath));
-        } else {
-          res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-          res.end('Not found or expired');
+          res.end(expiredHtml);
+          return;
         }
+
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not found or expired');
       });
       phoneServer.on('error', reject);
       phoneServer.listen(0, '0.0.0.0', resolve);
@@ -474,27 +499,25 @@ app.whenReady().then(() => {
     const address = phoneServer.address();
     const port = typeof address === 'object' && address ? address.port : 0;
     const lanIp = getLanIpAddress();
-    const lanUrl = `http://${lanIp}:${port}/w/${phoneToken}`;
-    const hashLink = buildHashLink(stats, redact);
-    const qrOpts = {
+    const lanUrl = `http://${lanIp}:${port}/s/${phoneToken}`;
+    const qrSvg = await QRCode.toString(lanUrl, {
       type: 'svg',
-      margin: 1,
-      color: { dark: '#f4f7fc', light: '#0e1118' },
-    };
-    const [qrSvg, lanQrSvg] = await Promise.all([
-      QRCode.toString(hashLink, qrOpts),
-      QRCode.toString(lanUrl, qrOpts),
-    ]);
+      margin: 3,
+      color: { dark: '#080a0f', light: '#ffffff' },
+    });
     const expiresAtMs = Date.now() + PHONE_SHARE_TTL_MS;
-    phoneTimer = setTimeout(stopPhoneShareServer, PHONE_SHARE_TTL_MS);
+    phoneTimer = setTimeout(() => {
+      const owner = phoneShareOwnerWin;
+      stopPhoneShareServer();
+      if (owner && !owner.isDestroyed()) {
+        owner.webContents.send('wrapped:phoneShareEvent', { status: 'expired' });
+      }
+    }, PHONE_SHARE_TTL_MS);
 
     return {
-      url: hashLink,
+      url: lanUrl,
       qrSvg,
-      lanUrl,
-      lanQrSvg,
       expiresAtMs,
-      hashLink,
     };
   });
 

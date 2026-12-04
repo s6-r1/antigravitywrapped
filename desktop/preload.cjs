@@ -11,4 +11,8 @@ contextBridge.exposeInMainWorld('antigravityWrapped', Object.freeze({
     if (typeof handler !== 'function') return;
     ipcRenderer.on('wrapped:menu-action', (_event, action) => handler(action));
   },
+  onPhoneShareEvent: (handler) => {
+    if (typeof handler !== 'function') return;
+    ipcRenderer.on('wrapped:phoneShareEvent', (_event, info) => handler(info));
+  },
 }));

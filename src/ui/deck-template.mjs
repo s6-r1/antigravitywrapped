@@ -26,6 +26,7 @@ export function safeJsonForScript(value) {
  *   mode?: 'standalone' | 'desktop' | 'demo',
  *   allowGoogleFonts?: boolean,
  *   localFonts?: boolean,
+ *   fontDataUris?: { googleSansFlex?: string, robotoFlex?: string, googleSans?: string },
  *   title?: string
  * }} [options]
  * @returns {string}
@@ -34,12 +35,13 @@ export function renderWrappedHtml(initialStats, options = {}) {
   const mode = options.mode ?? 'standalone';
   const allowGoogleFonts = Boolean(options.allowGoogleFonts);
   const localFonts = Boolean(options.localFonts);
+  const fontDataUris = options.fontDataUris || null;
   const title = options.title ?? 'Antigravity Wrapped';
 
   let csp = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:;";
   if (allowGoogleFonts) {
     csp = "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'unsafe-inline'; img-src 'self' data: blob:;";
-  } else if (localFonts) {
+  } else if (localFonts || fontDataUris) {
     csp = "default-src 'none'; style-src 'unsafe-inline'; font-src 'self' data:; script-src 'unsafe-inline'; img-src 'self' data: blob:;";
   }
 
@@ -63,7 +65,7 @@ ${allowGoogleFonts ? `<meta name="description" content="Interactive 9:16 Antigra
 <link rel="canonical" href="https://agywrapped.yassinr.me/demo.html">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">` : ''}
 ${googleFontsLinks}
-<style>${buildDeckStyles({ allowGoogleFonts, localFonts })}</style>
+<style>${buildDeckStyles({ allowGoogleFonts, localFonts, fontDataUris })}</style>
 </head>
 <body>
 <canvas id="bg-silk" aria-hidden="true"></canvas>
@@ -135,18 +137,31 @@ ${mode === 'desktop' ? `
 <dialog id="qr-dialog" class="qr-modal" aria-labelledby="qr-title">
   <div class="qr-head">
     <h2 id="qr-title">Send to your phone</h2>
-    <button id="btn-qr-close" class="share-like" type="button"><span>Stop &amp; close</span></button>
+    <button id="btn-qr-close" class="share-like" type="button"><span>Close</span></button>
   </div>
-  <div class="qr-box" id="qr-svg-wrap" aria-label="QR code to open your Wrapped on your phone"></div>
-  <p class="qr-meta" id="qr-countdown">Scan on the same Wi-Fi · auto-deletes in <b>10:00</b></p>
-  <div class="qr-url" id="qr-url" style="display:none"></div>
+  <div class="qr-box" id="qr-box" aria-label="One-time Wi-Fi QR code">
+    <div id="qr-svg-wrap" style="width:100%;height:100%"></div>
+    <div class="qr-used-badge" id="qr-used-badge" hidden><b>Opened on device</b><span>This one-time code is now disabled</span></div>
+  </div>
+  <p class="qr-meta" id="qr-countdown">One-time Wi-Fi QR · expires in <b>10:00</b></p>
+  <div class="qr-url" id="qr-url"></div>
   <div class="qr-actions">
-    <button id="btn-qr-copy-link" class="share-like" type="button"><span>Copy private #link</span></button>
-    <button id="btn-qr-mode" class="share-like" type="button"><span>Use local Wi-Fi QR</span></button>
+    <button id="btn-qr-refresh" class="share-like" type="button"><span>Generate new QR</span></button>
   </div>
-  <p class="qr-meta" id="qr-copy-status" style="margin-top:8px"></p>
 </dialog>
-` : ''}
+` : `
+<dialog id="img-dialog" class="img-modal" aria-labelledby="img-save-title">
+  <div class="qr-head">
+    <h2 id="img-save-title">Card screenshot</h2>
+    <button id="btn-img-close" class="share-like" type="button"><span>Close</span></button>
+  </div>
+  <div class="img-preview-frame"><img id="img-save-el" alt="Antigravity Wrapped 1080x1920 PNG screenshot"></div>
+  <p class="qr-meta">Press &amp; hold the image above to <b>Save to Photos</b></p>
+  <div class="qr-actions">
+    <a id="img-save-dl" class="img-save-link" download="antigravity-wrapped.png" href="#">Download PNG</a>
+  </div>
+</dialog>
+`}
 
 <script>
 const APP_MODE = ${JSON.stringify(mode)};
@@ -175,7 +190,8 @@ const spark = (s = 22) => '<svg width="' + s + '" height="' + s + '" viewBox="0 
 const arrow = (w = 250) => '<svg width="' + w + '" height="14" viewBox="0 0 ' + w + ' 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 7h' + (w - 1) + 'M' + (w - 7) + ' 1l6 6-6 6"/></svg>';
 
 let redactNames = Boolean(DATA && DATA.redactedProjects);
-let summaryTheme = 0;
+const _themeParam = new URLSearchParams(location.search).get('theme');
+let summaryTheme = _themeParam !== null ? Math.max(0, Math.min(3, parseInt(_themeParam, 10) || 0)) : 0;
 let quizRevealed = false;
 let quizVerdictText = '';
 function projLabel(name, idx) {
@@ -1120,11 +1136,11 @@ document.querySelector('.nav.next')?.addEventListener('click', () => { if (perfo
 
 document.getElementById('share')?.addEventListener('click', async () => {
   if (!DATA) return;
-  const key = cur + ':' + redactNames;
+  const key = cur + ':' + redactNames + ':' + summaryTheme;
   const fileName = 'antigravity-wrapped-' + DATA.year + '-' + pad(cur + 1) + '.png';
 
-  // Use pre-warmed PNG File immediately inside click handler so iOS Safari / Android Chrome preserve user gesture for navigator.share
-  if (APP_MODE !== 'desktop' && prewarmedShare && prewarmedShare.key === key && navigator.share) {
+  // Use pre-warmed PNG File immediately inside click handler so HTTPS OS share preserves user gesture
+  if (APP_MODE !== 'desktop' && window.isSecureContext && prewarmedShare && prewarmedShare.key === key && navigator.share) {
     const f = prewarmedShare.file;
     try {
       if (!navigator.canShare || navigator.canShare({ files: [f] })) {
@@ -1137,8 +1153,9 @@ document.getElementById('share')?.addEventListener('click', async () => {
   }
 
   const out = await renderCardPngCanvas();
+  const dataUrl = out.toDataURL('image/png');
   if (APP_MODE === 'desktop' && window.antigravityWrapped?.savePng) {
-    const res = await window.antigravityWrapped.savePng({ dataUrl: out.toDataURL('image/png'), defaultFileName: fileName });
+    const res = await window.antigravityWrapped.savePng({ dataUrl, defaultFileName: fileName });
     if (res && res.saved) showToast('Saved ' + fileName);
     return;
   }
@@ -1146,70 +1163,106 @@ document.getElementById('share')?.addEventListener('click', async () => {
   const f = canvasToPngFile(out, fileName);
   prewarmedShare = { key, file: f };
   try {
-    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [f] }))) {
+    if (window.isSecureContext && navigator.share && (!navigator.canShare || navigator.canShare({ files: [f] }))) {
       await navigator.share({ files: [f], title: 'Antigravity Wrapped ' + DATA.year });
       return;
     }
   } catch (e) {
     if (e && e.name === 'AbortError') return;
   }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  if (!window.isSecureContext) showToast('Saved PNG — open via HTTPS QR for native OS share');
-  else showToast('Saved ' + fileName);
+
+  // Open an in-page image modal so mobile browsers never try to save the webpage instead of the PNG screenshot
+  const imgDlg = document.getElementById('img-dialog');
+  const imgEl = document.getElementById('img-save-el');
+  const dlEl = document.getElementById('img-save-dl');
+  if (imgDlg && imgEl && dlEl) {
+    imgEl.src = dataUrl;
+    dlEl.href = dataUrl;
+    dlEl.download = fileName;
+    paused = true;
+    imgDlg.showModal();
+    return;
+  }
+
+  const a = document.createElement('a'); a.href = dataUrl; a.download = f.name; a.click();
+  showToast('Saved ' + fileName);
+});
+
+document.getElementById('btn-img-close')?.addEventListener('click', () => {
+  document.getElementById('img-dialog')?.close();
 });
 
 let qrTimer = null;
-async function openPhoneShareModal() {
-  if (!DATA || !window.antigravityWrapped?.startPhoneShare) return;
+function markQrUsed(reason) {
+  if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
+  const box = document.getElementById('qr-box');
+  const badge = document.getElementById('qr-used-badge');
+  const cd = document.getElementById('qr-countdown');
+  if (box) box.classList.add('used');
+  if (badge) {
+    badge.hidden = false;
+    const b = badge.querySelector('b');
+    const sp = badge.querySelector('span');
+    if (b) b.textContent = reason === 'expired' ? 'QR Code Expired' : 'Opened on Device';
+    if (sp) sp.textContent = 'This one-time code is now useless. Click Generate new QR for another.';
+  }
+  if (cd) {
+    cd.textContent = reason === 'expired'
+      ? 'Timed out after 10:00 — generate a fresh QR code.'
+      : 'Opened on one device · code permanently disabled.';
+  }
+}
+
+async function renderFreshPhoneQr() {
+  if (!DATA || !window.antigravityWrapped?.startPhoneShare) return null;
   const res = await window.antigravityWrapped.startPhoneShare({ stats: DATA, redactProjects: redactNames });
-  const dlg = document.getElementById('qr-dialog');
-  let useLan = false;
-  const applyQrMode = () => {
-    document.getElementById('qr-svg-wrap').innerHTML = useLan ? res.lanQrSvg : res.qrSvg;
-    document.getElementById('qr-url').textContent = useLan ? res.lanUrl : res.hashLink;
-    document.getElementById('qr-url').style.display = useLan ? 'block' : 'none';
-    document.getElementById('btn-qr-mode').innerHTML = useLan ? '<span>Use HTTPS OS-share QR</span>' : '<span>Use local Wi-Fi QR</span>';
-    document.getElementById('qr-countdown').innerHTML = useLan
-      ? 'Scan on the same Wi-Fi · auto-deletes in <b>' + document.getElementById('qr-countdown').dataset.t + '</b>'
-      : 'Zero-server HTTPS link · native OS Share Sheet ready';
-  };
-  document.getElementById('qr-copy-status').textContent = '';
+  const box = document.getElementById('qr-box');
+  const badge = document.getElementById('qr-used-badge');
+  if (box) box.classList.remove('used');
+  if (badge) badge.hidden = true;
+  document.getElementById('qr-svg-wrap').innerHTML = res.qrSvg;
+  document.getElementById('qr-url').textContent = res.url;
 
   if (qrTimer) clearInterval(qrTimer);
   const updateCountdown = () => {
     const leftSec = Math.max(0, Math.ceil((res.expiresAtMs - Date.now()) / 1000));
     const mm = String(Math.floor(leftSec / 60)).padStart(2, '0');
     const ss = String(leftSec % 60).padStart(2, '0');
-    document.getElementById('qr-countdown').dataset.t = mm + ':' + ss;
-    if (useLan) {
-      document.getElementById('qr-countdown').innerHTML = leftSec > 0
-        ? 'Scan on the same Wi-Fi · auto-deletes in <b>' + mm + ':' + ss + '</b>'
+    const cd = document.getElementById('qr-countdown');
+    if (cd) {
+      cd.innerHTML = leftSec > 0
+        ? 'One-time Wi-Fi QR · valid for <b>' + mm + ':' + ss + '</b> until scanned'
         : 'Session expired &amp; wiped.';
     }
-    if (leftSec === 0 && qrTimer) { clearInterval(qrTimer); qrTimer = null; }
+    if (leftSec === 0) markQrUsed('expired');
   };
   updateCountdown();
-  applyQrMode();
   qrTimer = setInterval(updateCountdown, 1000);
-
-  document.getElementById('btn-qr-mode').onclick = () => { useLan = !useLan; applyQrMode(); };
-  document.getElementById('btn-qr-copy-link').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(res.hashLink);
-      document.getElementById('qr-copy-status').textContent = 'Copied private HTTPS #link';
-    } catch {
-      document.getElementById('qr-copy-status').textContent = 'Copy unavailable';
-    }
-  };
-  dlg.showModal();
+  return res;
 }
 
+async function openPhoneShareModal() {
+  const res = await renderFreshPhoneQr();
+  if (!res) return;
+  const dlg = document.getElementById('qr-dialog');
+  document.getElementById('btn-qr-refresh').onclick = () => renderFreshPhoneQr();
+  if (dlg && !dlg.open) dlg.showModal();
+}
+
+window.antigravityWrapped?.onPhoneShareEvent?.((info) => {
+  if (!info) return;
+  if (info.status === 'opened' || info.status === 'expired') {
+    markQrUsed(info.status);
+  }
+});
+
 document.getElementById('btn-phone')?.addEventListener('click', openPhoneShareModal);
-document.getElementById('btn-qr-close')?.addEventListener('click', async () => {
+document.getElementById('btn-qr-close')?.addEventListener('click', () => {
+  document.getElementById('qr-dialog')?.close();
+});
+document.getElementById('qr-dialog')?.addEventListener('close', async () => {
   if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
   await window.antigravityWrapped?.stopPhoneShare?.();
-  document.getElementById('qr-dialog')?.close();
 });
 
 const toastEl = document.getElementById('toast');
@@ -1307,38 +1360,64 @@ function openSamplePreview() {
   showToast('Showing sample preview');
 }
 
-// Procedural offline Web Audio API ambient soundtrack (zero external requests, CSP-safe)
-const CHORDS = [
-  [130.81, 196.00, 246.94], // Cmaj7
-  [146.83, 220.00, 261.63], // Dm7
-  [164.81, 246.94, 293.66], // Em7
-  [174.61, 261.63, 329.63], // Fmaj7
-  [196.00, 246.94, 329.63], // G6
-  [110.00, 164.81, 246.94], // Am9
-  [146.83, 220.00, 329.63], // Dm9
-  [130.81, 196.00, 329.63], // Cmaj9
+// Procedural offline Web Audio ambient felt-piano + stereo echo + soft breathing pad (zero external requests, CSP-safe)
+const AMBIENT_MODES = [
+  { pad: [130.81, 196.00], notes: [261.63, 293.66, 329.63, 392.00, 493.88, 523.25, 659.25] }, // Cmaj9
+  { pad: [146.83, 220.00], notes: [293.66, 349.23, 440.00, 523.25, 587.33, 659.25] },         // Dm9
+  { pad: [164.81, 246.94], notes: [329.63, 392.00, 493.88, 587.33, 659.25, 783.99] },         // Em7
+  { pad: [174.61, 261.63], notes: [261.63, 349.23, 440.00, 523.25, 659.25, 698.46] },         // Fmaj7
+  { pad: [196.00, 293.66], notes: [293.66, 392.00, 493.88, 587.33, 659.25, 783.99] },         // G6
+  { pad: [130.81, 196.00], notes: [261.63, 329.63, 392.00, 440.00, 523.25, 659.25] },         // Cmaj6
+  { pad: [146.83, 220.00], notes: [293.66, 329.63, 440.00, 493.88, 587.33, 659.25] },         // Bm7/D
+  { pad: [130.81, 196.00], notes: [261.63, 329.63, 392.00, 493.88, 523.25, 659.25, 783.99] }, // Cmaj9 finale
 ];
-let audioCtx = null, masterGain = null, droneOscs = [], soundOn = false;
-function updateSoundChord(idx) {
-  if (!soundOn || !audioCtx || !droneOscs.length) return;
-  const chord = CHORDS[Math.max(0, idx) % CHORDS.length];
-  const now = audioCtx.currentTime;
-  droneOscs.forEach((o, i) => {
-    try { o.frequency.exponentialRampToValueAtTime(chord[i % chord.length], now + 1.1); } catch {}
-  });
-}
-function playChimeFreq(freq = 523.25) {
+let audioCtx = null, masterGain = null, echoBus = null, padOscs = [], padLfo = null, arpTimer = null, soundOn = false, stepIdx = 0;
+
+function playFeltNote(freq, peak = 0.085, dur = 2.6) {
   if (!soundOn || !audioCtx || !masterGain) return;
   const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(freq, now);
-  g.gain.setValueAtTime(0.0001, now);
-  g.gain.exponentialRampToValueAtTime(0.18, now + 0.03);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
-  osc.connect(g); g.connect(masterGain);
-  osc.start(now); osc.stop(now + 0.9);
+  const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
+  const vca = audioCtx.createGain(), harmGain = audioCtx.createGain();
+  o1.type = 'sine'; o1.frequency.setValueAtTime(freq, now);
+  o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 2, now);
+  harmGain.gain.value = 0.09; // faint octave warmth, never harsh
+
+  vca.gain.setValueAtTime(0.0001, now);
+  vca.gain.linearRampToValueAtTime(peak, now + 0.075);
+  vca.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+  o1.connect(vca);
+  o2.connect(harmGain); harmGain.connect(vca);
+  vca.connect(masterGain);
+  if (echoBus) vca.connect(echoBus);
+
+  o1.start(now); o2.start(now);
+  o1.stop(now + dur + 0.08); o2.stop(now + dur + 0.08);
 }
+
+function scheduleNextNote() {
+  if (!soundOn) return;
+  const mode = AMBIENT_MODES[Math.max(0, cur) % AMBIENT_MODES.length];
+  const note = mode.notes[(stepIdx * 3 + (stepIdx % 2)) % mode.notes.length];
+  stepIdx += 1;
+  playFeltNote(note, 0.068, 2.5);
+  arpTimer = setTimeout(scheduleNextNote, 1350 + Math.round(Math.random() * 850));
+}
+
+function updateSoundChord(idx) {
+  if (!soundOn || !audioCtx || !padOscs.length) return;
+  const mode = AMBIENT_MODES[Math.max(0, idx) % AMBIENT_MODES.length];
+  const now = audioCtx.currentTime;
+  padOscs.forEach((o, i) => {
+    try { o.frequency.exponentialRampToValueAtTime(mode.pad[i % mode.pad.length], now + 1.6); } catch {}
+  });
+  playFeltNote(mode.notes[mode.notes.length - 2], 0.06, 2.1);
+}
+
+function playChimeFreq(freq = 523.25) {
+  playFeltNote(freq, 0.085, 2.0);
+}
+
 function toggleAmbientSound() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) { showToast('Web Audio unavailable'); return; }
@@ -1346,32 +1425,64 @@ function toggleAmbientSound() {
   if (soundOn) {
     if (!audioCtx) {
       audioCtx = new Ctx();
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -20;
+      comp.ratio.value = 3;
+      comp.connect(audioCtx.destination);
+
       masterGain = audioCtx.createGain();
       masterGain.gain.value = 0.0001;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 540;
-      filter.connect(masterGain);
-      masterGain.connect(audioCtx.destination);
-      const chord = CHORDS[Math.max(0, cur) % CHORDS.length];
-      droneOscs = chord.map((freq, i) => {
+      masterGain.connect(comp);
+
+      // Warm damped dual-delay ambient space
+      const d1 = audioCtx.createDelay(1.0), d2 = audioCtx.createDelay(1.0);
+      d1.delayTime.value = 0.31; d2.delayTime.value = 0.47;
+      const fb1 = audioCtx.createGain(), fb2 = audioCtx.createGain();
+      fb1.gain.value = 0.28; fb2.gain.value = 0.24;
+      const lp1 = audioCtx.createBiquadFilter(), lp2 = audioCtx.createBiquadFilter();
+      lp1.type = 'lowpass'; lp1.frequency.value = 880;
+      lp2.type = 'lowpass'; lp2.frequency.value = 820;
+      const wet = audioCtx.createGain(); wet.gain.value = 0.32;
+
+      echoBus = audioCtx.createGain(); echoBus.gain.value = 0.55;
+      echoBus.connect(d1); echoBus.connect(d2);
+      d1.connect(lp1); lp1.connect(wet); lp1.connect(fb1); fb1.connect(d2);
+      d2.connect(lp2); lp2.connect(wet); lp2.connect(fb2); fb2.connect(d1);
+      wet.connect(masterGain);
+
+      // Gentle breathing pure-sine sub pad (never triangle/saw buzz)
+      const padGain = audioCtx.createGain();
+      padGain.gain.value = 0.042;
+      padLfo = audioCtx.createOscillator();
+      const lfoDepth = audioCtx.createGain();
+      padLfo.frequency.value = 0.11;
+      lfoDepth.gain.value = 0.018;
+      padLfo.connect(lfoDepth); lfoDepth.connect(padGain.gain);
+      padLfo.start();
+      padGain.connect(masterGain);
+
+      const mode = AMBIENT_MODES[Math.max(0, cur) % AMBIENT_MODES.length];
+      padOscs = mode.pad.map((freq) => {
         const o = audioCtx.createOscillator();
-        o.type = i === 0 ? 'triangle' : 'sine';
+        o.type = 'sine';
         o.frequency.value = freq;
-        o.detune.value = (i - 1) * 4;
-        o.connect(filter);
+        o.connect(padGain);
         o.start();
         return o;
       });
     }
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-    masterGain.gain.setTargetAtTime(0.09, audioCtx.currentTime, 0.35);
+    masterGain.gain.setTargetAtTime(0.45, audioCtx.currentTime, 0.45);
     updateSoundChord(cur);
-    playChimeFreq(659.25);
-  } else if (audioCtx && masterGain) {
-    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-    masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.18);
+    if (arpTimer) clearTimeout(arpTimer);
+    arpTimer = setTimeout(scheduleNextNote, 550);
+  } else {
+    if (arpTimer) { clearTimeout(arpTimer); arpTimer = null; }
+    if (audioCtx && masterGain) {
+      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.22);
+    }
   }
   const bs = document.getElementById('btn-sound');
   if (bs) {
@@ -1484,7 +1595,7 @@ if (window.antigravityWrapped?.onMenuAction) {
 }
 
 addEventListener('keydown', e => {
-  const qrOpen = document.getElementById('qr-dialog')?.open;
+  const qrOpen = document.getElementById('qr-dialog')?.open || document.getElementById('img-dialog')?.open;
   if (qrOpen) return;
   if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }

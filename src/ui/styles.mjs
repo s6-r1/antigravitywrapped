@@ -3,40 +3,49 @@
  * Mirrors the minimal poster aesthetic of claude-wrapped (MIT, Rald Helbiro / potakaaa)
  * with Antigravity / Google OKLCH colors and Google Fonts (Roboto Flex & Google Sans).
  *
- * @param {{ allowGoogleFonts?: boolean, localFonts?: boolean }} [options]
+ * @param {{
+ *   allowGoogleFonts?: boolean,
+ *   localFonts?: boolean,
+ *   fontDataUris?: { googleSansFlex?: string, robotoFlex?: string, googleSans?: string }
+ * }} [options]
  * @returns {string}
  */
 export function buildDeckStyles(options = {}) {
-  const localFontFaces = options.localFonts
+  const fdu = options.fontDataUris || null;
+  const gsfSrc = fdu?.googleSansFlex || (options.localFonts ? './fonts/google-sans-flex-latin.woff2' : '');
+  const rfSrc = fdu?.robotoFlex || (options.localFonts ? './fonts/roboto-flex-latin.woff2' : '');
+  const gsSrc = fdu?.googleSans || (options.localFonts ? './fonts/google-sans-latin.woff2' : '');
+
+  const localFontFaces = (gsfSrc || rfSrc || gsSrc)
     ? `
-@font-face {
+${gsfSrc ? `@font-face {
   font-family: 'Google Sans Flex';
   font-style: normal;
-  font-weight: 200 800;
-  font-stretch: 75% 135%;
-  font-display: swap;
-  src: url('./fonts/google-sans-flex-latin.woff2') format('woff2');
-}
-@font-face {
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: block;
+  src: url('${gsfSrc}') format('woff2');
+}` : ''}
+${rfSrc ? `@font-face {
   font-family: 'Roboto Flex';
   font-style: normal;
-  font-weight: 200 900;
-  font-stretch: 64% 150%;
-  font-display: swap;
-  src: url('./fonts/roboto-flex-latin.woff2') format('woff2');
-}
-@font-face {
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: block;
+  src: url('${rfSrc}') format('woff2');
+}` : ''}
+${gsSrc ? `@font-face {
   font-family: 'Google Sans';
   font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('./fonts/google-sans-latin.woff2') format('woff2');
-}
+  font-weight: 100 900;
+  font-display: block;
+  src: url('${gsSrc}') format('woff2');
+}` : ''}
 `
     : '';
 
   const fontStack =
-    options.allowGoogleFonts || options.localFonts
+    options.allowGoogleFonts || options.localFonts || Boolean(fdu)
       ? "'Google Sans Flex', 'Google Sans', 'Roboto Flex', system-ui, -apple-system, sans-serif"
       : "'Google Sans Flex', 'Google Sans', 'Roboto Flex', 'Segoe UI Variable Display', 'SF Pro Display', system-ui, -apple-system, sans-serif";
 
@@ -1053,18 +1062,35 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
 .qr-head { display: flex; justify-content: space-between; align-items: center; }
 .qr-head h2 { font-size: 20px; font-weight: 300; letter-spacing: -0.03em; }
 .qr-box {
+  position: relative;
   margin: 18px auto;
-  width: 220px;
-  height: 220px;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: #0c101a;
+  width: 244px;
+  height: 244px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.45);
 }
-.qr-box svg { width: 100%; height: 100%; display: block; }
+.qr-box svg { width: 100%; height: 100%; display: block; transition: opacity 0.25s, filter 0.25s; }
+.qr-box.used svg { opacity: 0.14; filter: blur(3px); }
+.qr-used-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #080a0f;
+}
+.qr-used-badge b { font-size: 15px; margin-bottom: 4px; }
 .qr-meta { color: var(--muted); font-size: 13px; text-align: center; }
 .qr-meta b { color: var(--ice); font-weight: 400; }
 .qr-url {
@@ -1078,7 +1104,52 @@ dialog.qr-modal::backdrop { background: rgba(6, 9, 17, 0.84); }
   word-break: break-all;
   text-align: center;
 }
-.qr-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+.qr-actions { display: flex; justify-content: center; gap: 10px; align-items: center; margin-top: 14px; }
+
+/* Native <dialog> for holding/saving 1080x1920 PNG screenshot on phone/browser */
+dialog.img-modal {
+  margin: auto;
+  max-width: 400px;
+  width: calc(100% - 28px);
+  max-height: 92dvh;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ice);
+  padding: 18px;
+  font-size: 14px;
+  overflow: auto;
+}
+dialog.img-modal::backdrop { background: rgba(6, 9, 17, 0.88); }
+.img-preview-frame {
+  margin: 14px auto;
+  width: min(260px, 66vw);
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: #080a0f;
+}
+.img-preview-frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  -webkit-touch-callout: default;
+}
+.img-save-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ice);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
 
 /* Ambient dark liquid-silk backdrop behind setup, loading, and portrait stage */
 #bg-silk {

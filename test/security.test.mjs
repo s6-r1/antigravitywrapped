@@ -68,7 +68,10 @@ test('desktop built-in updater pins GitHub hosts and verifies SHA256SUMS', () =>
   const preload = fs.readFileSync(path.join(ROOT, 'desktop', 'preload.cjs'), 'utf8');
   const main = fs.readFileSync(path.join(ROOT, 'desktop', 'main.cjs'), 'utf8');
   assert.ok(preload.includes('checkForUpdates'));
+  assert.ok(preload.includes('onPhoneShareEvent'));
   assert.ok(main.includes('wrapped:checkForUpdates'));
+  assert.ok(main.includes('phoneRedeemed'));
+  assert.ok(main.includes('getEmbeddedFontUris'));
   assert.ok(main.includes('ALLOWED_UPDATE_HOSTS'));
   assert.ok(main.includes('SHA256SUMS.TXT'));
   assert.ok(main.includes('Check for Updates'));
