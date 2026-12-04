@@ -38,21 +38,31 @@ void main(){
   vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;
   float asp = R.x / R.y;
   vec2 q = (uv - .5) * vec2(asp, 1.) / sqrt(asp) * 1.45;
-  vec2 w = flow(q*vec2(1.25, 1.) + vec2(.95, .75), T*.32, .52, 1.7);
+  vec2 w = flow(q*vec2(1.25, 1.) + vec2(.95, .75), T*.32, .50, 1.7);
   float f = sin(w.x*1.7 + w.y*1.15), g = sin(w.y*2.4 - w.x*.8 + f*1.6);
-  // Blue majority hero with balanced Emerald/Teal, Coral Red, Amber Gold, and Violet silk crests
-  vec3 c = mix(NAVY*.85, AZUR*.95, .45 + .55*g);
-  c = mix(c, VIO*.72, smoothstep(.62, .96, uv.x) * .42);
-  c = mix(c, TEAL*.80, smoothstep(.78, .28, uv.x) * smoothstep(.20, .58, uv.y) * .30);
-  c = mix(c, GRN*.78, smoothstep(.78, .28, uv.x) * smoothstep(.18, .55, uv.y) * .24);
-  vec3 rc = mix(NAVY, AZUR, .55 + .45*g);
-  rc = mix(rc, COR*.95, smoothstep(.58, .92, uv.x) * smoothstep(.25, .85, f) * .56);
-  rc = mix(rc, AMB*.95, smoothstep(.72, .98, f) * smoothstep(.42, .88, 1. - uv.y) * .52);
-  rc = mix(rc, CYAN, smoothstep(.58, 1., f) * .68);
-  c = mix(c, rc, smoothstep(.0, .56, f));
-  c += mix(COR, AMB, smoothstep(.35, .75, uv.x)) * pow(max(0., 1. - abs(f + .24)*3.4), 3.0) * .42;
-  c += ICE * pow(.5 + .5*sin(w.x*4.2 + w.y*3.1 + g*2.2), 16.) * .28;
-  float sh = smoothstep(.9, .42, uv.y*.9 + (1. - uv.x)*.75);
+  vec2 p = uv + .10 * vec2(sin(w.x*1.5 + w.y), cos(w.y*1.4 - w.x));
+
+  // Blue ~58% majority base with liquid fold modulation
+  vec3 c = mix(NAVY*.92, AZUR, .48 + .52*g);
+  c = mix(c, VIO*.85, smoothstep(.74, .98, p.x) * smoothstep(.18, .62, p.y) * .48);
+
+  // Upper-left crest: Teal -> Emerald Green
+  float grnZone = exp(-dot((p - vec2(.44, .22)) * vec2(3.6, 3.8), (p - vec2(.44, .22)) * vec2(3.6, 3.8)));
+  c = mix(c, mix(TEAL, GRN, .58 + .25*f), clamp(grnZone * .92, 0., .88));
+
+  // Top crown: Amber Gold -> Coral Red along upper-right ridge
+  float ambZone = exp(-dot((p - vec2(.62, .12)) * vec2(4.0, 4.4), (p - vec2(.62, .12)) * vec2(4.0, 4.4)));
+  float corZone = exp(-dot((p - vec2(.80, .24)) * vec2(3.8, 3.8), (p - vec2(.80, .24)) * vec2(3.8, 3.8)));
+  c = mix(c, AMB, clamp(ambZone * .95, 0., .90));
+  c = mix(c, COR, clamp(corZone * .92, 0., .88));
+
+  // Moving silk fold ridges & specular caustics across every color
+  vec3 crest = mix(c, CYAN, smoothstep(.42, 1., f) * .38);
+  c = mix(c, crest, smoothstep(.0, .62, f) * .65);
+  c += mix(mix(GRN, AMB, smoothstep(.35, .62, p.x)), mix(AMB, COR, smoothstep(.60, .86, p.x)), smoothstep(.48, .72, p.x)) * pow(max(0., 1. - abs(f + .22)*3.2), 3.0) * .28;
+  c += ICE * pow(.5 + .5*sin(w.x*4.2 + w.y*3.1 + g*2.2), 16.) * .26;
+
+  float sh = smoothstep(.96, .34, uv.y*.88 + (1. - uv.x)*.68);
   o = vec4(mix(OBS, c, sh), 1.); }`;
 
   let gl = null;

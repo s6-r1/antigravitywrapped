@@ -435,19 +435,22 @@ vec3 s0(vec2 q, vec2 uv, float t){
   vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) / sqrt(R.x / R.y) * 1.45 : q * vec2(1.22, 1.0);
   vec2 w = flow(qs + vec2(.65, .25), t*.30, .50, 1.65);
   float f = sin(w.x*1.7 + w.y*1.15), g = sin(w.y*2.4 - w.x*.8 + f*1.6);
-  // Obsidian + Antigravity Blue hero with balanced Teal/Green, Amber, Coral, and Violet silk crests
-  vec3 c = mix(NAVY*.85, AZUR*.95, .45 + .55*g);
-  c = mix(c, VIO*.72, smoothstep(.62, .96, uv.x) * .40);
-  c = mix(c, TEAL*.82, smoothstep(.78, .28, uv.x) * smoothstep(.20, .62, wide ? uv.y : q.y) * .30);
-  c = mix(c, GRN*.78, smoothstep(.78, .28, uv.x) * smoothstep(.18, .65, wide ? uv.y : q.y) * .26);
-  vec3 rc = mix(NAVY, AZUR, .55 + .45*g);
-  rc = mix(rc, COR*.95, smoothstep(.56, .92, uv.x) * smoothstep(.25, .85, f) * .54);
-  rc = mix(rc, AMB*.95, smoothstep(.70, .98, f) * smoothstep(.42, .88, 1. - uv.y) * .48);
-  rc = mix(rc, CYAN, smoothstep(.58, 1., f) * .68);
-  c = mix(c, rc, smoothstep(.0, .56, f));
-  c += mix(COR, AMB, smoothstep(.35, .75, uv.x)) * pow(max(0., 1. - abs(f + .24)*3.4), 3.0) * .40;
-  c += ICE * streak(w.x*4.2 + w.y*3.1 + g*2.2, 16.) * .28;
-  float sh = wide ? smoothstep(.92, .38, uv.y*.9 + (1. - uv.x)*.72) : smoothstep(1.62, .78, q.y + (1. - q.x)*.42);
+  vec2 p = uv + .09 * vec2(sin(w.x*1.5 + w.y), cos(w.y*1.4 - w.x));
+  vec3 c = mix(NAVY*.92, AZUR, .48 + .52*g);
+  c = mix(c, VIO*.85, smoothstep(.72, .98, p.x) * smoothstep(.18, .62, p.y) * .46);
+  vec2 gp = wide ? vec2(.44, .22) : vec2(.24, .18);
+  vec2 ap = wide ? vec2(.62, .12) : vec2(.50, .10);
+  vec2 cp = wide ? vec2(.80, .24) : vec2(.76, .18);
+  float grnZone = exp(-dot((p - gp) * vec2(3.4, 3.6), (p - gp) * vec2(3.4, 3.6)));
+  float ambZone = exp(-dot((p - ap) * vec2(3.8, 4.2), (p - ap) * vec2(3.8, 4.2)));
+  float corZone = exp(-dot((p - cp) * vec2(3.6, 3.6), (p - cp) * vec2(3.6, 3.6)));
+  c = mix(c, mix(TEAL, GRN, .58 + .25*f), clamp(grnZone * .90, 0., .86));
+  c = mix(c, AMB, clamp(ambZone * .92, 0., .88));
+  c = mix(c, COR, clamp(corZone * .90, 0., .86));
+  c = mix(c, mix(c, CYAN, smoothstep(.42, 1., f) * .36), smoothstep(.0, .62, f) * .62);
+  c += mix(AMB, COR, smoothstep(.42, .82, p.x)) * pow(max(0., 1. - abs(f + .22)*3.2), 3.0) * .26;
+  c += ICE * streak(w.x*4.2 + w.y*3.1 + g*2.2, 16.) * .26;
+  float sh = wide ? smoothstep(.96, .34, uv.y*.88 + (1. - uv.x)*.68) : smoothstep(1.62, .78, q.y + (1. - q.x)*.42);
   return mix(OBS, c, sh); }
 vec3 s1(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
