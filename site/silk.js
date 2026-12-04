@@ -34,36 +34,44 @@ vec2 flow(vec2 p, float t, float a, float k){
     p.x += a/f * sin(f*k*p.y + t + f*1.7);
     p.y += a/f * cos(f*k*p.x + t*.8 + f*2.3); }
   return p; }
+// Soft atmospheric Google / Antigravity mesh-aura gradient (smooth drifting clouds over deep obsidian, zero harsh ripples)
 void main(){
   vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;
   float asp = R.x / R.y;
-  vec2 q = (uv - .5) * vec2(asp, 1.) / sqrt(asp) * 1.45;
-  vec2 w = flow(q*vec2(1.25, 1.) + vec2(.95, .75), T*.32, .50, 1.7);
-  float f = sin(w.x*1.7 + w.y*1.15), g = sin(w.y*2.4 - w.x*.8 + f*1.6);
-  vec2 p = uv + .10 * vec2(sin(w.x*1.5 + w.y), cos(w.y*1.4 - w.x));
+  float t = T * .42;
+  vec2 d = (uv - .5) * vec2(asp, 1.);
 
-  // Blue ~58% majority base with liquid fold modulation
-  vec3 c = mix(NAVY*.92, AZUR, .48 + .52*g);
-  c = mix(c, VIO*.85, smoothstep(.74, .98, p.x) * smoothstep(.18, .62, p.y) * .48);
+  // Slow organic coordinate breathing (large scale, smooth, zero sharp creases)
+  vec2 drift = vec2(
+    .060 * sin(t*.85 + uv.y*2.4) + .035 * cos(t*.55 - uv.x*1.8),
+    .055 * cos(t*.72 + uv.x*2.1) + .035 * sin(t*.48 + uv.y*1.9)
+  );
+  vec2 p = uv + drift;
 
-  // Upper-left crest: Teal -> Emerald Green
-  float grnZone = exp(-dot((p - vec2(.44, .22)) * vec2(3.6, 3.8), (p - vec2(.44, .22)) * vec2(3.6, 3.8)));
-  c = mix(c, mix(TEAL, GRN, .58 + .25*f), clamp(grnZone * .92, 0., .88));
+  // Moving aura centers (Blue majority anchoring bottom/mid + Green upper-left + Amber crown + Coral upper-right + Violet flank)
+  vec2 cBlue = vec2(.66 + .09*sin(t*.62), .48 + .08*cos(t*.48));
+  vec2 cGrn  = vec2(.44 + .08*cos(t*.54), .24 + .07*sin(t*.68));
+  vec2 cAmb  = vec2(.62 + .08*sin(t*.71 + 1.2), .14 + .07*cos(t*.51));
+  vec2 cCor  = vec2(.84 + .07*cos(t*.63 + 2.1), .22 + .08*sin(t*.47));
+  vec2 cVio  = vec2(.88 + .07*sin(t*.52 + 3.0), .58 + .08*cos(t*.59));
 
-  // Top crown: Amber Gold -> Coral Red along upper-right ridge
-  float ambZone = exp(-dot((p - vec2(.62, .12)) * vec2(4.0, 4.4), (p - vec2(.62, .12)) * vec2(4.0, 4.4)));
-  float corZone = exp(-dot((p - vec2(.80, .24)) * vec2(3.8, 3.8), (p - vec2(.80, .24)) * vec2(3.8, 3.8)));
-  c = mix(c, AMB, clamp(ambZone * .95, 0., .90));
-  c = mix(c, COR, clamp(corZone * .92, 0., .88));
+  float wBlue = exp(-dot((p - cBlue) * vec2(asp*1.65, 2.0), (p - cBlue) * vec2(asp*1.65, 2.0)));
+  float wGrn  = exp(-dot((p - cGrn)  * vec2(asp*2.35, 3.0), (p - cGrn)  * vec2(asp*2.35, 3.0)));
+  float wAmb  = exp(-dot((p - cAmb)  * vec2(asp*2.55, 3.3), (p - cAmb)  * vec2(asp*2.55, 3.3)));
+  float wCor  = exp(-dot((p - cCor)  * vec2(asp*2.25, 2.8), (p - cCor)  * vec2(asp*2.25, 2.8)));
+  float wVio  = exp(-dot((p - cVio)  * vec2(asp*2.40, 2.6), (p - cVio)  * vec2(asp*2.40, 2.6)));
 
-  // Moving silk fold ridges & specular caustics across every color
-  vec3 crest = mix(c, CYAN, smoothstep(.42, 1., f) * .38);
-  c = mix(c, crest, smoothstep(.0, .62, f) * .65);
-  c += mix(mix(GRN, AMB, smoothstep(.35, .62, p.x)), mix(AMB, COR, smoothstep(.60, .86, p.x)), smoothstep(.48, .72, p.x)) * pow(max(0., 1. - abs(f + .22)*3.2), 3.0) * .28;
-  c += ICE * pow(.5 + .5*sin(w.x*4.2 + w.y*3.1 + g*2.2), 16.) * .26;
+  vec3 c = mix(OBS, NAVY*.95, smoothstep(.98, .28, uv.y*.85 + (1. - uv.x)*.65));
+  c = mix(c, AZUR, clamp(wBlue * 1.05, 0., .92));
+  c = mix(c, mix(TEAL, GRN, .64), clamp(wGrn * .92, 0., .88));
+  c = mix(c, AMB, clamp(wAmb * .94, 0., .90));
+  c = mix(c, COR, clamp(wCor * .92, 0., .88));
+  c = mix(c, VIO*.90, clamp(wVio * .56, 0., .52));
+  c += CYAN * .09 * exp(-length(d - vec2(.24, -.12)) * 2.4);
 
-  float sh = smoothstep(.96, .34, uv.y*.88 + (1. - uv.x)*.68);
-  o = vec4(mix(OBS, c, sh), 1.); }`;
+  // Clean obsidian fade behind left headline & lower fold
+  float mask = smoothstep(.98, .32, uv.y*.86 + (1. - uv.x)*.66);
+  o = vec4(mix(OBS, c, mask), 1.); }`;
 
   let gl = null;
   const U = {};

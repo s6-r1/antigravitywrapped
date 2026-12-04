@@ -480,6 +480,12 @@ html.desktop-wide #stage {
 .c2-title { font-size: 62px; }
 .c2-num { font-size: 250px; margin-top: 34px; }
 .c2-p { margin-top: 26px; }
+.mchart-wrap { margin-top: 30px; }
+.mchart { width: 100%; max-width: 660px; height: 92px; display: block; overflow: visible; }
+.mchart line { stroke: rgba(242, 247, 255, 0.34); stroke-width: 14; stroke-linecap: round; }
+.mchart line.pk { stroke: var(--amber); }
+.mchart text { fill: var(--muted); font-size: 16px; font-weight: 400; text-anchor: middle; }
+.mchart text.pk { fill: var(--ice); font-weight: 500; }
 .rows { margin-top: 44px; }
 .rows div { display: flex; justify-content: space-between; align-items: baseline; padding: 17px 0; border-top: 1px solid var(--line); }
 .rows b { font-weight: 300; font-size: 40px; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
@@ -654,6 +660,13 @@ html.desktop-wide .c2-p {
 }
 html.desktop-wide .c2-main .rows {
   margin-top: 0;
+}
+html.desktop-wide .mchart-wrap {
+  margin-top: clamp(14px, 2dvh, 24px);
+  max-width: 440px;
+}
+html.desktop-wide .mchart {
+  height: 62px;
 }
 
 /* Desktop Card 3 */
@@ -1256,35 +1269,61 @@ function buildCardsMeta(D) {
   const archHead = archParts.join(' ');
   const projs = (D.topProjects || []).slice(0, 5);
   const tools = (D.topTools || []).slice(0, 4);
-  const topCat = (D.toolCategories || [])[0] || null;
+  const cats = (D.toolCategories || []).slice(0, 3);
+  const topCat = cats[0] || null;
   const tokPerSession = Math.round(t.totalTokens / Math.max(1, t.sessions));
   const tokPerPrompt = Math.round(t.totalTokens / Math.max(1, t.userPrompts));
+  const months = (act.monthly || []).slice(0, 12);
+  const peakMonth = months.reduce((best, m) => (!best || (m.prompts || 0) > (best.prompts || 0)) ? m : best, null);
+  const mMax = Math.max(1, ...months.map(m => m.prompts || 0));
+  const weekendPrompts = (act.weekdayPrompts || [])
+    .filter(w => w && (w.day === 'Sat' || w.day === 'Sun'))
+    .reduce((acc, w) => acc + (w.prompts || 0), 0);
+  const weekendPct = pct(weekendPrompts, Math.max(1, t.userPrompts));
+  const toolsPerPrompt = t.userPrompts ? Math.max(1, Math.round((t.totalToolCalls || 0) / t.userPrompts)) : 0;
+  const topProjPct = projs[0] ? pct(projs[0].sessions || 0, Math.max(1, t.sessions)) : 0;
+  const marMin = D.marathon && D.marathon.durationMinutes ? Math.round(D.marathon.durationMinutes) : 0;
+  const marDur = marMin >= 60 ? (Math.floor(marMin / 60) + 'h ' + (marMin % 60) + 'm') : (marMin > 0 ? marMin + 'm' : '');
+  const monthSvg = months.length
+    ? '<svg class="mchart" viewBox="0 0 600 92" role="img" aria-label="Monthly prompt cadence">'
+      + months.map((m, idx) => {
+          const x = 18 + idx * 48;
+          const h = Math.max(8, Math.round(((m.prompts || 0) / mMax) * 52));
+          const isPk = peakMonth && m.month === peakMonth.month;
+          return '<line class="' + (isPk ? 'pk' : '') + '" x1="' + x + '" y1="' + (64 - h) + '" x2="' + x + '" y2="64"/>'
+            + '<text class="' + (isPk ? 'pk' : '') + '" x="' + x + '" y="82">' + esc(String(m.month || '').slice(0, 1)) + '</text>';
+        }).join('')
+      + '</svg>'
+    : '';
+  const hasSwarm = (t.subagentSessions || 0) > 0;
 
   return [
     {
       cls: 'card-1',
-      fb: 'conic-gradient(from 200deg at 72% 30%, #15348b, #3387fe 18%, #4fac98 28%, #8bce5a 37%, #f7ad2a 48%, #ec5848 58%, #b8679a 68%, #797ccd 78%, #121317 90%, #15348b)',
-      fs: 'linear-gradient(200deg, transparent 45%, rgba(18,19,23,.85) 80%)',
+      fb: 'conic-gradient(from 200deg at 72% 30%, #0d246b, #2b7fff 18%, #34a853 32%, #fbbc04 48%, #ea4335 60%, #8b6eff 76%, #080a0f 90%, #0d246b)',
+      fs: 'linear-gradient(200deg, transparent 45%, rgba(8,10,15,.85) 80%)',
       html: '<div class="blk c1-main">'
         + '<p class="m in">' + esc(D.year) + ' · ' + esc(D.timeZone) + ' · a year of Antigravity</p>'
         + '<h1 class="t in c1-title" style="--d:1"><span class="fit">Your year,</span><span class="fit">wrapped.</span></h1>'
-        + '<p class="p in c1-p" style="--d:3">' + nf(t.userPrompts) + ' ' + pl(t.userPrompts, 'prompt') + ' across ' + nf(t.sessions) + ' ' + pl(t.sessions, 'session') + ' and ' + nf(act.activeDays) + ' active ' + pl(act.activeDays, 'day') + ' — one very busy agent swarm.</p>'
+        + '<p class="p in c1-p" style="--d:3">' + nf(t.userPrompts) + ' ' + pl(t.userPrompts, 'prompt') + ' and ' + nf(t.totalToolCalls) + ' tool actions across ' + nf(act.activeDays) + ' active ' + pl(act.activeDays, 'day') + '.</p>'
         + '<div class="arrow m in" style="--d:5"><span>01</span>' + arrow(260) + '<span>Tap to begin</span></div>'
         + '</div>'
     },
     {
       cls: 'card-2',
-      fb: 'linear-gradient(20deg, #121317 34%, #3387fe 50%, #4fac98 62%, #8bce5a 72%, #f7ad2a 84%, #ec5848)',
+      fb: 'linear-gradient(20deg, #080a0f 34%, #2b7fff 52%, #4fac98 66%, #fbbc04 82%, #ea4335)',
       html: '<div class="blk c2-main">'
         + '<div class="c2-left">'
-        +   '<h2 class="t fit in c2-title">You had a lot to say.</h2>'
+        +   '<h2 class="t fit in c2-title">You showed up relentlessly.</h2>'
         +   '<div class="n fit in c2-num" style="--d:1">' + N(t.userPrompts) + '</div>'
-        +   '<p class="p in c2-p" style="--d:2"><b>' + nf(perDay) + ' ' + pl(perDay, 'prompt') + ' a day</b> across ' + nf(act.activeDays) + ' active ' + pl(act.activeDays, 'day') + '.</p>'
+        +   '<p class="p in c2-p" style="--d:2"><b>' + nf(perDay) + ' ' + pl(perDay, 'prompt') + ' a day</b> across ' + nf(act.activeDays) + ' ' + pl(act.activeDays, 'day') + (peakMonth ? ' — peaking in <b>' + esc(peakMonth.month) + '</b>.' : '.') + '</p>'
+        +   (monthSvg ? '<div class="in mchart-wrap" style="--d:3">' + monthSvg + '</div>' : '')
         + '</div>'
         + '<div class="rows m in" style="--d:3">'
-        +   '<div><span>Sessions completed</span><b>' + N(t.sessions) + '</b></div>'
-        +   '<div><span>Model responses</span><b>' + N(t.modelResponses) + '</b></div>'
-        +   '<div><span>Longest marathon</span><b>' + (D.marathon ? N(D.marathon.steps) + ' steps' : '—') + '</b></div>'
+        +   '<div><span>Sessions shipped</span><b>' + N(t.sessions) + '</b></div>'
+        +   (peakMonth ? '<div><span>Peak month · ' + esc(peakMonth.month) + '</span><b>' + nf(peakMonth.prompts) + ' prompts</b></div>' : '<div><span>Model responses</span><b>' + N(t.modelResponses) + '</b></div>')
+        +   (weekendPrompts > 0 ? '<div><span>Weekend coding</span><b>' + weekendPct + '%</b></div>' : '')
+        +   '<div><span>Longest marathon</span><b>' + (D.marathon ? N(D.marathon.steps) + ' steps' + (marDur ? ' · ' + marDur : '') : '—') + '</b></div>'
         + '</div>'
         + '</div>'
     },
@@ -1298,7 +1337,7 @@ function buildCardsMeta(D) {
         + '<p class="p in c3-wp" style="--d:2">Roughly <i>War and Peace</i> <b>' + nf(wp) + ' ' + pl(wp, 'time') + '</b> over.</p>'
         + '</div>'
         + '<div class="blk c3-bot">'
-        +   '<p class="p in" style="--d:3">' + (t.cacheHitRate >= 50 ? '<b>' + esc(t.cacheHitRate) + '%</b> served straight from cache, keeping huge codebase reads effortless.' : 'Fresh context streamed at <b>' + big(tokPerPrompt) + ' tokens</b> per prompt.') + '</p>'
+        +   '<p class="p in" style="--d:3">' + (t.cacheHitRate >= 50 ? '<b>' + esc(t.cacheHitRate) + '%</b> recalled straight from instant cache — huge codebase context without cold starts.' : 'Fresh context streamed at <b>' + big(tokPerPrompt) + ' tokens</b> per prompt.') + '</p>'
         +   '<div class="rows m in" style="--d:4">'
         +     '<div><span>Input context</span><b>' + big(t.inputTokens) + '</b></div>'
         +     '<div><span>Cached reads</span><b>' + big(t.cacheReadTokens) + '</b></div>'
@@ -1324,11 +1363,28 @@ function buildCardsMeta(D) {
         + '</div>'
     },
     {
+      cls: 'card-5b',
+      fb: 'linear-gradient(145deg, #080a0f 18%, #0d246b 42%, #2b7fff 58%, #34a853 74%, #fbbc04 88%, #ea4335)',
+      html: '<div class="blk c2-main">'
+        + '<div class="c2-left">'
+        +   '<h2 class="t fit in c2-title">' + (hasSwarm ? 'Your agent swarm scaled up.' : 'Every prompt set tools in motion.') + '</h2>'
+        +   '<div class="n fit in c2-num" style="--d:1">' + N(hasSwarm ? t.subagentSessions : t.totalToolCalls) + '</div>'
+        +   '<p class="p in c2-p" style="--d:2">' + (hasSwarm ? '<b>subagent swarms</b> up to depth <b>' + nf(t.maxNestingDepth) + '</b> — roughly <b>' + nf(toolsPerPrompt) + ' tool actions</b> per prompt.' : '<b>tool calls executed</b> — roughly <b>' + nf(toolsPerPrompt) + ' actions</b> per prompt.') + '</p>'
+        + '</div>'
+        + '<div class="rows m in" style="--d:3">'
+        +   '<div><span>Total tool calls</span><b>' + N(t.totalToolCalls) + '</b></div>'
+        +   '<div><span>Model responses</span><b>' + N(t.modelResponses) + '</b></div>'
+        +   (cats[0] ? '<div><span>Top focus · ' + esc(cats[0].category) + '</span><b>' + esc(cats[0].percentage) + '%</b></div>' : '')
+        +   (cats[1] ? '<div><span>Second focus · ' + esc(cats[1].category) + '</span><b>' + esc(cats[1].percentage) + '%</b></div>' : '')
+        + '</div>'
+        + '</div>'
+    },
+    {
       cls: 'card-5',
       fb: 'repeating-linear-gradient(96deg, #080a0f 0 7%, #0d246b 10%, #2b7fff 13%, #4fac98 15%, #fbbc04 17%, #080a0f 21%)',
       fs: 'linear-gradient(90deg, rgba(8,10,15,.88) 30%, rgba(8,10,15,.48))',
       html: '<div class="blk c5-top">'
-        + '<p class="m in">Where the year went · by sessions</p>'
+        + '<p class="m in">' + (topProjPct ? 'Top workspace pulled <b>' + topProjPct + '%</b> of your sessions' : 'Where the year went · by sessions') + '</p>'
         + '<ol class="pl">'
         + (projs.length ? projs.map((p, k) => '<li class="in" style="--d:' + (k + 1) + '"><span class="m">' + pad(k + 1) + ' · ' + nf(p.sessions) + ' ' + pl(p.sessions, 'session') + '</span><span class="t fit pl-' + k + '">' + esc(projLabel(p.name, k)) + '</span></li>').join('') : '<li class="in"><span class="t" style="font-size:56px">Local sessions</span></li>')
         + '</ol>'
@@ -1346,7 +1402,7 @@ function buildCardsMeta(D) {
       fs: 'linear-gradient(180deg, transparent 40%, rgba(8,10,15,.92) 64%)',
       html: buildAuraEmblem(D.aura.id)
         + '<div class="blk c6-main">'
-        +   '<p class="m in" style="--d:1">Your aura</p>'
+        +   '<p class="m in" style="--d:1">Your coding aura</p>'
         +   '<h2 class="in" style="--d:1;margin-top:20px">' + (archHead ? '<span class="t c6-head">' + esc(archHead) + '</span>' : '') + '<span class="n fit c6-tail">' + esc(archTail) + '</span></h2>'
         +   '<p class="p in c6-p" style="--d:2">' + esc(D.aura.subtitle) + '</p>'
         +   '<div class="rows m in" style="--d:3">'
@@ -1369,10 +1425,10 @@ function buildCardsMeta(D) {
         +     '<h2 class="t fit in c7-aura" style="--d:2">' + esc(D.aura.name) + '</h2>'
         +     '<p class="p in c7-sub" style="--d:2">' + esc(D.aura.subtitle) + '</p>'
         +   '</div>'
-        +   '<p class="sum-p in" style="--d:3"><b>' + nf(t.userPrompts) + '</b> ' + pl(t.userPrompts, 'prompt') + '. <b>' + big(t.totalTokens) + '</b> tokens. <b>' + esc(t.cacheHitRate) + '%</b> cache hit. <b>' + nf(act.activeDays) + '</b> active ' + pl(act.activeDays, 'day') + '. A <b>' + nf(act.longestStreak) + '-day</b> streak. Peaks at <b>' + esc(hr(ph)) + '</b>.</p>'
+        +   '<p class="sum-p in" style="--d:3"><b>' + nf(t.userPrompts) + '</b> ' + pl(t.userPrompts, 'prompt') + '. <b>' + big(t.totalTokens) + '</b> tokens. <b>' + esc(t.cacheHitRate) + '%</b> cache hit. <b>' + nf(act.activeDays) + '</b> active ' + pl(act.activeDays, 'day') + (peakMonth ? '. Peaked in <b>' + esc(peakMonth.month) + '</b>' : '') + ' at <b>' + esc(hr(ph)) + '</b>.</p>'
         +   '<div class="cols m in" style="--d:4">'
         +     '<div><p>Top workspaces</p><ol>' + (projs.length ? projs.map((p, k) => '<li>' + pad(k + 1) + ' ' + esc(projLabel(p.name, k)) + '</li>').join('') : '<li>—</li>') + '</ol></div>'
-        +     '<dl><dt>Top Tool</dt><dd>' + esc(T0.name) + '</dd><dt>Subagents</dt><dd>' + nf(t.subagentSessions) + ' runs</dd><dt>Peak Day</dt><dd>' + esc(act.peakWeekday) + '</dd></dl>'
+        +     '<dl><dt>Top Tool</dt><dd>' + esc(T0.name) + '</dd><dt>Swarms</dt><dd>' + nf(t.subagentSessions) + ' runs</dd><dt>Streak</dt><dd>' + nf(act.longestStreak) + ' days</dd></dl>'
         +   '</div>'
         + '</div>'
     }
@@ -1400,59 +1456,69 @@ float streak(float x, float e){ return pow(.5 + .5*sin(x), e); }
 
 vec3 s0(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) / sqrt(R.x / R.y) * 1.45 : q * vec2(1.22, 1.0);
-  vec2 w = flow(qs + vec2(.65, .25), t*.30, .50, 1.65);
-  float f = sin(w.x*1.7 + w.y*1.15), g = sin(w.y*2.4 - w.x*.8 + f*1.6);
-  vec2 p = uv + .09 * vec2(sin(w.x*1.5 + w.y), cos(w.y*1.4 - w.x));
-  vec3 c = mix(NAVY*.92, AZUR, .48 + .52*g);
-  c = mix(c, VIO*.85, smoothstep(.72, .98, p.x) * smoothstep(.18, .62, p.y) * .46);
-  vec2 gp = wide ? vec2(.44, .22) : vec2(.24, .18);
-  vec2 ap = wide ? vec2(.62, .12) : vec2(.50, .10);
-  vec2 cp = wide ? vec2(.80, .24) : vec2(.76, .18);
-  float grnZone = exp(-dot((p - gp) * vec2(3.4, 3.6), (p - gp) * vec2(3.4, 3.6)));
-  float ambZone = exp(-dot((p - ap) * vec2(3.8, 4.2), (p - ap) * vec2(3.8, 4.2)));
-  float corZone = exp(-dot((p - cp) * vec2(3.6, 3.6), (p - cp) * vec2(3.6, 3.6)));
-  c = mix(c, mix(TEAL, GRN, .58 + .25*f), clamp(grnZone * .90, 0., .86));
-  c = mix(c, AMB, clamp(ambZone * .92, 0., .88));
-  c = mix(c, COR, clamp(corZone * .90, 0., .86));
-  c = mix(c, mix(c, CYAN, smoothstep(.42, 1., f) * .36), smoothstep(.0, .62, f) * .62);
-  c += mix(AMB, COR, smoothstep(.42, .82, p.x)) * pow(max(0., 1. - abs(f + .22)*3.2), 3.0) * .26;
-  c += ICE * streak(w.x*4.2 + w.y*3.1 + g*2.2, 16.) * .26;
-  float sh = wide ? smoothstep(.96, .34, uv.y*.88 + (1. - uv.x)*.68) : smoothstep(1.62, .78, q.y + (1. - q.x)*.42);
-  return mix(OBS, c, sh); }
+  float asp = R.x / R.y;
+  float tm = t * .42;
+  vec2 drift = vec2(
+    .060 * sin(tm*.85 + uv.y*2.4) + .035 * cos(tm*.55 - uv.x*1.8),
+    .055 * cos(tm*.72 + uv.x*2.1) + .035 * sin(tm*.48 + uv.y*1.9)
+  );
+  vec2 p = uv + drift;
+  float sx = wide ? asp : 1.0;
+  vec2 cBlue = wide ? vec2(.66 + .09*sin(tm*.62), .48 + .08*cos(tm*.48)) : vec2(.52 + .08*sin(tm*.62), .42 + .07*cos(tm*.48));
+  vec2 cGrn  = wide ? vec2(.44 + .08*cos(tm*.54), .24 + .07*sin(tm*.68)) : vec2(.24 + .07*cos(tm*.54), .20 + .06*sin(tm*.68));
+  vec2 cAmb  = wide ? vec2(.62 + .08*sin(tm*.71 + 1.2), .14 + .07*cos(tm*.51)) : vec2(.50 + .07*sin(tm*.71 + 1.2), .11 + .06*cos(tm*.51));
+  vec2 cCor  = wide ? vec2(.84 + .07*cos(tm*.63 + 2.1), .22 + .08*sin(tm*.47)) : vec2(.78 + .07*cos(tm*.63 + 2.1), .18 + .07*sin(tm*.47));
+  vec2 cVio  = wide ? vec2(.88 + .07*sin(tm*.52 + 3.0), .58 + .08*cos(tm*.59)) : vec2(.84 + .06*sin(tm*.52 + 3.0), .42 + .07*cos(tm*.59));
+  float wBlue = exp(-dot((p - cBlue) * vec2(sx*1.65, 2.0), (p - cBlue) * vec2(sx*1.65, 2.0)));
+  float wGrn  = exp(-dot((p - cGrn)  * vec2(sx*2.35, 3.0), (p - cGrn)  * vec2(sx*2.35, 3.0)));
+  float wAmb  = exp(-dot((p - cAmb)  * vec2(sx*2.55, 3.3), (p - cAmb)  * vec2(sx*2.55, 3.3)));
+  float wCor  = exp(-dot((p - cCor)  * vec2(sx*2.25, 2.8), (p - cCor)  * vec2(sx*2.25, 2.8)));
+  float wVio  = exp(-dot((p - cVio)  * vec2(sx*2.40, 2.6), (p - cVio)  * vec2(sx*2.40, 2.6)));
+  vec3 c = mix(OBS, NAVY*.95, wide ? smoothstep(.98, .28, uv.y*.85 + (1. - uv.x)*.65) : smoothstep(.78, .26, uv.y));
+  c = mix(c, AZUR, clamp(wBlue * 1.05, 0., .92));
+  c = mix(c, mix(TEAL, GRN, .64), clamp(wGrn * .92, 0., .88));
+  c = mix(c, AMB, clamp(wAmb * .94, 0., .90));
+  c = mix(c, COR, clamp(wCor * .92, 0., .88));
+  c = mix(c, VIO*.90, clamp(wVio * .56, 0., .52));
+  float mask = wide ? smoothstep(.98, .32, uv.y*.86 + (1. - uv.x)*.66) : smoothstep(1.62, .78, q.y + (1. - q.x)*.42);
+  return mix(OBS, c, mask); }
 vec3 s1(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) / sqrt(R.x / R.y) * 1.40 : q;
-  vec2 w = flow(qs + vec2(2.,.5), t*.26, .34, 1.45);
-  float f = sin(w.x*1.8 + w.y*1.2);
-  float u = wide ? (1. - (uv.y*1.10 - .34*uv.x + .12 + .18*f)) : (1. - (w.y - .3*w.x + .24) / 1.6);
-  vec3 c = OBS;
-  c = mix(c, NAVY*.95, smoothstep(.42, .58, u));
-  c = mix(c, AZUR, smoothstep(.52, .78, u));
-  c = mix(c, TEAL*.95, smoothstep(.66, .84, u) * smoothstep(.15, .58, 1. - uv.x) * .65);
-  c = mix(c, GRN*.92, smoothstep(.74, .92, u) * smoothstep(.35, .75, 1. - uv.x) * .62);
-  c = mix(c, COR*.95, smoothstep(.80, 1.00, u) * smoothstep(.25, .85, uv.x) * .76);
-  c = mix(c, AMB*.98, smoothstep(.88, 1.08, u) * (1. - smoothstep(.45, .9, uv.x)*.45));
-  c = mix(c, ROSE*.85, smoothstep(.78, .98, u) * smoothstep(.62, .96, uv.x) * .52);
-  c += mix(AZUR, CYAN, .5 + .5*f) * pow(max(0., 1. - abs(f - .15)*3.5), 3.0) * .18 * smoothstep(.50, .82, u);
-  c += ICE * .22 * exp(-length(qs - (wide ? vec2(.52, -.12) : vec2(.92, .48)))*3.);
-  return c; }
+  float asp = R.x / R.y, tm = t * .40;
+  vec2 drift = vec2(.055*sin(tm*.8 + uv.y*2.2), .050*cos(tm*.68 + uv.x*2.0));
+  vec2 p = uv + drift;
+  float sx = wide ? asp : 1.0;
+  vec2 cBlue = wide ? vec2(.68 + .08*sin(tm*.6), .46 + .07*cos(tm*.5)) : vec2(.55 + .07*sin(tm*.6), .38 + .06*cos(tm*.5));
+  vec2 cTeal = wide ? vec2(.44 + .07*cos(tm*.5), .24 + .06*sin(tm*.6)) : vec2(.26 + .06*cos(tm*.5), .22 + .05*sin(tm*.6));
+  vec2 cWarm = wide ? vec2(.78 + .07*sin(tm*.7), .18 + .07*cos(tm*.5)) : vec2(.72 + .06*sin(tm*.7), .14 + .05*cos(tm*.5));
+  float wBlue = exp(-dot((p - cBlue) * vec2(sx*1.5, 2.0), (p - cBlue) * vec2(sx*1.5, 2.0)));
+  float wTeal = exp(-dot((p - cTeal) * vec2(sx*2.3, 2.9), (p - cTeal) * vec2(sx*2.3, 2.9)));
+  float wWarm = exp(-dot((p - cWarm) * vec2(sx*2.2, 2.8), (p - cWarm) * vec2(sx*2.2, 2.8)));
+  vec3 c = mix(OBS, NAVY*.95, wide ? smoothstep(.94, .28, uv.y*.88 + (1. - uv.x)*.58) : smoothstep(.78, .25, uv.y));
+  c = mix(c, AZUR, clamp(wBlue * 1.02, 0., .90));
+  c = mix(c, mix(TEAL, GRN, .52), clamp(wTeal * .84, 0., .80));
+  c = mix(c, mix(AMB, COR, smoothstep(.55, .88, p.x)), clamp(wWarm * .88, 0., .84));
+  float mask = wide ? smoothstep(.96, .30, uv.y*.88 + (1. - uv.x)*.60) : smoothstep(.82, .22, uv.y + (1. - uv.x)*.25);
+  return mix(OBS, c, mask); }
 vec3 s2(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  vec2 w = flow(wide ? uv * vec2(R.x / R.y, 1.) : q, t*.2, .035, 2.2);
-  float v = wide ? (uv.y + .035*sin(w.x*2.4 + w.y*1.8)) : (w.y*.62 + w.x*.3);
+  float tm = t * .38;
+  vec2 w = flow(wide ? uv * vec2(R.x / R.y, 1.) : q, tm*.6, .045, 2.0);
+  float v = wide ? (uv.y + .04*sin(w.x*2.2 + w.y*1.6 + tm*.4)) : (w.y*.62 + w.x*.3);
   vec3 c = mix(ICE, mix(ICE, CYAN, .20), smoothstep(.18, .50, v));
   c = mix(c, OBS, wide ? smoothstep(.40, .58, v) : smoothstep(.42, .74, v));
-  vec2 ce = wide ? vec2(.74 * R.x, .48 * R.y) : vec2(.65 + .02*sin(t*.3), .68 + .02*cos(t*.24));
+  vec2 ce = wide ? vec2((.74 + .035*sin(tm*.7)) * R.x, (.48 + .035*cos(tm*.55)) * R.y) : vec2(.65 + .03*sin(tm*.7), .68 + .03*cos(tm*.55));
   float S = wide ? min(.46 * R.y, .28 * R.x) : 1.0;
   vec2 d = wide ? ((uv * R - ce) / S + .04*sin(w*3.)) : (w - ce);
+  float ca = cos(tm*.22), sa = sin(tm*.22);
+  vec2 dr = vec2(d.x*ca - d.y*sa, d.x*sa + d.y*ca);
   float r = length(d);
-  vec3 oc = mix(NAVY, AZUR, smoothstep(.4, -.4, d.y));
-  oc = mix(oc, TEAL*.96, smoothstep(.02, -.40, d.x) * smoothstep(-.2, .25, d.y) * .74);
-  oc = mix(oc, GRN*.95, smoothstep(-.04, -.40, d.x) * smoothstep(.08, -.34, d.y) * .84);
-  oc = mix(oc, ROSE*.92, smoothstep(.04, .40, d.x) * smoothstep(-.2, .35, d.y) * .68);
-  oc = mix(oc, COR*.98, smoothstep(.10, -.32, d.y) * smoothstep(-.02, .35, d.x) * .88);
-  oc = mix(oc, AMB, smoothstep(.14, -.38, d.y) * (1. - smoothstep(-.05, .28, d.x)*.45) * .86);
+  vec3 oc = mix(NAVY, AZUR, smoothstep(.4, -.4, dr.y));
+  oc = mix(oc, TEAL*.96, smoothstep(.02, -.40, dr.x) * smoothstep(-.2, .25, dr.y) * .74);
+  oc = mix(oc, GRN*.95, smoothstep(-.04, -.40, dr.x) * smoothstep(.08, -.34, dr.y) * .84);
+  oc = mix(oc, ROSE*.92, smoothstep(.04, .40, dr.x) * smoothstep(-.2, .35, dr.y) * .68);
+  oc = mix(oc, COR*.98, smoothstep(.10, -.32, dr.y) * smoothstep(-.02, .35, dr.x) * .88);
+  oc = mix(oc, AMB, smoothstep(.14, -.38, dr.y) * (1. - smoothstep(-.05, .28, dr.x)*.45) * .86);
   oc *= mix(1., .22, smoothstep(-.02, .42, d.y - d.x*.15));
   c = mix(c, oc, wide ? smoothstep(.88, .44, r) : smoothstep(.43, .2, r));
   c += ICE * .14 * smoothstep(wide ? .24 : .12, .0, length(d + vec2(wide ? .22 : .12, wide ? .24 : .14)));
@@ -1461,75 +1527,88 @@ vec3 s3(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
   float S = wide ? min(.82 * R.y, .46 * R.x) : 1.0;
   vec2 ce = wide ? vec2(.70 * R.x, .50 * R.y) : vec2(0.6019, 0.6111);
-  vec2 d = wide ? (flow((uv * R - ce) / S, t*.2, .012, 4.)) : (flow(q, t*.2, .012, 4.) - ce);
+  vec2 d = wide ? (flow((uv * R - ce) / S, t*.35, .018, 3.6)) : (flow(q, t*.35, .016, 3.8) - ce);
   float r = length(d), a = atan(d.y, d.x), R0 = wide ? 0.22 : 0.2778;
-  float n = .5 + .5*sin(a*3. + t*.25 + 1.3*sin(a*5. - t*.2)), m = .5 + .5*sin(a - 2.2 + .5*sin(t*.1));
-  float I = r > R0 ? exp(-(r - R0) * ((wide ? 4.2 : 3.2) + 7.*n)) : exp(-(R0 - r) * 46.);
+  float n = .5 + .5*sin(a*3. + t*.48 + 1.3*sin(a*5. - t*.38)), m = .5 + .5*sin(a - 2.2 + t*.28);
+  float I = r > R0 ? exp(-(r - R0) * ((wide ? 3.8 : 3.2) + 7.*n)) : exp(-(R0 - r) * 46.);
   I *= .35 + .65*m;
-  float ang = .5 + .5*sin(a + t*.12);
+  float ang = .5 + .5*sin(a + t*.32);
   vec3 c = mix(OBS, mix(NAVY, VIO*.45, ang), smoothstep(.15, 1.5, wide ? uv.y : q.y)*.42);
-  c = mix(c, mix(COR*.86, ROSE*.82, smoothstep(.2, .8, sin(a + .6)*.5 + .5)), smoothstep(.02, .28, I));
+  c = mix(c, mix(COR*.86, ROSE*.82, smoothstep(.2, .8, sin(a + .6 + t*.25)*.5 + .5)), smoothstep(.02, .28, I));
   c = mix(c, AZUR, smoothstep(.20, .58, I));
-  c = mix(c, mix(TEAL, GRN*.92, .5 + .5*sin(a - 1.2)), smoothstep(.42, .68, I) * .52);
-  c = mix(c, mix(AMB, COR, .5 + .5*cos(a)), smoothstep(.58, .82, I) * .68);
+  c = mix(c, mix(TEAL, GRN*.92, .5 + .5*sin(a - 1.2 - t*.2)), smoothstep(.42, .68, I) * .52);
+  c = mix(c, mix(AMB, COR, .5 + .5*cos(a + t*.3)), smoothstep(.58, .82, I) * .68);
   c = mix(c, CYAN, smoothstep(.74, .92, I));
   c = mix(c, ICE, smoothstep(.88, 1., I));
   return c; }
 vec3 s4(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) * 1.15 + vec2(.5, .5) : q;
-  vec2 w = flow(mat2(.94, .34, -.34, .94) * qs * vec2(1., .5) + vec2(.2, 0.), t*.26, .34, 1.55);
-  float x = w.x*5.5 + 1.7*sin(w.y*1.9) - 2.1, f = .5 + .5*sin(x), g = .5 + .5*sin(w.y*1.5 + x*.35);
-  float lit = wide
-    ? (smoothstep(-.12, .82, uv.x + .1*sin(uv.y*2.4 + 1.)) * (.58 + .42*smoothstep(1.0, .1, uv.y)))
-    : (smoothstep(-.3, .75, q.x + .12*sin(q.y*1.7 + 1.)) * (.6 + .4*smoothstep(1.78, .3, q.y)));
-  vec3 fold = mix(NAVY*.95, AZUR, smoothstep(.20, .82, f));
-  fold = mix(fold, TEAL*.95, smoothstep(.18, .58, uv.x) * smoothstep(.35, .85, g) * .68);
-  fold = mix(fold, GRN*.94, smoothstep(.26, .62, uv.x) * smoothstep(.50, .92, f) * smoothstep(.85, .42, uv.x) * .72);
-  fold = mix(fold, AMB*.98, smoothstep(.46, .84, uv.x) * smoothstep(.42, .88, f) * .74);
-  fold = mix(fold, COR*.96, smoothstep(.62, .94, uv.x) * smoothstep(.28, .78, g) * .72);
-  fold = mix(fold, ROSE*.88, smoothstep(.74, .98, uv.x) * smoothstep(.20, .70, f) * .56);
-  fold += mix(AZUR, AMB, smoothstep(.3, .8, uv.x)) * pow(f, 5.5) * .22;
-  fold += ICE * pow(.5 + .5*sin(x + 2.5), 18.) * .18;
-  return mix(OBS, fold, lit); }
+  float tm = t * .40;
+  vec2 p = uv + vec2(.055*sin(tm*.75 + uv.y*2.1), .05*cos(tm*.6 + uv.x*1.8));
+  float sx = wide ? (R.x / R.y) : 1.0;
+  vec2 c1 = vec2(.62 + .09*sin(tm*.6), .46 + .08*cos(tm*.5));
+  vec2 c2 = vec2(.38 + .08*cos(tm*.5), .28 + .07*sin(tm*.65));
+  vec2 c3 = vec2(.80 + .08*sin(tm*.7 + 1.4), .24 + .07*cos(tm*.55));
+  float w1 = exp(-dot((p - c1)*vec2(sx*1.3, 1.7), (p - c1)*vec2(sx*1.3, 1.7)));
+  float w2 = exp(-dot((p - c2)*vec2(sx*1.8, 2.2), (p - c2)*vec2(sx*1.8, 2.2)));
+  float w3 = exp(-dot((p - c3)*vec2(sx*1.9, 2.3), (p - c3)*vec2(sx*1.9, 2.3)));
+  float lit = wide ? smoothstep(.05, .86, p.x) : smoothstep(.05, .85, p.x) * (.65 + .35*smoothstep(.95, .25, uv.y));
+  vec3 c = mix(OBS, NAVY*.95, .4 + .6*w1);
+  c = mix(c, AZUR, clamp(w1 * .92, 0., .88));
+  c = mix(c, mix(TEAL, GRN, .55), clamp(w2 * .84, 0., .80));
+  c = mix(c, mix(AMB, COR, smoothstep(.58, .88, p.x)), clamp(w3 * .86, 0., .82));
+  c = mix(c, ROSE*.85, smoothstep(.74, .98, p.x) * .45);
+  return mix(OBS, c, lit); }
 vec3 s5(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  float S = wide ? min(.84 * R.y, .46 * R.x) : 1.0;
-  vec2 ce = wide ? vec2(.70 * R.x, .50 * R.y) : vec2(.50, .58);
+  float S = wide ? min(.84 * R.y, .46 * R.x) : 1.0, tm = t * .42;
+  vec2 ce = wide ? vec2((.70 + .03*sin(tm*.6)) * R.x, (.50 + .03*cos(tm*.5)) * R.y) : vec2(.50 + .03*sin(tm*.6), .58 + .03*cos(tm*.5));
   vec2 d = wide ? ((uv * R - ce) / S) : (q - ce);
-  float r = length(d), a = atan(d.y, d.x) + 1.5/(r*3. + .4) - t*.18;
-  vec2 w = flow(vec2(cos(a), sin(a)) * r * 2.4, t*.26, .38, 1.9);
-  float f = .5 + .5*sin(w.x*2.6 + w.y*1.9), g = .5 + .5*sin(w.y*3.1 - w.x*1.3 + f*2.);
-  float qang = atan(d.y, d.x);
-  vec3 c = mix(NAVY*.95, AZUR, .48 + .52*f);
-  c = mix(c, COR*.96, smoothstep(.42, .95, sin(qang + 0.5)*.5 + .5) * .60);
-  c = mix(c, AMB*.96, smoothstep(.46, .95, cos(qang - 0.9)*.5 + .5) * .54);
-  c = mix(c, TEAL*.92, smoothstep(.55, .96, sin(qang + 1.8)*.5 + .5) * .38);
-  c = mix(c, GRN*.90, smoothstep(.60, .98, sin(qang + 2.5)*.5 + .5) * .34);
-  c = mix(c, ROSE*.88, smoothstep(.52, .96, cos(qang + 2.1)*.5 + .5) * .42);
-  c += mix(AZUR, AMB, .5 + .5*sin(qang)) * streak(w.x*5. + w.y*3. + g*3., 14.) * .16;
+  float r = length(d), qang = atan(d.y, d.x) - tm*.5;
+  vec3 c = mix(NAVY*.95, AZUR, .68 + .32*sin(qang + r*2.2));
+  c = mix(c, COR*.96, smoothstep(.35, .95, sin(qang + 0.5)*.5 + .5) * .68);
+  c = mix(c, AMB*.96, smoothstep(.40, .95, cos(qang - 0.9)*.5 + .5) * .64);
+  c = mix(c, TEAL*.92, smoothstep(.48, .96, sin(qang + 1.8)*.5 + .5) * .50);
+  c = mix(c, GRN*.90, smoothstep(.52, .98, sin(qang + 2.5)*.5 + .5) * .46);
+  c = mix(c, ROSE*.88, smoothstep(.50, .96, cos(qang + 2.1)*.5 + .5) * .44);
   c = mix(c, mix(AZUR, ICE, .42), exp(-r*(wide ? 11. : 13.)) * .68);
-  float fall = wide ? smoothstep(.78, .18, r) : (smoothstep(.72, .2, r) * smoothstep(1.2, .78, q.y));
+  float fall = wide ? smoothstep(.82, .18, r) : (smoothstep(.74, .2, r) * smoothstep(1.2, .78, q.y));
   return mix(OBS, c, fall); }
 vec3 s6(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  vec2 qs = wide ? (uv - .5) * vec2(R.x / R.y, 1.) + .5 : q;
-  vec2 w = flow(qs + vec2(1.4, .3), t*.28, .40, 1.60);
-  float f = sin(w.x*1.8 + w.y*1.3);
-  float u = clamp(uv.x*.70 + (1. - uv.y)*.30 + .18*f, 0., 1.);
-  vec3 c = mix(NAVY*.95, AZUR, smoothstep(.0, .48, u));
-  c = mix(c, TEAL*.92, smoothstep(.32, .56, u) * smoothstep(.3, .85, .5 + .5*f) * .48);
-  c = mix(c, GRN*.90, smoothstep(.44, .66, u) * smoothstep(.35, .85, .5 + .5*sin(w.y*2.)) * .42);
-  c = mix(c, COR*.96, smoothstep(.56, .82, u) * .72);
-  c = mix(c, AMB*.96, smoothstep(.66, .92, u) * .68);
-  c = mix(c, ROSE*.88, smoothstep(.78, 1.0, u) * .56);
-  c += mix(AZUR, AMB, u) * pow(max(0., 1. - abs(f - .2)*3.4), 3.) * .22;
-  c += ICE * streak(w.x*4. + w.y*3., 16.) * .22;
-  float m = wide ? smoothstep(.44, .26, uv.y + .05*sin(w.x*2.4)) : smoothstep(.74, .56, q.y + .06*sin(w.x*2.));
+  float asp = R.x / R.y, tm = t * .42, sx = wide ? asp : 1.0;
+  vec2 p = uv + vec2(.055*sin(tm*.8 + uv.y*2.2), .045*cos(tm*.65 + uv.x*2.0));
+  vec2 cBlue = vec2(.45 + .09*sin(tm*.6), .20 + .06*cos(tm*.5));
+  vec2 cGrn  = vec2(.24 + .08*cos(tm*.55), .18 + .05*sin(tm*.65));
+  vec2 cWarm = vec2(.76 + .08*sin(tm*.7), .18 + .06*cos(tm*.55));
+  float wBlue = exp(-dot((p - cBlue)*vec2(sx*1.4, 3.0), (p - cBlue)*vec2(sx*1.4, 3.0)));
+  float wGrn  = exp(-dot((p - cGrn) *vec2(sx*2.0, 3.4), (p - cGrn) *vec2(sx*2.0, 3.4)));
+  float wWarm = exp(-dot((p - cWarm)*vec2(sx*1.8, 3.2), (p - cWarm)*vec2(sx*1.8, 3.2)));
+  vec3 c = mix(NAVY*.95, AZUR, clamp(wBlue * 1.05, 0., .92));
+  c = mix(c, mix(TEAL, GRN, .56), clamp(wGrn * .85, 0., .80));
+  c = mix(c, mix(AMB, COR, smoothstep(.62, .92, p.x)), clamp(wWarm * .90, 0., .86));
+  c = mix(c, ROSE*.88, smoothstep(.78, .98, p.x) * .45);
+  float m = wide ? smoothstep(.46, .16, uv.y + .035*sin(p.x*3.0 + tm)) : smoothstep(.74, .48, q.y + .04*sin(p.x*3.0 + tm));
   return mix(OBS, c, m); }
+vec3 s7(vec2 q, vec2 uv, float t){
+  bool wide = R.x > R.y;
+  float asp = R.x / R.y, tm = t * .38, sx = wide ? asp : 1.0;
+  vec2 p = uv + vec2(.05*sin(tm*.75 + uv.y*2.0), .045*cos(tm*.62 + uv.x*1.8));
+  vec2 c1 = wide ? vec2(.72 + .07*sin(tm*.6), .42 + .06*cos(tm*.5)) : vec2(.55 + .06*sin(tm*.6), .46 + .05*cos(tm*.5));
+  vec2 c2 = wide ? vec2(.45 + .06*cos(tm*.5), .24 + .05*sin(tm*.6)) : vec2(.24 + .05*cos(tm*.5), .25 + .04*sin(tm*.6));
+  vec2 c3 = wide ? vec2(.84 + .06*sin(tm*.7), .72 + .06*cos(tm*.5)) : vec2(.76 + .05*sin(tm*.7), .78 + .05*cos(tm*.5));
+  float w1 = exp(-dot((p - c1)*vec2(sx*1.3, 1.7), (p - c1)*vec2(sx*1.3, 1.7)));
+  float w2 = exp(-dot((p - c2)*vec2(sx*1.9, 2.3), (p - c2)*vec2(sx*1.9, 2.3)));
+  float w3 = exp(-dot((p - c3)*vec2(sx*2.0, 2.4), (p - c3)*vec2(sx*2.0, 2.4)));
+  vec3 c = mix(OBS, NAVY*.95, .45 + .55*w1);
+  c = mix(c, AZUR, clamp(w1 * .95, 0., .90));
+  c = mix(c, mix(TEAL, GRN, .58), clamp(w2 * .82, 0., .78));
+  c = mix(c, mix(COR, AMB, .5), clamp(w3 * .80, 0., .76));
+  float lit = wide ? smoothstep(.04, .75, p.x) : (.55 + .45*smoothstep(.95, .20, uv.y));
+  return mix(OBS, c, lit * .82); }
 vec3 scene(int i, vec2 q, vec2 uv, float t){
   if (i == 0) return s0(q, uv, t); if (i == 1) return s1(q, uv, t); if (i == 2) return s2(q, uv, t); if (i == 3) return s3(q, uv, t);
-  if (i == 4) return s4(q, uv, t); if (i == 5) return s5(q, uv, t); return s6(q, uv, t); }
+  if (i == 4) return s4(q, uv, t); if (i == 5) return s7(q, uv, t); if (i == 6) return s5(q, uv, t); return s6(q, uv, t); }
 void main(){
   vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;
   vec2 q = vec2(uv.x, uv.y * R.y / R.x);
@@ -1890,18 +1969,17 @@ vec2 flow(vec2 p, float t, float a, float k){
   return p; }
 void main(){
   vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;
-  float asp = R.x / R.y;
-  vec2 q = (uv - .5) * vec2(asp, 1.) / sqrt(asp) * 1.42;
-  vec2 w = flow(q*vec2(1.15, 1.) + vec2(1.6, .5), T*.30, .44, 1.55);
-  float f = sin(w.x*1.7 + w.y*1.15), g = sin(w.y*2.3 - w.x*.8 + f*1.5);
-  float u = 1. - (uv.y*1.06 - .34*uv.x + .12 + .18*f);
+  float asp = R.x / R.y, tm = T * .24;
+  vec2 p = uv + vec2(.04*sin(tm*.8 + uv.y*2.1), .035*cos(tm*.65 + uv.x*1.9));
+  vec2 c1 = vec2(.70 + .08*sin(tm*.55), .32 + .06*cos(tm*.48));
+  vec2 c2 = vec2(.30 + .07*cos(tm*.49), .72 + .06*sin(tm*.58));
+  float w1 = exp(-dot((p - c1) * vec2(asp*1.6, 1.8), (p - c1) * vec2(asp*1.6, 1.8)));
+  float w2 = exp(-dot((p - c2) * vec2(asp*1.8, 2.0), (p - c2) * vec2(asp*1.8, 2.0)));
   vec3 c = OBS;
-  c = mix(c, DEEP, smoothstep(.36, .58, u));
-  c = mix(c, STEEL, smoothstep(.52, .82, u) * (.65 + .35*g));
-  c = mix(c, MIST, smoothstep(.70, 1.02, u) * .76);
-  c += MIST * pow(max(0., 1. - abs(f + .2)*3.2), 2.8) * .20;
-  c += SILVER * pow(.5 + .5*sin(w.x*3.8 + w.y*2.6 + g*1.8), 14.) * .16;
-  c += SILVER * .12 * exp(-length(q - vec2(.52, -.12))*3.1);
+  c = mix(c, DEEP, clamp(w1*.9 + w2*.7, 0., 1.));
+  c = mix(c, STEEL, clamp(w1 * .72, 0., .72));
+  c = mix(c, MIST, clamp(w1 * w1 * .48, 0., .45));
+  c += SILVER * .08 * exp(-length(p - c1) * 2.8);
   o = vec4(c, 1.); }`;
     const bsh = (type, src) => { const s = bgGl.createShader(type); bgGl.shaderSource(s, src); bgGl.compileShader(s);
       if (!bgGl.getShaderParameter(s, bgGl.COMPILE_STATUS)) throw new Error(bgGl.getShaderInfoLog(s)); return s; };
@@ -2369,9 +2447,20 @@ const SAMPLE_PREVIEW_STATS = {
   totals: { sessions: 412, userPrompts: 3180, modelResponses: 4920, inputTokens: 142500000, cacheReadTokens: 4850000000, outputTokens: 68400000, totalTokens: 5060900000, cacheHitRate: 97.1, totalToolCalls: 48920, subagentSessions: 146, maxNestingDepth: 3 },
   topProjects: [{ name: 'orbital-studio', sessions: 124 }, { name: 'nebula-api', sessions: 88 }, { name: 'launch-deck', sessions: 64 }, { name: 'design-tokens', sessions: 41 }, { name: 'cli-toolkit', sessions: 29 }],
   topTools: [{ name: 'run_command', count: 14820 }, { name: 'view_file', count: 10940 }, { name: 'edit_file', count: 8410 }, { name: 'grep_search', count: 6120 }],
-  toolCategories: [{ category: 'Reading & Search', count: 19200, percentage: 39.2 }],
-  activity: { activeDays: 164, longestStreak: 38, currentStreak: 12, peakHour: 22, peakWeekday: 'Thu', busiestDay: { date: '2026-10-14', prompts: 94 }, hourlyPrompts: [110,64,28,12,8,14,42,95,140,190,215,185,170,205,224,198,182,165,154,178,240,310,386,270] },
-  marathon: { steps: 248 },
+  toolCategories: [{ category: 'Reading & Search', count: 19200, percentage: 39.2 }, { category: 'Terminal', count: 14820, percentage: 30.3 }, { category: 'Editing', count: 10940, percentage: 22.4 }],
+  activity: {
+    activeDays: 164, longestStreak: 38, currentStreak: 12, peakHour: 22, peakWeekday: 'Thu',
+    busiestDay: { date: '2026-10-14', prompts: 94 },
+    hourlyPrompts: [110,64,28,12,8,14,42,95,140,190,215,185,170,205,224,198,182,165,154,178,240,310,386,270],
+    weekdayPrompts: [{ day: 'Sun', prompts: 390 }, { day: 'Mon', prompts: 440 }, { day: 'Tue', prompts: 470 }, { day: 'Wed', prompts: 455 }, { day: 'Thu', prompts: 610 }, { day: 'Fri', prompts: 430 }, { day: 'Sat', prompts: 385 }],
+    monthly: [
+      { month: 'Jan', prompts: 145 }, { month: 'Feb', prompts: 190 }, { month: 'Mar', prompts: 235 },
+      { month: 'Apr', prompts: 210 }, { month: 'May', prompts: 265 }, { month: 'Jun', prompts: 280 },
+      { month: 'Jul', prompts: 245 }, { month: 'Aug', prompts: 295 }, { month: 'Sep', prompts: 335 },
+      { month: 'Oct', prompts: 425 }, { month: 'Nov', prompts: 315 }, { month: 'Dec', prompts: 240 }
+    ]
+  },
+  marathon: { steps: 248, durationMinutes: 194 },
   aura: { id: 'swarm-conductor', name: 'The Swarm Conductor', subtitle: 'Orchestrating parallel agents like a symphony' },
   sourceStatus: { dataFound: true }
 };

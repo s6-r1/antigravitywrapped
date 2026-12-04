@@ -35,9 +35,9 @@
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://antigravitywrapped.pages.dev/#site","name":"Antigravity Wrapped","alternateName":["Antigravity Code Wrapped","antigravity-wrapped"],"url":"https://antigravitywrapped.pages.dev/","inLanguage":"en","publisher":{"@id":"https://antigravitywrapped.pages.dev/#yassin"}},
 {"@type":"Person","@id":"https://antigravitywrapped.pages.dev/#yassin","name":"Yassin Ragab","url":"https://yassinr.me","sameAs":["https://github.com/yvs1n","https://yassinr.me"]},
-{"@type":"SoftwareApplication","@id":"https://antigravitywrapped.pages.dev/#app","name":"Antigravity Wrapped","url":"https://antigravitywrapped.pages.dev/","description":"A Spotify-Wrapped-style year in review for Antigravity, built locally from session metadata without reading prompts or code and exported as 9:16 story cards or shared via a 10-minute private Wi-Fi QR code.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"0.1.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://antigravitywrapped.pages.dev/og.png","screenshot":["https://antigravitywrapped.pages.dev/cards/1.png","https://antigravitywrapped.pages.dev/cards/3.png","https://antigravitywrapped.pages.dev/cards/4.png","https://antigravitywrapped.pages.dev/cards/6.png","https://antigravitywrapped.pages.dev/cards/7.png"],"downloadUrl":"https://github.com/yvs1n/antigravitywrapped/releases","installUrl":"https://github.com/yvs1n/antigravitywrapped","sameAs":"https://github.com/yvs1n/antigravitywrapped","license":"https://opensource.org/licenses/MIT","author":{"@id":"https://antigravitywrapped.pages.dev/#yassin"},"isBasedOn":"https://github.com/potakaaa/claude-wrapped","featureList":["Local-first metadata-only log parsing","Zero network telemetry","1080x1920 PNG story card export","10-minute ephemeral Wi-Fi QR phone transfer","One-click project name redaction","Cross-platform Windows, macOS, and Linux desktop app"]},
+{"@type":"SoftwareApplication","@id":"https://antigravitywrapped.pages.dev/#app","name":"Antigravity Wrapped","url":"https://antigravitywrapped.pages.dev/","description":"A Spotify-Wrapped-style year in review for Antigravity, built locally from session metadata without reading prompts or code and exported as 9:16 story cards or shared via a 10-minute private Wi-Fi QR code.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"0.1.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://antigravitywrapped.pages.dev/og.png","screenshot":["https://antigravitywrapped.pages.dev/cards/1.png","https://antigravitywrapped.pages.dev/cards/3.png","https://antigravitywrapped.pages.dev/cards/4.png","https://antigravitywrapped.pages.dev/cards/7.png","https://antigravitywrapped.pages.dev/cards/8.png"],"downloadUrl":"https://github.com/yvs1n/antigravitywrapped/releases","installUrl":"https://github.com/yvs1n/antigravitywrapped","sameAs":"https://github.com/yvs1n/antigravitywrapped","license":"https://opensource.org/licenses/MIT","author":{"@id":"https://antigravitywrapped.pages.dev/#yassin"},"isBasedOn":"https://github.com/potakaaa/claude-wrapped","featureList":["Local-first metadata-only log parsing","Zero network telemetry","1080x1920 PNG story card export","10-minute ephemeral Wi-Fi QR phone transfer","One-click project name redaction","Cross-platform Windows, macOS, and Linux desktop app"]},
 {"@type":"FAQPage","@id":"https://antigravitywrapped.pages.dev/#faq","mainEntity":[
-{"@type":"Question","name":"What is Antigravity Wrapped?","acceptedAnswer":{"@type":"Answer","text":"A Spotify Wrapped style year in review for Antigravity. It turns your local session logs into seven 9:16 story cards — prompts, tokens, cache hit rate, peak hour, top workspaces, tools, subagents, and your coding aura."}},
+{"@type":"Question","name":"What is Antigravity Wrapped?","acceptedAnswer":{"@type":"Answer","text":"A Spotify Wrapped style year in review for Antigravity. It turns your local session logs into eight 9:16 story cards — monthly cadence, tokens, cache hit rate, peak hour, subagent swarms, top workspaces, tools, and your coding aura."}},
 {"@type":"Question","name":"How do I get the cards onto my phone to post?","acceptedAnswer":{"@type":"Answer","text":"In the desktop app, click Send to phone. It creates a temporary local Wi-Fi URL with a random 128-bit token and QR code that automatically deletes itself after 10 minutes — or copy the zero-server #d= private link that lives entirely in the URL fragment."}},
 {"@type":"Question","name":"Is my code or prompt text ever read or uploaded?","acceptedAnswer":{"@type":"Answer","text":"Never. The core parser ignores content, thinking, title, preview, and tool_calls[].args, and has zero network code. The desktop app blocks all outbound renderer requests."}},
 {"@type":"Question","name":"How do I hide private project names before posting?","acceptedAnswer":{"@type":"Answer","text":"Press Cmd/Ctrl + H (or View -> Hide Project Names) in the desktop app, or pass --redact to the CLI."}},
@@ -98,11 +98,21 @@ main,footer,header{position:relative;z-index:1}
 .top .mark{display:flex;align-items:center;gap:10px;white-space:nowrap}
 .top .link{white-space:nowrap}.top .link i{font-style:normal}
 @media (max-width:520px){.top .link i{display:none}.cmd{gap:8px}.cmd button{min-width:50px}.cmd code{white-space:pre-wrap;overflow-wrap:anywhere}}
-.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-top:120px;padding-bottom:clamp(40px,6vw,84px)}
-.hero h1{font-size:clamp(56px,min(17.5vw,20svh),184px);line-height:.9;margin:clamp(18px,2vw,30px) 0 0 -.04em}
-.hero .pitch{font-size:clamp(16px,1.7vw,24px);line-height:1.45;letter-spacing:-.015em;color:var(--muted);max-width:28em;margin-top:clamp(22px,2.6vw,40px)}
-.hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 44px;margin-top:clamp(28px,3vw,48px)}
-.hero .cmd{flex:1 1 320px;max-width:560px}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-top:96px;padding-bottom:clamp(24px,4vw,56px)}
+.hero h1{font-size:clamp(56px,min(17.5vw,18.5svh),184px);line-height:.9;margin:clamp(14px,1.8vw,24px) 0 0 -.04em}
+.hero .pitch{font-size:clamp(16px,1.7vw,24px);line-height:1.45;letter-spacing:-.015em;color:var(--muted);max-width:28em;margin-top:clamp(16px,2vw,28px)}
+.hero .cta{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:clamp(18px,2.2vw,32px)}
+.cta-primary{display:flex;flex-wrap:wrap;align-items:center;gap:14px 32px}
+.btn-dl{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 22px;border-radius:999px;background:rgba(245,248,253,.11);border:1px solid rgba(245,248,253,.28);color:var(--ice);font-size:14.5px;font-weight:400;letter-spacing:-.01em;transition:background-color .2s,border-color .2s,transform .2s;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.btn-dl:hover{background:rgba(245,248,253,.18);border-color:rgba(245,248,253,.52);transform:translateY(-1px)}
+.btn-dl small{color:var(--muted);font-size:12px;font-weight:300}
+.cta-secondary{display:flex;flex-direction:column;gap:6px;width:100%;max-width:560px}
+.cta-sub{font-size:12.5px;color:var(--muted)}
+.hero .cmd{flex:none;width:100%;max-width:560px}
+.dl-row{display:flex;flex-direction:column;gap:12px;align-items:flex-start;justify-content:center}
+.dl-alts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.dl-alts a{border-bottom:1px solid var(--line);padding-bottom:2px;transition:color .2s,border-color .2s}
+.dl-alts a:hover{color:var(--ice);border-color:var(--ice)}
 
 /* Cards fan showcase — real rendered 9:16 card images */
 .show{padding-top:clamp(72px,9vw,140px);padding-bottom:clamp(36px,5vw,80px);overflow:hidden}
@@ -190,29 +200,38 @@ footer::before{content:'';position:absolute;inset:0 0 auto;height:160px;backgrou
   <section class="hero wrap" data-window>
     <p class="cap"><span>2026</span><svg width="110" height="14" viewBox="0 0 110 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 7h109M103 1l6 6-6 6"/></svg><span>a year of Antigravity</span></p>
     <h1 class="t">Your year,<br>wrapped.</h1>
-    <p class="pitch">Your sessions, token flow, cache savings, subagent swarms, peak hours, and coding aura turned into seven story cards you can save or send straight to your phone. 100% local — nothing uploaded.</p>
+    <p class="pitch">Your sessions, peak build month, token flow, cache savings, subagent swarms, peak hours, and coding aura turned into eight story cards you can save or share straight to your phone. 100% local — nothing uploaded.</p>
     <div class="cta">
-      <div class="cmd">
-        <code>npx -y github:yvs1n/antigravitywrapped --html --open</code>
-        <button type="button" data-copy aria-label="Copy CLI command">Copy</button>
+      <div class="cta-primary">
+        <a class="btn-dl" id="dl-hero" data-os-dl href="https://github.com/yvs1n/antigravitywrapped/releases/tag/v0.1.0">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8m0 0l-3.5-3.5M8 10l3.5-3.5M2.5 13.5h11"/></svg>
+          <span>Download desktop app</span>
+          <small data-os-ext></small>
+        </a>
+        <a class="link" href="./demo.html"><span>Explore the demo</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></a>
       </div>
-      <a class="link" href="./demo.html"><span>Explore the demo</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></a>
-      <a class="link" href="https://github.com/yvs1n/antigravitywrapped/releases" target="_blank" rel="noopener noreferrer"><span>Download desktop app</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></a>
+      <div class="cta-secondary">
+        <span class="cta-sub">Or run via terminal CLI (no install needed):</span>
+        <div class="cmd">
+          <code>npx -y github:yvs1n/antigravitywrapped --html --open</code>
+          <button type="button" data-copy aria-label="Copy CLI command">Copy</button>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="show solid wrap" aria-labelledby="h-cards">
     <p class="cap"><span>01</span><svg width="110" height="14" viewBox="0 0 110 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 7h109M103 1l6 6-6 6"/></svg><span>The cards</span></p>
-    <h2 class="t" id="h-cards">Seven cards.<br>Your year in code.</h2>
+    <h2 class="t" id="h-cards">Eight cards.<br>Your year in code.</h2>
     <p class="sub">Each deck transforms local Antigravity metadata into 9:16 posters — preview an interactive sample deck below.</p>
     <ol class="fan">
       <li style="--i:-3"><a href="./demo.html#1"><img src="./cards/1.png" width="540" height="960" decoding="async" alt="Antigravity Wrapped intro card: Your year, wrapped."></a></li>
-      <li style="--i:-2"><a href="./demo.html#2"><img src="./cards/2.png" width="540" height="960" decoding="async" alt="Antigravity prompts card: 3,180 prompts sent."></a></li>
+      <li style="--i:-2"><a href="./demo.html#2"><img src="./cards/2.png" width="540" height="960" decoding="async" alt="Antigravity monthly cadence card: 3,180 prompts sent."></a></li>
       <li style="--i:-1"><a href="./demo.html#3"><img src="./cards/3.png" width="540" height="960" decoding="async" alt="Antigravity token usage card: 5 billion tokens processed."></a></li>
-      <li style="--i:0"><a href="./demo.html#7"><img src="./cards/7.png" width="540" height="960" decoding="async" alt="Antigravity Wrapped summary poster card."></a></li>
+      <li style="--i:0"><a href="./demo.html#8"><img src="./cards/8.png" width="540" height="960" decoding="async" alt="Antigravity Wrapped summary poster card."></a></li>
       <li style="--i:1"><a href="./demo.html#4"><img src="./cards/4.png" width="540" height="960" decoding="async" alt="Peak coding hour card: 10 PM eclipse dial."></a></li>
-      <li style="--i:2"><a href="./demo.html#5"><img src="./cards/5.png" width="540" height="960" decoding="async" alt="Top Antigravity workspaces and lead tool card."></a></li>
-      <li style="--i:3"><a href="./demo.html#6"><img src="./cards/6.png" width="540" height="960" decoding="async" alt="Coding aura card: The Swarm Conductor."></a></li>
+      <li style="--i:2"><a href="./demo.html#5"><img src="./cards/5.png" width="540" height="960" decoding="async" alt="Antigravity subagent swarm orchestration card."></a></li>
+      <li style="--i:3"><a href="./demo.html#7"><img src="./cards/7.png" width="540" height="960" decoding="async" alt="Coding aura card: The Swarm Conductor."></a></li>
     </ol>
     <p class="after"><a class="link" href="./demo.html"><span>Play the live demo</span><svg width="26" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></a></p>
   </section>
@@ -398,9 +417,18 @@ footer::before{content:'';position:absolute;inset:0 0 auto;height:160px;backgrou
           <h3>Desktop App + Native Phone Share</h3>
           <p>Sandboxed desktop app for Windows, macOS &amp; Linux. Tap <b>Send to phone</b> to scan a zero-server HTTPS QR code (with native OS Share Sheet for Stories) or switch to a 10-minute local Wi-Fi QR.</p>
         </div>
-        <div class="cmd">
-          <code>https://github.com/yvs1n/antigravitywrapped/releases</code>
-          <button type="button" data-copy aria-label="Copy releases URL">Copy</button>
+        <div class="dl-row">
+          <a class="btn-dl" id="dl-route" data-os-dl href="https://github.com/yvs1n/antigravitywrapped/releases/tag/v0.1.0">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8m0 0l-3.5-3.5M8 10l3.5-3.5M2.5 13.5h11"/></svg>
+            <span>Download desktop app</span>
+            <small data-os-ext></small>
+          </a>
+          <div class="dl-alts" aria-label="Other operating systems">
+            <a href="https://github.com/yvs1n/antigravitywrapped/releases/download/v0.1.0/Antigravity.Wrapped.Setup.0.1.0.exe">Windows (.exe)</a>
+            <a href="https://github.com/yvs1n/antigravitywrapped/releases/download/v0.1.0/Antigravity.Wrapped-0.1.0-arm64.dmg">macOS (.dmg)</a>
+            <a href="https://github.com/yvs1n/antigravitywrapped/releases/download/v0.1.0/Antigravity.Wrapped-0.1.0.AppImage">Linux (.AppImage)</a>
+            <a href="https://github.com/yvs1n/antigravitywrapped/releases/download/v0.1.0/antigravity-wrapped-desktop_0.1.0_amd64.deb">Ubuntu/Debian (.deb)</a>
+          </div>
         </div>
       </li>
       <li>
@@ -436,7 +464,7 @@ footer::before{content:'';position:absolute;inset:0 0 auto;height:160px;backgrou
     <p class="cap"><span>04</span><svg width="110" height="14" viewBox="0 0 110 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 7h109M103 1l6 6-6 6"/></svg><span>Questions</span></p>
     <h2 class="t" id="h-faq">Answers,<br>up front.</h2>
     <div class="qa">
-      <details><summary>What is Antigravity Wrapped?</summary><p>A year-in-review story deck for Antigravity. It turns local session metadata into seven 9:16 posters — prompts, tokens, cache efficiency, peak hour, top workspaces, tools, subagent swarms, and your coding aura.</p></details>
+      <details><summary>What is Antigravity Wrapped?</summary><p>A year-in-review story deck for Antigravity. It turns local session metadata into eight 9:16 posters — monthly cadence, tokens, cache efficiency, peak hour, subagent swarms, top workspaces, tools, and your coding aura.</p></details>
       <details><summary>How do I post the story cards from my phone?</summary><p>Open <b>Send to phone</b> in the desktop app and scan the QR code. Your metrics ride inside a deflated <code>#d=</code> URL fragment (never sent to a server) over HTTPS so tapping <b>Share</b> opens your phone's native Share Sheet directly for Instagram Stories, Messages, or Save Image — or switch to offline 10-minute local Wi-Fi QR anytime.</p></details>
       <details><summary>Is my code or prompt text ever read or uploaded?</summary><p>Never. The parser strictly skips <code>content</code>, <code>thinking</code>, <code>title</code>, <code>preview</code>, and <code>tool_calls[].args</code>, contains zero network imports, and runs inside an Electron sandbox that blocks all outbound renderer requests.</p></details>
       <details><summary>How do I hide private project names before sharing?</summary><p>Enable the anonymize checkbox during scanning, click <b>Hide names</b> (or <b>Cmd/Ctrl + H</b>) in the desktop app, or run the CLI with <code>--redact</code>.</p></details>
@@ -456,6 +484,35 @@ footer::before{content:'';position:absolute;inset:0 0 auto;height:160px;backgrou
 
 <script src="./silk.js"></script>
 <script>
+(() => {
+  const BASE = 'https://github.com/yvs1n/antigravitywrapped/releases/download/v0.1.0/';
+  const ua = (navigator.userAgent || '').toLowerCase();
+  const plat = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '').toLowerCase();
+  const isMobile = /iphone|ipad|ipod|android/.test(ua);
+  let target = null;
+  if (!isMobile) {
+    if (plat.includes('win') || ua.includes('windows')) {
+      target = { label: 'Download for Windows', ext: '.exe', url: BASE + 'Antigravity.Wrapped.Setup.0.1.0.exe' };
+    } else if (plat.includes('mac') || ua.includes('macintosh') || ua.includes('mac os')) {
+      target = { label: 'Download for macOS', ext: '.dmg', url: BASE + 'Antigravity.Wrapped-0.1.0-arm64.dmg' };
+    } else if (plat.includes('linux') || ua.includes('linux')) {
+      const debDistro = /ubuntu|debian|mint|pop/.test(ua);
+      target = debDistro
+        ? { label: 'Download for Linux', ext: '.deb', url: BASE + 'antigravity-wrapped-desktop_0.1.0_amd64.deb' }
+        : { label: 'Download for Linux', ext: '.AppImage', url: BASE + 'Antigravity.Wrapped-0.1.0.AppImage' };
+    }
+  }
+  if (target) {
+    document.querySelectorAll('[data-os-dl]').forEach(el => {
+      el.href = target.url;
+      el.setAttribute('download', '');
+      const sp = el.querySelector('span');
+      const ex = el.querySelector('[data-os-ext]');
+      if (sp) sp.textContent = target.label;
+      if (ex) ex.textContent = target.ext;
+    });
+  }
+})();
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
   const code = b.parentElement.querySelector('code');
   try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'Copied'; }

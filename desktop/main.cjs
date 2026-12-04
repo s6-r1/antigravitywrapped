@@ -62,6 +62,7 @@ function buildHashLink(stats, redactProjects) {
       tokens: p.tokens,
     })),
     topTools: (stats.topTools || []).slice(0, 4),
+    toolCategories: (stats.toolCategories || []).slice(0, 4),
     activity: {
       activeDays: stats.activity.activeDays,
       longestStreak: stats.activity.longestStreak,
@@ -69,6 +70,8 @@ function buildHashLink(stats, redactProjects) {
       peakWeekday: stats.activity.peakWeekday,
       busiestDay: stats.activity.busiestDay,
       hourlyPrompts: stats.activity.hourlyPrompts,
+      weekdayPrompts: stats.activity.weekdayPrompts || [],
+      monthly: stats.activity.monthly || [],
     },
     marathon: stats.marathon,
     aura: stats.aura,
