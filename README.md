@@ -4,7 +4,7 @@
 
 100% local-first, zero-telemetry desktop app (Windows, macOS, Linux) and zero-dependency CLI. Inspired by [Claude Wrapped](https://github.com/potakaaa/claude-wrapped) by **Rald Helbiro (`potakaaa`)**, re-engineered for Antigravity with a Google/Antigravity OKLCH visual system.
 
-[**Live Website & Interactive Demo →**](https://antigravitywrapped.pages.dev/)
+[**Live Website & Interactive Demo →**](https://agywrapped.yassinr.me/)
 
 ---
 
@@ -12,13 +12,14 @@
 
 <table>
   <tr>
-    <td><img src="site/cards/1.png" alt="Card 01: Your year, wrapped" width="160"/></td>
-    <td><img src="site/cards/2.png" alt="Card 02: Prompt cadence & streak" width="160"/></td>
-    <td><img src="site/cards/3.png" alt="Card 03: Token universe & cache" width="160"/></td>
-    <td><img src="site/cards/4.png" alt="Card 04: Peak hour eclipse dial" width="160"/></td>
-    <td><img src="site/cards/5.png" alt="Card 05: Top workspaces & lead tool" width="160"/></td>
-    <td><img src="site/cards/6.png" alt="Card 06: Coding aura & swarms" width="160"/></td>
-    <td><img src="site/cards/7.png" alt="Card 07: Year-in-review summary poster" width="160"/></td>
+    <td><img src="site/cards/1.png" alt="Card 01: Your year, wrapped" width="140"/></td>
+    <td><img src="site/cards/2.png" alt="Card 02: Prompt cadence & calendar heatmap" width="140"/></td>
+    <td><img src="site/cards/3.png" alt="Card 03: Token universe & cache" width="140"/></td>
+    <td><img src="site/cards/4.png" alt="Card 04: Peak hour eclipse dial" width="140"/></td>
+    <td><img src="site/cards/5.png" alt="Card 05: Top workspaces" width="140"/></td>
+    <td><img src="site/cards/6.png" alt="Card 06: Favorite tools & stack" width="140"/></td>
+    <td><img src="site/cards/7.png" alt="Card 07: Coding aura & swarms" width="140"/></td>
+    <td><img src="site/cards/8.png" alt="Card 08: Year-in-review summary poster" width="140"/></td>
   </tr>
 </table>
 
@@ -26,11 +27,12 @@
 
 ## Features
 
-- **7 Story Cards (`1080×1920`):** Intro, Cadence & Marathon, Token Universe & Cache Breakdown, 24-Hour Peak Orbit Dial, Top Workspaces & Lead Tool, Coding Aura & Subagent Swarms, and Summary Poster.
+- **8 Story Cards (`1080×1920`):** Intro, Cadence & 12-Month Heatmap, Token Universe & Cache Breakdown, Peak Hour Quiz & 24-Hour Orbit Dial, Top Workspaces, Lead Tools, Coding Aura & Subagent Swarms, and Switchable Summary Poster.
 - **100% Local & Metadata-Only:** Reads only timestamps, token counts, tool names, and folder basenames from `~/.gemini/antigravity`. Prompt text, thinking traces, tool arguments, and source code are never read.
+- **Built-in Release Updater:** Desktop menu & setup bar include **Check for Updates…** to verify SHA-256 checksums and install new GitHub releases cleanly.
 - **10-Minute Private QR Phone Transfer:** Share straight to your phone over your local Wi-Fi network (ephemeral token, auto-deleted after 10 minutes, zero cloud storage) or via a deflated zero-server `#d=` link.
 - **Privacy Toggle (`Hide Names` / `--redact`):** Anonymize project folder names into `Project A`, `Project B`, … before exporting `1080×1920` PNG cards.
-- **Cross-Platform Desktop App + Offline HTML Export:** Sandboxed Electron app with outbound network blocked, plus a standalone single-file HTML export mode.
+- **Cross-Platform Desktop App + Offline HTML Export:** Sandboxed Electron app with outbound network blocked, optional ambient soundtrack toggle, and standalone single-file HTML export mode.
 
 ---
 
@@ -64,8 +66,8 @@ Download prebuilt installers (`.exe`, `.dmg`, `.AppImage`, `.deb`) + `SHA256SUMS
 To cut a new GitHub Release automatically via GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
 You can also run **Release Desktop Installers** manually from the **Actions** tab (`workflow_dispatch` with your tag version).
@@ -91,7 +93,7 @@ npm run dist:linux  # Linux (.AppImage + .deb)
 
 ## Public Website & Live Demo
 
-- Live site: `https://antigravitywrapped.pages.dev/` (also mirrored on GitHub Pages)
+- Live site: `https://agywrapped.yassinr.me/` (also mirrored on GitHub Pages)
 - `site/index.html` — Landing page & download guide (`Roboto Flex` + `Google Sans`)
 - `site/demo.html` — Interactive story-card demo powered by synthetic sample data (and `#d=` private URL hydration)
 - Rebuild `site/demo.html` anytime with: `npm run build:site`

@@ -4,12 +4,12 @@
 
 ## Summary
 
-Antigravity Wrapped reads local session metadata from `~/.gemini/antigravity` on Windows, macOS, and Linux and turns it into seven 9:16 story cards you can export as 1080×1920 PNGs or transfer to your phone via a 10-minute ephemeral Wi-Fi QR code.
+Antigravity Wrapped reads local session metadata from `~/.gemini/antigravity` on Windows, macOS, and Linux and turns it into eight 9:16 story cards you can export as 1080×1920 PNGs or transfer to your phone via a 10-minute ephemeral Wi-Fi QR code.
 
 ## Key Links
 
-- Website: https://antigravitywrapped.pages.dev/
-- Live Interactive Demo: https://antigravitywrapped.pages.dev/demo.html
+- Website: https://agywrapped.yassinr.me/
+- Live Interactive Demo: https://agywrapped.yassinr.me/demo.html
 - Source Repository: https://github.com/yvs1n/antigravitywrapped
 - Desktop Releases (Windows / macOS / Linux): https://github.com/yvs1n/antigravitywrapped/releases
 - Creator: Yassin Ragab (https://yassinr.me)

@@ -58,9 +58,9 @@ export function renderWrappedHtml(initialStats, options = {}) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <title>${title}</title>
-${allowGoogleFonts ? `<meta name="description" content="Interactive 9:16 Antigravity Wrapped 2026 demo — tap through seven WebGL2 story cards or hydrate locally from a private #d= link.">
+${allowGoogleFonts ? `<meta name="description" content="Interactive 9:16 Antigravity Wrapped 2026 demo — tap through eight WebGL2 story cards or hydrate locally from a private #d= link.">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://antigravitywrapped.pages.dev/demo.html">
+<link rel="canonical" href="https://agywrapped.yassinr.me/demo.html">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">` : ''}
 ${googleFontsLinks}
 <style>${buildDeckStyles({ allowGoogleFonts, localFonts })}</style>
@@ -73,7 +73,7 @@ ${googleFontsLinks}
   <div class="grain" aria-hidden="true"></div>
   <div id="bars" aria-hidden="true"></div>
   <div class="frame" aria-hidden="true"><span id="mark"></span><span id="folio"></span></div>
-  <p class="credit site" id="site"><b>antigravitywrapped.pages.dev</b></p>
+  <p class="credit site" id="site"><b>agywrapped.yassinr.me</b></p>
   <button class="nav prev" type="button" aria-label="Previous card"></button>
   <button class="nav next" type="button" aria-label="Next card"></button>
 </main>
@@ -94,7 +94,7 @@ ${mode === 'demo' ? '<a class="back-pill" href="./index.html" aria-label="Back t
       <button id="btn-loading-folder" class="btn-secondary" type="button">Choose folder…</button>
       <button id="btn-loading-demo" class="btn-secondary" type="button">Preview sample</button>
     </div>
-    <p class="loading-foot">by <b>yassinr.me</b> · inspired by <b>potakaaa</b> (MIT)</p>
+    <div class="loading-foot"><span>by <b>yassinr.me</b> · inspired by <b>potakaaa</b> (MIT)</span>${mode === 'desktop' ? '<button type="button" class="btn-update-link" data-check-update>Check for updates</button>' : ''}</div>
   </div>
 </div>
 
@@ -111,7 +111,7 @@ ${mode === 'demo' ? '<a class="back-pill" href="./index.html" aria-label="Back t
       <button id="btn-empty-folder" class="btn-primary" type="button">Choose Antigravity folder</button>
       <button id="btn-empty-demo" class="btn-secondary" type="button">Preview with sample data</button>
     </div>` : ''}
-    <p class="loading-foot">by <b>yassinr.me</b> · inspired by <b>potakaaa</b> (MIT)</p>
+    <div class="loading-foot"><span>by <b>yassinr.me</b> · inspired by <b>potakaaa</b> (MIT)</span>${mode === 'desktop' ? '<button type="button" class="btn-update-link" data-check-update>Check for updates</button>' : ''}</div>
   </div>
 </div>
 
@@ -122,6 +122,7 @@ ${mode === 'demo' ? '<a class="back-pill" href="./index.html" aria-label="Back t
   <button id="btn-pause" class="dock-icon-btn" type="button" title="Pause / Resume auto-advance (Space)" aria-label="Pause or resume" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3" width="3" height="10" rx="0.8"/><rect x="9.5" y="3" width="3" height="10" rx="0.8"/></svg></button>
   <button id="btn-next" class="dock-icon-btn" type="button" title="Next card (Right arrow)" aria-label="Next card"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></button>
   <span class="dock-sep" aria-hidden="true"></span>
+  <button id="btn-sound" class="dock-icon-btn" type="button" title="Toggle ambient soundtrack (A)" aria-label="Toggle ambient soundtrack" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.2L4.6 6H2.2v4h2.4L8 12.8V3.2z"/><path d="M11.2 5.6l3.2 4.8M14.4 5.6l-3.2 4.8"/></svg></button>
   <button id="btn-redact" class="share-like" type="button" title="Hide real project folder names (Ctrl/Cmd + H)" aria-pressed="false"><span>Hide names</span></button>
   <button id="btn-view" class="share-like desktop-only-toggle" type="button" title="Toggle 9:16 mobile story view (M)" aria-pressed="false"><span>Mobile view</span></button>
   ${mode === 'desktop' ? `<button id="btn-folder" class="share-like" type="button" title="Choose a different Antigravity data folder"><span>Folder</span></button>
@@ -174,6 +175,9 @@ const spark = (s = 22) => '<svg width="' + s + '" height="' + s + '" viewBox="0 
 const arrow = (w = 250) => '<svg width="' + w + '" height="14" viewBox="0 0 ' + w + ' 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 7h' + (w - 1) + 'M' + (w - 7) + ' 1l6 6-6 6"/></svg>';
 
 let redactNames = Boolean(DATA && DATA.redactedProjects);
+let summaryTheme = 0;
+let quizRevealed = false;
+let quizVerdictText = '';
 function projLabel(name, idx) {
   if (!redactNames) return name;
   let n = idx, out = '';
@@ -235,6 +239,9 @@ async function decodeHashPayload() {
     const text = await new Response(stream).text();
     const parsed = JSON.parse(text);
     if (parsed && parsed.totals && parsed.activity && parsed.aura) {
+      if (Array.isArray(parsed.activity.dailyHeatmap)) {
+        parsed.activity.dailyHeatmap = parsed.activity.dailyHeatmap.map(d => Array.isArray(d) ? { date: d[0], prompts: d[1] } : d);
+      }
       return { ...parsed, sourceStatus: { dataFound: true } };
     }
   } catch {
@@ -266,6 +273,51 @@ function renderDialSvg(act, ph, hMax, wide) {
         return '<text x="' + (d.x + Math.cos(a) * lblR).toFixed(1) + '" y="' + (d.y + Math.sin(a) * lblR).toFixed(1) + '">' + l + '</text>';
       }).join('')
     + '</svg>';
+}
+
+function renderHeatmapSvg(yearVal, heatmap, peakMonth) {
+  const rows = Array.isArray(heatmap) ? heatmap : [];
+  const counts = {};
+  let maxYear = Number(yearVal);
+  for (const d of rows) {
+    if (!d || !d.date) continue;
+    const key = String(d.date).slice(0, 10);
+    counts[key] = (counts[key] || 0) + Number(d.prompts || 0);
+    if (!Number.isFinite(maxYear)) {
+      const y = parseInt(key.slice(0, 4), 10);
+      if (y > (maxYear || 0)) maxYear = y;
+    }
+  }
+  const yr = Number.isFinite(maxYear) && maxYear > 2000 ? maxYear : 2026;
+  const nonZero = Object.values(counts).filter(v => v > 0).sort((a, b) => a - b);
+  if (!nonZero.length) return '';
+  const q1 = nonZero[Math.floor(nonZero.length * 0.25)] || 1;
+  const q2 = nonZero[Math.floor(nonZero.length * 0.50)] || q1 + 1;
+  const q3 = nonZero[Math.floor(nonZero.length * 0.80)] || q2 + 1;
+  const pitch = 16.5, size = 12.2, padX = 11, padY = 4;
+  const jan1 = new Date(yr, 0, 1);
+  const jan1Dow = jan1.getDay();
+  let rects = '';
+  for (let doy = 0; doy < 366; doy++) {
+    const dt = new Date(yr, 0, 1 + doy);
+    if (dt.getFullYear() !== yr) break;
+    const col = Math.floor((doy + jan1Dow) / 7);
+    if (col >= 52) break;
+    const row = dt.getDay();
+    const iso = yr + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+    const v = counts[iso] || 0;
+    const lvl = !v ? 0 : v >= q3 ? 4 : v >= q2 ? 3 : v >= q1 ? 2 : 1;
+    rects += '<rect class="hm-' + lvl + '" x="' + (padX + col * pitch).toFixed(1) + '" y="' + (padY + row * pitch).toFixed(1) + '" width="' + size + '" height="' + size + '" rx="2.8"/>';
+  }
+  const mLabels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((mn, mIdx) => {
+    const mid = new Date(yr, mIdx, 15);
+    const doy = Math.floor((mid - jan1) / 86400000);
+    const col = Math.min(51, Math.floor((doy + jan1Dow) / 7));
+    const x = (padX + col * pitch + size / 2).toFixed(1);
+    const isPk = peakMonth && String(peakMonth.month || '').toLowerCase().startsWith(mn.toLowerCase());
+    return '<text class="' + (isPk ? 'pk' : '') + '" x="' + x + '" y="164">' + mn.slice(0, 1) + '</text>';
+  }).join('');
+  return '<svg class="hmap" viewBox="0 0 880 182" role="img" aria-label="12-month daily prompt heatmap">' + rects + mLabels + '</svg>';
 }
 
 function buildCardsMeta(D) {
@@ -303,18 +355,20 @@ function buildCardsMeta(D) {
   const topProjPct = projs[0] ? pct(projs[0].sessions || 0, Math.max(1, t.sessions)) : 0;
   const marMin = D.marathon && D.marathon.durationMinutes ? Math.round(D.marathon.durationMinutes) : 0;
   const marDur = marMin >= 60 ? (Math.floor(marMin / 60) + 'h ' + (marMin % 60) + 'm') : (marMin > 0 ? marMin + 'm' : '');
-  const monthSvg = months.length
-    ? '<svg class="mchart" viewBox="0 0 600 112" role="img" aria-label="Monthly prompt cadence">'
+  const heatmapSvg = renderHeatmapSvg(D.year, act.dailyHeatmap, peakMonth);
+  const monthSvg = !heatmapSvg && months.length
+    ? '<svg class="mchart" viewBox="0 0 600 120" role="img" aria-label="Monthly prompt cadence">'
       + months.map((m, idx) => {
           const x = 18 + idx * 48;
           const h = Math.max(8, Math.round(((m.prompts || 0) / mMax) * 44));
           const isPk = peakMonth && m.month === peakMonth.month;
-          return '<line class="' + (isPk ? 'pk' : '') + '" x1="' + x + '" y1="' + (56 - h) + '" x2="' + x + '" y2="56"/>'
-            + '<text class="' + (isPk ? 'pk' : '') + '" x="' + x + '" y="96">' + esc(String(m.month || '').slice(0, 1)) + '</text>';
+          return '<line class="' + (isPk ? 'pk' : '') + '" x1="' + x + '" y1="' + (54 - h) + '" x2="' + x + '" y2="54"/>'
+            + '<text class="' + (isPk ? 'pk' : '') + '" x="' + x + '" y="102">' + esc(String(m.month || '').slice(0, 1)) + '</text>';
         }).join('')
       + '</svg>'
     : '';
   const hasSwarm = (t.subagentSessions || 0) > 0;
+  const peakBucket = ph >= 5 && ph < 12 ? 'morning' : ph >= 12 && ph < 17 ? 'afternoon' : ph >= 17 && ph < 21 ? 'evening' : 'night';
 
   return [
     {
@@ -330,13 +384,13 @@ function buildCardsMeta(D) {
     },
     {
       cls: 'card-2',
-      fb: 'linear-gradient(20deg, #080a0f 34%, #2b7fff 52%, #4fac98 66%, #fbbc04 82%, #ea4335)',
+      fb: 'linear-gradient(20deg, #080a0f 34%, #063b2b 54%, #34a853 74%, #4fac98 92%)',
       html: '<div class="blk c2-main">'
         + '<div class="c2-left">'
         +   '<h2 class="t fit in c2-title">You showed up relentlessly.</h2>'
         +   '<div class="n fit in c2-num" style="--d:1">' + N(t.userPrompts) + '</div>'
         +   '<p class="p in c2-p" style="--d:2"><b>' + nf(perDay) + ' ' + pl(perDay, 'prompt') + ' a day</b> across ' + nf(act.activeDays) + ' ' + pl(act.activeDays, 'day') + (peakMonth ? ' — peaking in <b>' + esc(peakMonth.month) + '</b>.' : '.') + '</p>'
-        +   (monthSvg ? '<div class="in mchart-wrap" style="--d:3">' + monthSvg + '</div>' : '')
+        +   (heatmapSvg ? '<div class="in hmap-wrap" style="--d:3">' + heatmapSvg + '</div>' : (monthSvg ? '<div class="in mchart-wrap" style="--d:3">' + monthSvg + '</div>' : ''))
         + '</div>'
         + '<div class="rows m in" style="--d:3">'
         +   '<div><span>Sessions shipped</span><b>' + N(t.sessions) + '</b></div>'
@@ -366,24 +420,37 @@ function buildCardsMeta(D) {
         + '</div>'
     },
     {
-      cls: 'card-4',
-      fb: 'radial-gradient(circle at 60% 34%, #080a0f 0 15%, #f5f8fd 16%, #fbbc04 20%, #ea4335 26%, #2b7fff 34%, #0d246b 48%, #080a0f)',
+      cls: 'card-4' + (SHOT || quizRevealed ? '' : ' quiz-locked'),
+      fb: 'radial-gradient(circle at 60% 34%, #080a0f 0 15%, #f5f8fd 16%, #fbbc04 22%, #ff7b24 30%, #ea4335 42%, #080a0f 60%)',
       html: renderDialSvg(act, ph, hMax, false)
         + renderDialSvg(act, ph, hMax, true)
         + '<div class="blk c4-main">'
-        +   '<p class="m in">Peak hour · ' + nf(act.hourlyPrompts[ph] || 0) + ' ' + pl(act.hourlyPrompts[ph] || 0, 'prompt') + '</p>'
-        +   '<div class="in c4-num-wrap" style="--d:1"><span class="n" style="display:inline">' + esc(hr(ph).split(' ')[0]) + '</span><span class="t" style="font-size:.36em;margin-left:.2em">' + esc(hr(ph).split(' ')[1]) + '</span></div>'
-        +   '<p class="p in c4-p" style="--d:2"><b>' + esc(owl) + '.</b> ' + esc(OWL[owl]) + '</p>'
-        +   '<div class="spec m in" style="--d:3">'
-        +     '<span>Longest streak</span><b>' + nf(act.longestStreak) + ' ' + pl(act.longestStreak, 'day') + '</b>'
-        +     '<span>Busiest weekday</span><b>' + esc(act.peakWeekday) + '</b>'
-        +     '<span>Record day</span><b>' + (act.busiestDay ? esc(dayFmt(act.busiestDay.date)) + ' · ' + nf(act.busiestDay.prompts) + ' ' + pl(act.busiestDay.prompts, 'prompt') : '—') + '</b>'
+        +   '<div class="quiz-wrap" data-answer="' + peakBucket + '">'
+        +     '<p class="m">Quick guess before the reveal</p>'
+        +     '<h2 class="quiz-title">When do you ship your best code?</h2>'
+        +     '<div class="quiz-btns">'
+        +       '<button class="quiz-btn" type="button" data-guess="morning">Dawn Shift<span>5 AM – 11 AM</span></button>'
+        +       '<button class="quiz-btn" type="button" data-guess="afternoon">Daylight Flow<span>12 PM – 4 PM</span></button>'
+        +       '<button class="quiz-btn" type="button" data-guess="evening">Golden Hour<span>5 PM – 8 PM</span></button>'
+        +       '<button class="quiz-btn" type="button" data-guess="night">Night Owl<span>9 PM – 4 AM</span></button>'
+        +     '</div>'
+        +   '</div>'
+        +   '<div class="c4-reveal">'
+        +     '<div class="quiz-verdict" id="quiz-verdict"' + (quizVerdictText ? '' : ' hidden') + '>' + esc(quizVerdictText) + '</div>'
+        +     '<p class="m in">Peak hour · ' + nf(act.hourlyPrompts[ph] || 0) + ' ' + pl(act.hourlyPrompts[ph] || 0, 'prompt') + '</p>'
+        +     '<div class="in c4-num-wrap" style="--d:1"><span class="n" style="display:inline">' + esc(hr(ph).split(' ')[0]) + '</span><span class="t" style="font-size:.36em;margin-left:.2em">' + esc(hr(ph).split(' ')[1]) + '</span></div>'
+        +     '<p class="p in c4-p" style="--d:2"><b>' + esc(owl) + '.</b> ' + esc(OWL[owl]) + '</p>'
+        +     '<div class="spec m in" style="--d:3">'
+        +       '<span>Longest streak</span><b>' + nf(act.longestStreak) + ' ' + pl(act.longestStreak, 'day') + '</b>'
+        +       '<span>Busiest weekday</span><b>' + esc(act.peakWeekday) + '</b>'
+        +       '<span>Record day</span><b>' + (act.busiestDay ? esc(dayFmt(act.busiestDay.date)) + ' · ' + nf(act.busiestDay.prompts) + ' ' + pl(act.busiestDay.prompts, 'prompt') : '—') + '</b>'
+        +     '</div>'
         +   '</div>'
         + '</div>'
     },
     {
       cls: 'card-5b',
-      fb: 'linear-gradient(145deg, #080a0f 18%, #0d246b 42%, #2b7fff 58%, #34a853 74%, #fbbc04 88%, #ea4335)',
+      fb: 'linear-gradient(145deg, #080a0f 18%, #3b0d19 46%, #ea4335 72%, #ff6b4a 92%)',
       html: '<div class="blk c2-main">'
         + '<div class="c2-left">'
         +   '<h2 class="t fit in c2-title">' + (hasSwarm ? 'Your agent swarm scaled up.' : 'Every prompt set tools in motion.') + '</h2>'
@@ -400,7 +467,7 @@ function buildCardsMeta(D) {
     },
     {
       cls: 'card-5',
-      fb: 'repeating-linear-gradient(96deg, #080a0f 0 7%, #0d246b 10%, #2b7fff 13%, #4fac98 15%, #fbbc04 17%, #080a0f 21%)',
+      fb: 'linear-gradient(125deg, #080a0f 24%, #0a1a4e 52%, #2b7fff 78%, #56b4ff)',
       fs: 'linear-gradient(90deg, rgba(8,10,15,.88) 30%, rgba(8,10,15,.48))',
       html: '<div class="blk c5-top">'
         + '<p class="m in">' + (topProjPct ? 'Top workspace pulled <b>' + topProjPct + '%</b> of your sessions' : 'Where the year went · by sessions') + '</p>'
@@ -417,7 +484,7 @@ function buildCardsMeta(D) {
     },
     {
       cls: 'card-6',
-      fb: 'conic-gradient(from 40deg at 50% 36%, #2b7fff, #4fac98, #34a853, #fbbc04, #ea4335, #8b6eff, #080a0f, #2b7fff)',
+      fb: 'radial-gradient(circle at 50% 36%, #8b6eff, #c471ed 32%, #1e0d4d 60%, #080a0f)',
       fs: 'linear-gradient(180deg, transparent 40%, rgba(8,10,15,.92) 64%)',
       html: buildAuraEmblem(D.aura.id)
         + '<div class="blk c6-main">'
@@ -449,6 +516,12 @@ function buildCardsMeta(D) {
         +     '<div><p>Top workspaces</p><ol>' + (projs.length ? projs.map((p, k) => '<li>' + pad(k + 1) + ' ' + esc(projLabel(p.name, k)) + '</li>').join('') : '<li>—</li>') + '</ol></div>'
         +     '<dl><dt>Top Tool</dt><dd>' + esc(T0.name) + '</dd><dt>Swarms</dt><dd>' + nf(t.subagentSessions) + ' runs</dd><dt>Streak</dt><dd>' + nf(act.longestStreak) + ' days</dd></dl>'
         +   '</div>'
+        +   '<div class="theme-bar in" style="--d:4" role="group" aria-label="Summary card palette">'
+        +     '<button class="theme-btn' + (summaryTheme === 0 ? ' on' : '') + '" type="button" data-theme="0"><i style="background:linear-gradient(135deg,#2b7fff,#34a853,#fbbc04,#ea4335)"></i><span>Antigravity</span></button>'
+        +     '<button class="theme-btn' + (summaryTheme === 1 ? ' on' : '') + '" type="button" data-theme="1"><i style="background:#5a7599"></i><span>Obsidian</span></button>'
+        +     '<button class="theme-btn' + (summaryTheme === 2 ? ' on' : '') + '" type="button" data-theme="2"><i style="background:#fbbc04"></i><span>Solar</span></button>'
+        +     '<button class="theme-btn' + (summaryTheme === 3 ? ' on' : '') + '" type="button" data-theme="3"><i style="background:#8b6eff"></i><span>Violet</span></button>'
+        +   '</div>'
         + '</div>'
     }
   ];
@@ -457,7 +530,7 @@ function buildCardsMeta(D) {
 const VS = '#version 300 es\\nlayout(location=0) in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
 const FS = \`#version 300 es
 precision highp float;
-uniform vec2 R; uniform float T, K, G; uniform int A, B;
+uniform vec2 R; uniform float T, K, G; uniform int A, B, C;
 out vec4 o;
 const vec3 OBS=vec3(.031,.039,.059), NAVY=vec3(.051,.141,.440), AZUR=vec3(.169,.498,1.000);
 const vec3 CYAN=vec3(.498,.725,1.000), TEAL=vec3(.235,.710,.635), GRN=vec3(.204,.698,.384);
@@ -507,6 +580,21 @@ vec3 agAura(vec2 p, vec2 anchor, vec2 scale, float t){
   c = mix(c, COR, clamp(wR * .86, 0., .82));
   return c;
 }
+// Focused single-hue liquid-silk aurora using organic motion for distinct per-card Antigravity spectrum chapters
+vec3 monoAura(vec2 p, vec2 anchor, vec2 scale, float t, vec3 deepC, vec3 midC, vec3 hiC, vec3 rimC){
+  vec2 sc = 1.0 / max(vec2(.08), scale);
+  vec2 c1 = anchor + scale * vec2(.00, .12) + orgMove(t, vec2(1.4, 2.9)) * .68;
+  vec2 c2 = anchor + scale * vec2(-.28, -.08) + orgMove(t, vec2(4.2, 1.3)) * .64;
+  vec2 c3 = anchor + scale * vec2(.24, -.16) + orgMove(t, vec2(2.7, 5.1)) * .66;
+  vec2 c4 = anchor + scale * vec2(.02, -.24) + orgMove(t, vec2(5.8, 3.6)) * .70;
+  float w1 = max(exp(-dot((p-c1)*sc*1.1,(p-c1)*sc*1.1)), exp(-dot((p-c2)*sc*1.35,(p-c2)*sc*1.35)));
+  float w2 = exp(-dot((p-c3)*sc*1.85,(p-c3)*sc*1.85));
+  float w3 = exp(-dot((p-c4)*sc*2.65,(p-c4)*sc*2.65));
+  vec3 c = mix(deepC, midC, clamp(w1 * 1.12, 0., .96));
+  c = mix(c, hiC, clamp(w2 * .86, 0., .84));
+  c = mix(c, rimC, clamp(w3 * .72, 0., .68));
+  return c;
+}
 
 vec3 s0(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
@@ -523,7 +611,7 @@ vec3 s1(vec2 q, vec2 uv, float t){
   vec2 p = orgWarp(uv, tm + 7.2);
   vec2 anc = wide ? vec2(.68, .36) : vec2(.52, .26);
   vec2 scl = wide ? vec2(.52 / max(.8, asp * .62), .46) : vec2(.76, .34);
-  vec3 c = agAura(p, anc, scl, tm + 7.2);
+  vec3 c = monoAura(p, anc, scl, tm + 7.2, vec3(.024,.231,.169), GRN, TEAL*1.12, vec3(.66,.88,.39));
   float mask = wide ? smoothstep(.96, .30, uv.y*.88 + (1. - uv.x)*.60) : smoothstep(.80, .20, uv.y + (1. - uv.x)*.22);
   return mix(OBS, c, mask); }
 vec3 s2(vec2 q, vec2 uv, float t){
@@ -557,13 +645,11 @@ vec3 s3(vec2 q, vec2 uv, float t){
   float n = .5 + .5*sin(a*3. + t*.65 + 1.3*sin(a*5. - t*.48)), m = .5 + .5*sin(a - 2.2 + t*.38);
   float I = r > R0 ? exp(-(r - R0) * ((wide ? 3.8 : 3.2) + 7.*n)) : exp(-(R0 - r) * 46.);
   I *= .35 + .65*m;
-  float ang = .5 + .5*sin(a + t*.45);
-  vec3 c = mix(OBS, mix(NAVY, VIO*.45, ang), smoothstep(.15, 1.5, wide ? uv.y : q.y)*.42);
-  c = mix(c, AZUR, smoothstep(.05, .42, I));
-  c = mix(c, mix(COR*.90, VIO*.85, smoothstep(.2, .8, sin(a + .6 + t*.32)*.5 + .5)), smoothstep(.24, .52, I) * .62);
-  c = mix(c, mix(TEAL, GRN*.92, .5 + .5*sin(a - 1.2 - t*.28)), smoothstep(.42, .68, I) * .56);
-  c = mix(c, mix(AMB, COR, .5 + .5*cos(a + t*.38)), smoothstep(.58, .82, I) * .72);
-  c = mix(c, CYAN, smoothstep(.74, .92, I));
+  vec3 c = mix(OBS, vec3(.22,.07,.04), smoothstep(.15, 1.5, wide ? uv.y : q.y)*.42);
+  c = mix(c, vec3(.78,.24,.09), smoothstep(.05, .42, I));
+  c = mix(c, COR, smoothstep(.24, .56, I) * .82);
+  c = mix(c, vec3(1.0,.48,.14), smoothstep(.42, .72, I) * .86);
+  c = mix(c, AMB, smoothstep(.60, .86, I));
   c = mix(c, ICE, smoothstep(.88, 1., I));
   return c; }
 vec3 s4(vec2 q, vec2 uv, float t){
@@ -572,9 +658,9 @@ vec3 s4(vec2 q, vec2 uv, float t){
   vec2 p = orgWarp(uv, tm + 14.5);
   vec2 anc = wide ? vec2(.72, .46) : vec2(.50, .30);
   vec2 scl = wide ? vec2(.52 / max(.8, asp * .62), .48) : vec2(.78, .38);
-  vec3 c = agAura(p, anc, scl, tm + 14.5);
+  vec3 c = monoAura(p, anc, scl, tm + 14.5, vec3(.23,.05,.10), COR*.95, vec3(1.0,.42,.29), ROSE*1.08);
   float lit = wide ? smoothstep(.06, .78, p.x) : smoothstep(.86, .20, uv.y);
-  return mix(OBS, c, lit * .92); }
+  return mix(OBS, c, lit * .94); }
 vec3 s5(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
   float asp = R.x / R.y, tm = t * .68;
@@ -586,8 +672,8 @@ vec3 s5(vec2 q, vec2 uv, float t){
   vec2 p = orgWarp(uv, tm + 21.3);
   vec2 anc = wide ? vec2(.70, .50) : vec2(.50, .33);
   vec2 scl = wide ? vec2(.44 / max(.8, asp * .62), .44) : vec2(.70, .32);
-  vec3 c = agAura(p, anc, scl, tm + 21.3);
-  c = mix(c, mix(AZUR, ICE, .45), exp(-r*(wide ? 11. : 13.)) * .68);
+  vec3 c = monoAura(p, anc, scl, tm + 21.3, vec3(.12,.05,.30), VIO, vec3(.77,.44,.93), vec3(.65,.78,1.0));
+  c = mix(c, mix(VIO, ICE, .48), exp(-r*(wide ? 11. : 13.)) * .68);
   float fall = wide ? smoothstep(.82, .18, r) : (smoothstep(.74, .2, r) * smoothstep(1.2, .78, q.y));
   return mix(OBS, c, fall); }
 vec3 s6(vec2 q, vec2 uv, float t){
@@ -596,7 +682,10 @@ vec3 s6(vec2 q, vec2 uv, float t){
   vec2 p = orgWarp(uv, tm + 3.8);
   vec2 anc = wide ? vec2(.54, .24) : vec2(.50, .21);
   vec2 scl = wide ? vec2(.62 / max(.8, asp * .62), .34) : vec2(.80, .30);
-  vec3 c = agAura(p, anc, scl, tm + 3.8);
+  vec3 c = C == 1 ? monoAura(p, anc, scl, tm + 3.8, vec3(.08,.11,.17), vec3(.19,.26,.40), CYAN*.82, ICE*.75)
+       : C == 2 ? monoAura(p, anc, scl, tm + 3.8, vec3(.32,.11,.03), COR*.94, AMB, vec3(1.,.86,.45))
+       : C == 3 ? monoAura(p, anc, scl, tm + 3.8, vec3(.12,.05,.30), VIO, ROSE*1.08, CYAN*.90)
+       : agAura(p, anc, scl, tm + 3.8);
   float m = wide ? smoothstep(.46, .16, uv.y + .035*sin(p.x*3.0 + tm)) : smoothstep(.72, .42, q.y + .03*sin(p.x*3.0 + tm));
   return mix(OBS, c, m); }
 vec3 s7(vec2 q, vec2 uv, float t){
@@ -605,9 +694,9 @@ vec3 s7(vec2 q, vec2 uv, float t){
   vec2 p = orgWarp(uv, tm + 11.1);
   vec2 anc = wide ? vec2(.72, .48) : vec2(.52, .32);
   vec2 scl = wide ? vec2(.54 / max(.8, asp * .62), .48) : vec2(.78, .38);
-  vec3 c = agAura(p, anc, scl, tm + 11.1);
+  vec3 c = monoAura(p, anc, scl, tm + 11.1, NAVY, AZUR, CYAN, ICE*.82);
   float lit = wide ? smoothstep(.04, .75, p.x) : (.55 + .45*smoothstep(.95, .20, uv.y));
-  return mix(OBS, c, lit * .88); }
+  return mix(OBS, c, lit * .90); }
 vec3 scene(int i, vec2 q, vec2 uv, float t){
   if (i == 0) return s0(q, uv, t); if (i == 1) return s1(q, uv, t); if (i == 2) return s2(q, uv, t); if (i == 3) return s3(q, uv, t);
   if (i == 4) return s4(q, uv, t); if (i == 5) return s7(q, uv, t); if (i == 6) return s5(q, uv, t); return s6(q, uv, t); }
@@ -704,7 +793,7 @@ try {
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    for (const n of ['R', 'T', 'K', 'G', 'A', 'B']) U[n] = gl.getUniformLocation(pr, n);
+    for (const n of ['R', 'T', 'K', 'G', 'A', 'B', 'C']) U[n] = gl.getUniformLocation(pr, n);
     cv.addEventListener('webglcontextlost', () => { gl = null; html.classList.add('nogl'); });
   }
 } catch (e) { gl = null; }
@@ -722,7 +811,7 @@ function paint(now, k) {
   gl.uniform2f(U.R, cv.width, cv.height);
   gl.uniform1f(U.T, RM ? 40 : 40 + now / 1000);
   gl.uniform1f(U.G, 7);
-  gl.uniform1i(U.A, sA); gl.uniform1i(U.B, sB); gl.uniform1f(U.K, k * k * (3 - 2 * k));
+  gl.uniform1i(U.A, sA); gl.uniform1i(U.B, sB); gl.uniform1i(U.C, summaryTheme); gl.uniform1f(U.K, k * k * (3 - 2 * k));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
@@ -783,6 +872,7 @@ function go(n) {
   stage.classList.toggle('lt', !!META[cur].lt);
   folio.textContent = pad(cur + 1) + ' / ' + pad(cards.length);
   countUp(cards[cur]);
+  updateSoundChord(cur);
   schedulePrewarm();
   if (APP_MODE !== 'desktop' && !location.hash.includes('d=')) {
     history.replaceState(null, '', location.pathname + location.search + '#' + (n + 1));
@@ -872,7 +962,8 @@ function fit() {
 
 function tick(now) {
   const dt = Math.min(100, now - last); last = now;
-  if (!paused && !held && !document.hidden && cards.length) {
+  const quizBlocking = cards[cur] && cards[cur].classList.contains('quiz-locked');
+  if (!paused && !held && !quizBlocking && !document.hidden && cards.length) {
     elapsed += dt;
     if (elapsed >= DUR) {
       if (cur < cards.length - 1) go(cur + 1);
@@ -891,6 +982,10 @@ async function renderCardPngCanvas() {
   }
   if (!gl) return drawWrappedCardToCanvas(DATA, cur, redactNames);
   const wasDesktopWide = html.classList.contains('desktop-wide');
+  const card = cards[cur];
+  const wasQuizLocked = card && card.classList.contains('quiz-locked');
+  if (wasQuizLocked) card.classList.remove('quiz-locked');
+  stage.classList.add('exporting-png');
   let freeze = null;
   if (wasDesktopWide) {
     // Freeze the current visual shader canvas over the viewport so temporarily collapsing to 1080x1920 doesn't visibly snap
@@ -904,7 +999,7 @@ async function renderCardPngCanvas() {
     fitText();
   }
   try {
-    const card = cards[cur], o = stage.getBoundingClientRect(), s = o.width / 1080;
+    const o = stage.getBoundingClientRect(), s = o.width / 1080;
     const X = r => (r.left - o.left) / s, Yy = r => (r.top - o.top) / s;
     card.getAnimations({ subtree: true }).forEach(a => a.finish());
     card.querySelectorAll('.cnt').forEach(c => { c.textContent = F[c.dataset.f](+c.dataset.v); });
@@ -921,7 +1016,7 @@ async function renderCardPngCanvas() {
     for (const root of [document.getElementById('mark'), document.getElementById('site'), card]) {
       if (!root) continue;
       for (const e of root.querySelectorAll('*')) {
-        if (e.closest('svg') || getComputedStyle(e).display === 'none') continue;
+        if (e.closest('svg,.quiz-wrap,.theme-bar') || getComputedStyle(e).display === 'none') continue;
         const cs = getComputedStyle(e), r = e.getBoundingClientRect();
         for (const [side, y] of [['Top', Yy(r)], ['Bottom', (r.bottom - o.top) / s - 1]]) {
           const bw = parseFloat(cs['border' + side + 'Width']);
@@ -929,10 +1024,10 @@ async function renderCardPngCanvas() {
         }
       }
       for (const svg of root.querySelectorAll('svg')) {
-        if (getComputedStyle(svg).display === 'none') continue;
+        if (svg.closest('.quiz-wrap,.theme-bar') || getComputedStyle(svg).display === 'none') continue;
         const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = r.width / s / vb.width;
         x.save(); x.translate(X(r), Yy(r)); x.scale(k, k); x.translate(-vb.x, -vb.y);
-        for (const e of svg.querySelectorAll('line,circle,path,text')) {
+        for (const e of svg.querySelectorAll('rect,line,circle,path,text')) {
           const cs = getComputedStyle(e), a = n => +e.getAttribute(n);
           x.strokeStyle = /current/i.test(cs.stroke) ? cs.color : cs.stroke;
           x.lineWidth = parseFloat(cs.strokeWidth); x.lineCap = cs.strokeLinecap;
@@ -940,6 +1035,13 @@ async function renderCardPngCanvas() {
             applyCanvasFont(cs); x.fillStyle = cs.fill; x.textBaseline = 'middle';
             x.textAlign = { start: 'left', middle: 'center', end: 'right' }[cs.textAnchor] || 'left';
             x.fillText(e.textContent, a('x'), a('y'));
+          } else if (e.tagName === 'rect') {
+            const rw = a('width'), rh = a('height'), rx = Math.min(a('rx') || 0, rw / 2, rh / 2);
+            x.beginPath();
+            if (typeof x.roundRect === 'function') x.roundRect(a('x'), a('y'), rw, rh, rx);
+            else x.rect(a('x'), a('y'), rw, rh);
+            if (cs.fill && cs.fill !== 'none') { x.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; x.fill(); }
+            if (x.lineWidth && cs.stroke && cs.stroke !== 'none') x.stroke();
           } else if (e.tagName === 'path') {
             if (cs.fill && cs.fill !== 'none') { x.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; x.fill(new Path2D(e.getAttribute('d'))); }
             if (x.lineWidth && cs.stroke && cs.stroke !== 'none') x.stroke(new Path2D(e.getAttribute('d')));
@@ -955,7 +1057,7 @@ async function renderCardPngCanvas() {
       x.textAlign = 'left'; x.textBaseline = 'alphabetic';
       const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       for (let n; (n = tw.nextNode());) {
-        const p = n.parentElement; if (p.closest('svg,.sr') || getComputedStyle(p).display === 'none' || p.closest('.dial-wide')) continue;
+        const p = n.parentElement; if (p.closest('svg,.sr,.quiz-wrap,.theme-bar') || getComputedStyle(p).display === 'none' || p.closest('.dial-wide')) continue;
         const cs = getComputedStyle(p); applyCanvasFont(cs); x.fillStyle = cs.color;
         const asc = x.measureText('H').fontBoundingBoxAscent, t = n.data;
         for (let i = 0; i < t.length; i++) {
@@ -969,6 +1071,8 @@ async function renderCardPngCanvas() {
     x.scale(1.5, 1.5); x.fillStyle = x.createPattern(grainTile, 'repeat'); x.fillRect(0, 0, 720, 1280);
     return out;
   } finally {
+    stage.classList.remove('exporting-png');
+    if (wasQuizLocked && card) card.classList.add('quiz-locked');
     if (wasDesktopWide) {
       fit();
     }
@@ -1134,7 +1238,23 @@ const SAMPLE_PREVIEW_STATS = {
       { month: 'Apr', prompts: 210 }, { month: 'May', prompts: 265 }, { month: 'Jun', prompts: 280 },
       { month: 'Jul', prompts: 245 }, { month: 'Aug', prompts: 295 }, { month: 'Sep', prompts: 335 },
       { month: 'Oct', prompts: 425 }, { month: 'Nov', prompts: 315 }, { month: 'Dec', prompts: 240 }
-    ]
+    ],
+    dailyHeatmap: (() => {
+      const rows = [];
+      const counts = [8, 10, 12, 11, 14, 15, 13, 15, 17, 21, 15, 13];
+      for (let m = 0; m < 12; m++) {
+        const n = counts[m];
+        const dim = new Date(2026, m + 1, 0).getDate();
+        for (let i = 0; i < n; i++) {
+          const day = Math.min(dim, Math.max(1, Math.round(((i + 0.5) * dim) / n)));
+          const date = '2026-' + pad(m + 1) + '-' + pad(day);
+          const wave = ((i * 7 + m * 11) % 9) + 1;
+          const boost = m === 9 ? 16 : m >= 7 ? 7 : 0;
+          rows.push({ date, prompts: 8 + wave * 3 + boost });
+        }
+      }
+      return rows;
+    })()
   },
   marathon: { steps: 248, durationMinutes: 194 },
   aura: { id: 'swarm-conductor', name: 'The Swarm Conductor', subtitle: 'Orchestrating parallel agents like a symphony' },
@@ -1186,6 +1306,135 @@ function openSamplePreview() {
   renderStory();
   showToast('Showing sample preview');
 }
+
+// Procedural offline Web Audio API ambient soundtrack (zero external requests, CSP-safe)
+const CHORDS = [
+  [130.81, 196.00, 246.94], // Cmaj7
+  [146.83, 220.00, 261.63], // Dm7
+  [164.81, 246.94, 293.66], // Em7
+  [174.61, 261.63, 329.63], // Fmaj7
+  [196.00, 246.94, 329.63], // G6
+  [110.00, 164.81, 246.94], // Am9
+  [146.83, 220.00, 329.63], // Dm9
+  [130.81, 196.00, 329.63], // Cmaj9
+];
+let audioCtx = null, masterGain = null, droneOscs = [], soundOn = false;
+function updateSoundChord(idx) {
+  if (!soundOn || !audioCtx || !droneOscs.length) return;
+  const chord = CHORDS[Math.max(0, idx) % CHORDS.length];
+  const now = audioCtx.currentTime;
+  droneOscs.forEach((o, i) => {
+    try { o.frequency.exponentialRampToValueAtTime(chord[i % chord.length], now + 1.1); } catch {}
+  });
+}
+function playChimeFreq(freq = 523.25) {
+  if (!soundOn || !audioCtx || !masterGain) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(0.18, now + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+  osc.connect(g); g.connect(masterGain);
+  osc.start(now); osc.stop(now + 0.9);
+}
+function toggleAmbientSound() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) { showToast('Web Audio unavailable'); return; }
+  soundOn = !soundOn;
+  if (soundOn) {
+    if (!audioCtx) {
+      audioCtx = new Ctx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0001;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 540;
+      filter.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+      const chord = CHORDS[Math.max(0, cur) % CHORDS.length];
+      droneOscs = chord.map((freq, i) => {
+        const o = audioCtx.createOscillator();
+        o.type = i === 0 ? 'triangle' : 'sine';
+        o.frequency.value = freq;
+        o.detune.value = (i - 1) * 4;
+        o.connect(filter);
+        o.start();
+        return o;
+      });
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    masterGain.gain.setTargetAtTime(0.09, audioCtx.currentTime, 0.35);
+    updateSoundChord(cur);
+    playChimeFreq(659.25);
+  } else if (audioCtx && masterGain) {
+    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.18);
+  }
+  const bs = document.getElementById('btn-sound');
+  if (bs) {
+    bs.setAttribute('aria-pressed', String(soundOn));
+    bs.innerHTML = soundOn
+      ? '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.2L4.6 6H2.2v4h2.4L8 12.8V3.2z"/><path d="M11 5.4a3.6 3.6 0 010 5.2M13.2 3.5a6.4 6.4 0 010 9"/></svg>'
+      : '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.2L4.6 6H2.2v4h2.4L8 12.8V3.2z"/><path d="M11.2 5.6l3.2 4.8M14.4 5.6l-3.2 4.8"/></svg>';
+  }
+  showToast(soundOn ? 'Ambient sound on' : 'Sound muted');
+}
+document.getElementById('btn-sound')?.addEventListener('click', toggleAmbientSound);
+
+const SUMMARY_FBS = [
+  'conic-gradient(from 250deg at 40% 20%, #2b7fff, #4fac98, #34a853, #fbbc04, #ea4335, #8b6eff, #080a0f, #2b7fff)',
+  'radial-gradient(circle at 45% 20%, #5a7599, #1c283d 42%, #080a0f 76%)',
+  'radial-gradient(circle at 45% 20%, #fbbc04, #ea4335 42%, #080a0f 76%)',
+  'radial-gradient(circle at 45% 20%, #8b6eff, #b8679a 42%, #080a0f 76%)'
+];
+deck?.addEventListener('click', (e) => {
+  const qBtn = e.target.closest('.quiz-btn');
+  if (qBtn) {
+    const wrap = qBtn.closest('.quiz-wrap');
+    const card = qBtn.closest('.card-4');
+    if (wrap && card && card.classList.contains('quiz-locked')) {
+      const answer = wrap.dataset.answer;
+      const guess = qBtn.dataset.guess;
+      const ph = DATA?.activity?.peakHour ?? 22;
+      quizRevealed = true;
+      quizVerdictText = guess === answer
+        ? 'Spot on — ' + hr(ph) + ' is your peak hour'
+        : 'Close — you actually peaked at ' + hr(ph);
+      const verdictEl = card.querySelector('#quiz-verdict');
+      if (verdictEl) {
+        verdictEl.textContent = quizVerdictText;
+        verdictEl.hidden = false;
+      }
+      qBtn.classList.add('hit');
+      card.classList.remove('quiz-locked');
+      elapsed = 0;
+      countUp(card);
+      playChimeFreq(guess === answer ? 783.99 : 587.33);
+    }
+    return;
+  }
+  const tBtn = e.target.closest('.theme-btn');
+  if (tBtn) {
+    const idx = parseInt(tBtn.dataset.theme || '0', 10) || 0;
+    summaryTheme = idx;
+    dirty = true;
+    tBtn.closest('.theme-bar')?.querySelectorAll('.theme-btn').forEach((b) => {
+      b.classList.toggle('on', parseInt(b.dataset.theme || '0', 10) === idx);
+    });
+    const sumCard = tBtn.closest('.card-7');
+    if (sumCard) sumCard.style.setProperty('--fb', SUMMARY_FBS[idx] || SUMMARY_FBS[0]);
+    playChimeFreq(523.25 + idx * 65);
+  }
+});
+
+document.querySelectorAll('[data-check-update]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    await window.antigravityWrapped?.checkForUpdates?.();
+  });
+});
 
 document.getElementById('btn-prev')?.addEventListener('click', () => go(cur - 1));
 document.getElementById('btn-next')?.addEventListener('click', () => go(cur + 1));
@@ -1241,6 +1490,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
   else if (e.key === ' ') { e.preventDefault(); setPausedState(!paused); }
   else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMobileView(); }
+  else if (e.key === 'a' || e.key === 'A') { e.preventDefault(); toggleAmbientSound(); }
 });
 
 addEventListener('hashchange', async () => {

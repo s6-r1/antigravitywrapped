@@ -63,3 +63,13 @@ test('desktop macOS build configures afterPack ad-hoc signing and entitlements',
   assert.ok(fs.existsSync(path.join(ROOT, 'desktop', 'scripts', 'after-pack.cjs')));
   assert.ok(fs.existsSync(path.join(ROOT, 'desktop', 'entitlements.mac.plist')));
 });
+
+test('desktop built-in updater pins GitHub hosts and verifies SHA256SUMS', () => {
+  const preload = fs.readFileSync(path.join(ROOT, 'desktop', 'preload.cjs'), 'utf8');
+  const main = fs.readFileSync(path.join(ROOT, 'desktop', 'main.cjs'), 'utf8');
+  assert.ok(preload.includes('checkForUpdates'));
+  assert.ok(main.includes('wrapped:checkForUpdates'));
+  assert.ok(main.includes('ALLOWED_UPDATE_HOSTS'));
+  assert.ok(main.includes('SHA256SUMS.TXT'));
+  assert.ok(main.includes('Check for Updates'));
+});

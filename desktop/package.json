@@ -1,8 +1,8 @@
 {
   "name": "antigravity-wrapped-desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Cross-platform privacy-first desktop app for Antigravity Wrapped.",
-  "homepage": "https://antigravitywrapped.pages.dev",
+  "homepage": "https://agywrapped.yassinr.me",
   "author": "Yassin Ragab <yassin@yassinr.me>",
   "main": "main.cjs",
   "license": "MIT",

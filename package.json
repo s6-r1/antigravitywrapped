@@ -1,8 +1,8 @@
 {
   "name": "antigravity-wrapped",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local-first, privacy-preserving Year in Review (Wrapped) engine and desktop app for Antigravity.",
-  "homepage": "https://yvs1n.github.io/antigravitywrapped/",
+  "homepage": "https://agywrapped.yassinr.me/",
   "repository": {
     "type": "git",
     "url": "https://github.com/yvs1n/antigravitywrapped.git"

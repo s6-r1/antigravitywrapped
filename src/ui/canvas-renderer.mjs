@@ -124,7 +124,7 @@ function drawWrappedCardToCanvas(stats, cardIndex, redactEnabled) {
   // Footer
   ctx.font = '400 21px ' + bodyFont;
   ctx.fillStyle = 'rgba(245,248,253,0.72)';
-  ctx.fillText('antigravitywrapped.pages.dev', 80, H - 72);
+  ctx.fillText('agywrapped.yassinr.me', 80, H - 72);
 
   // Card content
   const t = stats.totals;

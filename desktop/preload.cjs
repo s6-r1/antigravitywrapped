@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('antigravityWrapped', Object.freeze({
   savePng: (payload) => ipcRenderer.invoke('wrapped:savePng', payload),
   startPhoneShare: (payload) => ipcRenderer.invoke('wrapped:startPhoneShare', payload),
   stopPhoneShare: () => ipcRenderer.invoke('wrapped:stopPhoneShare'),
+  checkForUpdates: () => ipcRenderer.invoke('wrapped:checkForUpdates'),
   onMenuAction: (handler) => {
     if (typeof handler !== 'function') return;
     ipcRenderer.on('wrapped:menu-action', (_event, action) => handler(action));

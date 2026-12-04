@@ -1,7 +1,8 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, session } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, session, shell } = require('electron');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
+const https = require('node:https');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -10,6 +11,228 @@ const QRCode = require('qrcode');
 
 const MAX_PNG_BYTES = 15 * 1024 * 1024;
 const PHONE_SHARE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const GITHUB_RELEASES_URL = 'https://github.com/yvs1n/antigravitywrapped/releases/latest';
+const GITHUB_LATEST_API = 'https://api.github.com/repos/yvs1n/antigravitywrapped/releases/latest';
+const ALLOWED_UPDATE_HOSTS = new Set([
+  'api.github.com',
+  'github.com',
+  'objects.githubusercontent.com',
+  'release-assets.githubusercontent.com',
+]);
+let updateCheckBusy = false;
+
+function compareSemver(a, b) {
+  const pa = String(a || '').replace(/^v/i, '').split('-')[0].split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const pb = String(b || '').replace(/^v/i, '').split('-')[0].split('.').map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+  }
+  return 0;
+}
+
+function assertAllowedUpdateUrl(rawUrl) {
+  const u = new URL(rawUrl);
+  if (u.protocol !== 'https:' || !ALLOWED_UPDATE_HOSTS.has(u.hostname)) {
+    throw new Error(`Blocked unexpected update host: ${u.hostname}`);
+  }
+  return u;
+}
+
+function fetchHttpsBuffer(rawUrl, acceptHeader = 'application/octet-stream', redirectsLeft = 5) {
+  return new Promise((resolve, reject) => {
+    let parsed;
+    try {
+      parsed = assertAllowedUpdateUrl(rawUrl);
+    } catch (err) {
+      reject(err);
+      return;
+    }
+    const req = https.get(
+      parsed,
+      {
+        headers: {
+          'User-Agent': `Antigravity-Wrapped/${app.getVersion()}`,
+          Accept: acceptHeader,
+        },
+        timeout: 20000,
+      },
+      (res) => {
+        const status = res.statusCode || 0;
+        if (status >= 300 && status < 400 && res.headers.location) {
+          res.resume();
+          if (redirectsLeft <= 0) {
+            reject(new Error('Too many redirects while checking for updates'));
+            return;
+          }
+          const nextUrl = new URL(res.headers.location, parsed).toString();
+          resolve(fetchHttpsBuffer(nextUrl, acceptHeader, redirectsLeft - 1));
+          return;
+        }
+        if (status < 200 || status >= 300) {
+          res.resume();
+          reject(new Error(`GitHub returned HTTP ${status}`));
+          return;
+        }
+        const chunks = [];
+        let total = 0;
+        res.on('data', (chunk) => {
+          total += chunk.length;
+          if (total > 200 * 1024 * 1024) {
+            req.destroy(new Error('Update download exceeded 200 MB limit'));
+            return;
+          }
+          chunks.push(chunk);
+        });
+        res.on('end', () => resolve(Buffer.concat(chunks)));
+      }
+    );
+    req.on('timeout', () => req.destroy(new Error('Update request timed out')));
+    req.on('error', reject);
+  });
+}
+
+function pickUpdateAsset(assets = []) {
+  const list = Array.isArray(assets) ? assets : [];
+  if (process.platform === 'win32') {
+    return (
+      list.find((a) => /setup.*\.exe$/i.test(a.name || '')) ||
+      list.find((a) => /\.exe$/i.test(a.name || '')) ||
+      null
+    );
+  }
+  if (process.platform === 'darwin') {
+    const archTag = process.arch === 'arm64' ? /arm64.*\.dmg$/i : /(x64|intel).*\.dmg$/i;
+    return (
+      list.find((a) => archTag.test(a.name || '')) ||
+      list.find((a) => /\.dmg$/i.test(a.name || '')) ||
+      list.find((a) => /\.zip$/i.test(a.name || '')) ||
+      null
+    );
+  }
+  if (process.platform === 'linux') {
+    return (
+      list.find((a) => /\.AppImage$/i.test(a.name || '')) ||
+      list.find((a) => /\.deb$/i.test(a.name || '')) ||
+      null
+    );
+  }
+  return null;
+}
+
+async function runUpdateCheck(win) {
+  if (updateCheckBusy) return { ok: false, status: 'busy' };
+  updateCheckBusy = true;
+  const targetWin = win && !win.isDestroyed() ? win : null;
+  try {
+    const raw = await fetchHttpsBuffer(GITHUB_LATEST_API, 'application/vnd.github+json');
+    const release = JSON.parse(raw.toString('utf8'));
+    const latestVersion = String(release.tag_name || '').replace(/^v/i, '');
+    const currentVersion = app.getVersion();
+
+    if (!latestVersion || compareSemver(latestVersion, currentVersion) <= 0) {
+      await dialog.showMessageBox(targetWin, {
+        type: 'info',
+        title: 'Antigravity Wrapped Updates',
+        message: `You're up to date (v${currentVersion}).`,
+        detail: 'No newer release is available on GitHub.',
+      });
+      return { ok: true, status: 'up-to-date', currentVersion, latestVersion: latestVersion || currentVersion };
+    }
+
+    const asset = pickUpdateAsset(release.assets);
+    const releaseUrl =
+      typeof release.html_url === 'string' && release.html_url.startsWith('https://github.com/yvs1n/antigravitywrapped/')
+        ? release.html_url
+        : GITHUB_RELEASES_URL;
+
+    const promptRes = await dialog.showMessageBox(targetWin, {
+      type: 'info',
+      title: 'Update Available',
+      message: `Antigravity Wrapped v${latestVersion} is available (you have v${currentVersion}).`,
+      detail: asset
+        ? `Ready to download ${asset.name} (${(asset.size / (1024 * 1024)).toFixed(1)} MB) and verify its SHA-256 checksum from GitHub Releases.`
+        : 'Open the GitHub release page to download the latest installer for your system.',
+      buttons: asset ? ['Download & Install', 'View Release Notes', 'Later'] : ['Open Release Page', 'Later'],
+      defaultId: 0,
+      cancelId: asset ? 2 : 1,
+    });
+
+    if (promptRes.response === 1 && asset) {
+      await shell.openExternal(releaseUrl);
+      return { ok: true, status: 'opened-notes', currentVersion, latestVersion };
+    }
+    if ((asset && promptRes.response !== 0) || (!asset && promptRes.response !== 0)) {
+      if (!asset && promptRes.response === 0) await shell.openExternal(releaseUrl);
+      return { ok: true, status: 'later', currentVersion, latestVersion };
+    }
+    if (!asset) {
+      await shell.openExternal(releaseUrl);
+      return { ok: true, status: 'opened-release', currentVersion, latestVersion };
+    }
+
+    const safeName = path.basename(String(asset.name || 'installer')).replace(/[^\w.-]/g, '_');
+    const stageDir = fs.mkdtempSync(path.join(app.getPath('temp'), 'agy-wrapped-update-'));
+    const destPath = path.join(stageDir, safeName);
+    const installerBuf = await fetchHttpsBuffer(asset.browser_download_url);
+
+    const sumsAsset = (release.assets || []).find((a) => String(a.name || '').toUpperCase() === 'SHA256SUMS.TXT');
+    if (sumsAsset) {
+      const sumsText = (await fetchHttpsBuffer(sumsAsset.browser_download_url, 'text/plain')).toString('utf8');
+      const line = sumsText
+        .split(/\r?\n/)
+        .find((l) => l.trim().endsWith(` ${asset.name}`) || l.trim().endsWith(` *${asset.name}`));
+      if (line) {
+        const expected = line.trim().split(/\s+/)[0].toLowerCase();
+        const actual = crypto.createHash('sha256').update(installerBuf).digest('hex').toLowerCase();
+        if (/^[a-f0-9]{64}$/.test(expected) && actual !== expected) {
+          throw new Error(`SHA-256 checksum mismatch for ${safeName}. Download aborted for safety.`);
+        }
+      }
+    }
+
+    fs.writeFileSync(destPath, installerBuf);
+    if (process.platform === 'linux' && safeName.endsWith('.AppImage')) {
+      fs.chmodSync(destPath, 0o755);
+    }
+
+    const openErr = await shell.openPath(destPath);
+    if (openErr) {
+      throw new Error(openErr);
+    }
+
+    if (process.platform === 'win32') {
+      const closePrompt = await dialog.showMessageBox(targetWin, {
+        type: 'info',
+        title: 'Installer Launched',
+        message: `v${latestVersion} installer has started.`,
+        detail: 'Close Antigravity Wrapped now so the Windows installer can update the app cleanly?',
+        buttons: ['Quit & Finish Update', 'Keep Open'],
+        defaultId: 0,
+        cancelId: 1,
+      });
+      if (closePrompt.response === 0) {
+        app.quit();
+      }
+    }
+    return { ok: true, status: 'launched', currentVersion, latestVersion, path: destPath };
+  } catch (err) {
+    const errRes = await dialog.showMessageBox(targetWin, {
+      type: 'warning',
+      title: 'Update Check Failed',
+      message: 'Could not complete the update check.',
+      detail: `${err.message || String(err)}\n\nYou can also check github.com/yvs1n/antigravitywrapped/releases manually.`,
+      buttons: ['Open Releases', 'Close'],
+      defaultId: 1,
+      cancelId: 1,
+    });
+    if (errRes.response === 0) {
+      await shell.openExternal(GITHUB_RELEASES_URL);
+    }
+    return { ok: false, status: 'error', error: err.message || String(err) };
+  } finally {
+    updateCheckBusy = false;
+  }
+}
 let selectedDataDir = null;
 
 // Ephemeral in-memory LAN server for 10-minute phone QR transfer
@@ -72,13 +295,14 @@ function buildHashLink(stats, redactProjects) {
       hourlyPrompts: stats.activity.hourlyPrompts,
       weekdayPrompts: stats.activity.weekdayPrompts || [],
       monthly: stats.activity.monthly || [],
+      dailyHeatmap: (stats.activity.dailyHeatmap || []).map(d => [d.date, d.prompts]),
     },
     marathon: stats.marathon,
     aura: stats.aura,
   };
   const deflated = zlib.deflateRawSync(Buffer.from(JSON.stringify(compact), 'utf8'));
   const b64url = deflated.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const baseUrl = process.env.WRAPPED_PUBLIC_URL || 'https://antigravitywrapped.pages.dev/demo.html';
+  const baseUrl = process.env.WRAPPED_PUBLIC_URL || 'https://agywrapped.yassinr.me/demo.html';
   return `${baseUrl}#d=${b64url}`;
 }
 
@@ -279,6 +503,11 @@ app.whenReady().then(() => {
     return { stopped: true };
   });
 
+  ipcMain.handle('wrapped:checkForUpdates', (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender) || BrowserWindow.getFocusedWindow();
+    return runUpdateCheck(win);
+  });
+
   const sendAction = (win, action) => {
     if (win && !win.isDestroyed()) {
       win.webContents.send('wrapped:menu-action', action);
@@ -349,6 +578,11 @@ app.whenReady().then(() => {
     {
       label: 'Privacy & Credits',
       submenu: [
+        {
+          label: 'Check for Updates…',
+          click: (_item, win) => runUpdateCheck(win || BrowserWindow.getFocusedWindow()),
+        },
+        { type: 'separator' },
         {
           label: 'About Antigravity Wrapped',
           click: (_item, win) => {

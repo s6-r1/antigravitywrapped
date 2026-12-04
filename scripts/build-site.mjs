@@ -81,7 +81,23 @@ const SYNTHETIC_DEMO_STATS = {
       { month: 'Nov', prompts: 315, tokens: 510_000_000 },
       { month: 'Dec', prompts: 240, tokens: 390_900_000 },
     ],
-    dailyHeatmap: [],
+    dailyHeatmap: (() => {
+      const rows = [];
+      const counts = [8, 10, 12, 11, 14, 15, 13, 15, 17, 21, 15, 13];
+      for (let m = 0; m < 12; m++) {
+        const n = counts[m];
+        const dim = new Date(2026, m + 1, 0).getDate();
+        for (let i = 0; i < n; i++) {
+          const day = Math.min(dim, Math.max(1, Math.round(((i + 0.5) * dim) / n)));
+          const date = `2026-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const wave = ((i * 7 + m * 11) % 9) + 1;
+          const boost = m === 9 ? 16 : m >= 7 ? 7 : 0;
+          const prompts = 8 + wave * 3 + boost;
+          rows.push({ date, prompts, tokens: prompts * 1_550_000, sessions: 1 + (wave % 3) });
+        }
+      }
+      return rows;
+    })(),
   },
   marathon: {
     steps: 248,
