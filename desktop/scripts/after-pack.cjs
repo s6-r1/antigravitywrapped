@@ -34,7 +34,6 @@ exports.default = async function afterPack(context) {
     identityValidation: false,
     preAutoEntitlements: false,
     preEmbedProvisioningProfile: false,
-    strictVerify: true,
     optionsForFile: (filePath) => ({
       hardenedRuntime: false,
       timestamp: 'none',
