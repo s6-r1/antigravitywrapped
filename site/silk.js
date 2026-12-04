@@ -34,42 +34,45 @@ vec2 flow(vec2 p, float t, float a, float k){
     p.x += a/f * sin(f*k*p.y + t + f*1.7);
     p.y += a/f * cos(f*k*p.x + t*.8 + f*2.3); }
   return p; }
-// Soft atmospheric Google / Antigravity mesh-aura gradient (smooth drifting clouds over deep obsidian, zero harsh ripples)
+// Living Antigravity mesh-aura gradient: Blue majority body with organic drifting Green, Amber, Coral & Violet crown
+vec2 orgMove(float t, vec2 seed){
+  return vec2(
+    .09*sin(t*.71 + seed.x) + .05*cos(t*1.17 + seed.y*1.7) + .03*sin(t*1.83 + seed.x*2.3),
+    .08*cos(t*.63 + seed.y) + .05*sin(t*1.09 - seed.x*1.5) + .03*cos(t*1.67 + seed.y*2.1)
+  );
+}
 void main(){
   vec2 uv = gl_FragCoord.xy / R; uv.y = 1. - uv.y;
-  float asp = R.x / R.y;
-  float t = T * .42;
+  float asp = R.x / R.y, t = T * .68;
   vec2 d = (uv - .5) * vec2(asp, 1.);
+  vec2 p = uv + .055*vec2(sin(t*.85 + uv.y*2.6) + .5*cos(t*1.25 - uv.x*2.0), cos(t*.74 + uv.x*2.4) + .5*sin(t*1.15 + uv.y*2.1));
 
-  // Slow organic coordinate breathing (large scale, smooth, zero sharp creases)
-  vec2 drift = vec2(
-    .060 * sin(t*.85 + uv.y*2.4) + .035 * cos(t*.55 - uv.x*1.8),
-    .055 * cos(t*.72 + uv.x*2.1) + .035 * sin(t*.48 + uv.y*1.9)
-  );
-  vec2 p = uv + drift;
+  vec2 anchor = vec2(.66, .34);
+  vec2 scale = vec2(.54 / max(.8, asp * .62), .48);
+  vec2 sc = 1.0 / scale;
 
-  // Moving aura centers (Blue majority anchoring bottom/mid + Green upper-left + Amber crown + Coral upper-right + Violet flank)
-  vec2 cBlue = vec2(.66 + .09*sin(t*.62), .48 + .08*cos(t*.48));
-  vec2 cGrn  = vec2(.44 + .08*cos(t*.54), .24 + .07*sin(t*.68));
-  vec2 cAmb  = vec2(.62 + .08*sin(t*.71 + 1.2), .14 + .07*cos(t*.51));
-  vec2 cCor  = vec2(.84 + .07*cos(t*.63 + 2.1), .22 + .08*sin(t*.47));
-  vec2 cVio  = vec2(.88 + .07*sin(t*.52 + 3.0), .58 + .08*cos(t*.59));
+  vec2 cB1 = anchor + scale * vec2(.00, .18) + orgMove(t, vec2(1.1, 2.3)) * .65;
+  vec2 cB2 = anchor + scale * vec2(-.30, .10) + orgMove(t, vec2(3.7, 0.9)) * .55;
+  vec2 cB3 = anchor + scale * vec2(.28, .12) + orgMove(t, vec2(5.2, 4.1)) * .55;
+  vec2 cG  = anchor + scale * vec2(-.20, -.20) + orgMove(t, vec2(2.4, 5.7)) * .70;
+  vec2 cY  = anchor + scale * vec2(.02, -.26) + orgMove(t, vec2(4.6, 1.8)) * .70;
+  vec2 cR  = anchor + scale * vec2(.22, -.16) + orgMove(t, vec2(6.1, 3.2)) * .70;
+  vec2 cV  = anchor + scale * vec2(.32, .08) + orgMove(t, vec2(0.8, 4.9)) * .55;
 
-  float wBlue = exp(-dot((p - cBlue) * vec2(asp*1.65, 2.0), (p - cBlue) * vec2(asp*1.65, 2.0)));
-  float wGrn  = exp(-dot((p - cGrn)  * vec2(asp*2.35, 3.0), (p - cGrn)  * vec2(asp*2.35, 3.0)));
-  float wAmb  = exp(-dot((p - cAmb)  * vec2(asp*2.55, 3.3), (p - cAmb)  * vec2(asp*2.55, 3.3)));
-  float wCor  = exp(-dot((p - cCor)  * vec2(asp*2.25, 2.8), (p - cCor)  * vec2(asp*2.25, 2.8)));
-  float wVio  = exp(-dot((p - cVio)  * vec2(asp*2.40, 2.6), (p - cVio)  * vec2(asp*2.40, 2.6)));
+  float wB = max(exp(-dot((p-cB1)*sc*1.1,(p-cB1)*sc*1.1)), max(exp(-dot((p-cB2)*sc*1.4,(p-cB2)*sc*1.4)), exp(-dot((p-cB3)*sc*1.4,(p-cB3)*sc*1.4))));
+  float wG = exp(-dot((p-cG)*sc*2.5,(p-cG)*sc*2.5));
+  float wY = exp(-dot((p-cY)*sc*2.8,(p-cY)*sc*2.8));
+  float wR = exp(-dot((p-cR)*sc*2.5,(p-cR)*sc*2.5));
+  float wV = exp(-dot((p-cV)*sc*2.4,(p-cV)*sc*2.4));
 
-  vec3 c = mix(OBS, NAVY*.95, smoothstep(.98, .28, uv.y*.85 + (1. - uv.x)*.65));
-  c = mix(c, AZUR, clamp(wBlue * 1.05, 0., .92));
-  c = mix(c, mix(TEAL, GRN, .64), clamp(wGrn * .92, 0., .88));
-  c = mix(c, AMB, clamp(wAmb * .94, 0., .90));
-  c = mix(c, COR, clamp(wCor * .92, 0., .88));
-  c = mix(c, VIO*.90, clamp(wVio * .56, 0., .52));
-  c += CYAN * .09 * exp(-length(d - vec2(.24, -.12)) * 2.4);
+  vec3 c = mix(OBS, NAVY*.95, smoothstep(.98, .25, uv.y*.85 + (1. - uv.x)*.65));
+  c = mix(c, AZUR, clamp(wB * 1.15, 0., .96));
+  c = mix(c, VIO*.88, clamp(wV * .42, 0., .40));
+  c = mix(c, mix(TEAL, GRN, .68), clamp(wG * .86, 0., .82));
+  c = mix(c, AMB, clamp(wY * .90, 0., .86));
+  c = mix(c, COR, clamp(wR * .86, 0., .82));
+  c += CYAN * .09 * exp(-length(d - vec2(.24, -.10)) * 2.4);
 
-  // Clean obsidian fade behind left headline & lower fold
   float mask = smoothstep(.98, .32, uv.y*.86 + (1. - uv.x)*.66);
   o = vec4(mix(OBS, c, mask), 1.); }`;
 

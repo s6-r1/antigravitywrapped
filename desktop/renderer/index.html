@@ -481,7 +481,7 @@ html.desktop-wide #stage {
 .c2-num { font-size: 250px; margin-top: 34px; }
 .c2-p { margin-top: 26px; }
 .mchart-wrap { margin-top: 30px; }
-.mchart { width: 100%; max-width: 660px; height: 92px; display: block; overflow: visible; }
+.mchart { width: 100%; max-width: 660px; height: 112px; display: block; overflow: visible; }
 .mchart line { stroke: rgba(242, 247, 255, 0.34); stroke-width: 14; stroke-linecap: round; }
 .mchart line.pk { stroke: var(--amber); }
 .mchart text { fill: var(--muted); font-size: 16px; font-weight: 400; text-anchor: middle; }
@@ -666,7 +666,7 @@ html.desktop-wide .mchart-wrap {
   max-width: 440px;
 }
 html.desktop-wide .mchart {
-  height: 62px;
+  height: 76px;
 }
 
 /* Desktop Card 3 */
@@ -1285,13 +1285,13 @@ function buildCardsMeta(D) {
   const marMin = D.marathon && D.marathon.durationMinutes ? Math.round(D.marathon.durationMinutes) : 0;
   const marDur = marMin >= 60 ? (Math.floor(marMin / 60) + 'h ' + (marMin % 60) + 'm') : (marMin > 0 ? marMin + 'm' : '');
   const monthSvg = months.length
-    ? '<svg class="mchart" viewBox="0 0 600 92" role="img" aria-label="Monthly prompt cadence">'
+    ? '<svg class="mchart" viewBox="0 0 600 112" role="img" aria-label="Monthly prompt cadence">'
       + months.map((m, idx) => {
           const x = 18 + idx * 48;
-          const h = Math.max(8, Math.round(((m.prompts || 0) / mMax) * 52));
+          const h = Math.max(8, Math.round(((m.prompts || 0) / mMax) * 44));
           const isPk = peakMonth && m.month === peakMonth.month;
-          return '<line class="' + (isPk ? 'pk' : '') + '" x1="' + x + '" y1="' + (64 - h) + '" x2="' + x + '" y2="64"/>'
-            + '<text class="' + (isPk ? 'pk' : '') + '" x="' + x + '" y="82">' + esc(String(m.month || '').slice(0, 1)) + '</text>';
+          return '<line class="' + (isPk ? 'pk' : '') + '" x1="' + x + '" y1="' + (56 - h) + '" x2="' + x + '" y2="56"/>'
+            + '<text class="' + (isPk ? 'pk' : '') + '" x="' + x + '" y="96">' + esc(String(m.month || '').slice(0, 1)) + '</text>';
         }).join('')
       + '</svg>'
     : '';
@@ -1454,71 +1454,77 @@ vec2 flow(vec2 p, float t, float a, float k){
   return p; }
 float streak(float x, float e){ return pow(.5 + .5*sin(x), e); }
 
+vec2 orgMove(float t, vec2 seed){
+  return vec2(
+    .09*sin(t*.71 + seed.x) + .05*cos(t*1.17 + seed.y*1.7) + .03*sin(t*1.83 + seed.x*2.3),
+    .08*cos(t*.63 + seed.y) + .05*sin(t*1.09 - seed.x*1.5) + .03*cos(t*1.67 + seed.y*2.1)
+  );
+}
+vec2 orgWarp(vec2 uv, float t){
+  return uv + .052*vec2(
+    sin(t*.85 + uv.y*2.6) + .5*cos(t*1.25 - uv.x*2.0),
+    cos(t*.74 + uv.x*2.4) + .5*sin(t*1.15 + uv.y*2.1)
+  );
+}
+// Signature Antigravity palette helper: ~60% Cobalt Blue body with luminous Green -> Amber -> Coral crown & Violet flank
+vec3 agAura(vec2 p, vec2 anchor, vec2 scale, float t){
+  vec2 sc = 1.0 / max(vec2(.08), scale);
+  vec2 cB1 = anchor + scale * vec2(.00, .18) + orgMove(t, vec2(1.1, 2.3)) * .65;
+  vec2 cB2 = anchor + scale * vec2(-.30, .10) + orgMove(t, vec2(3.7, 0.9)) * .55;
+  vec2 cB3 = anchor + scale * vec2(.28, .12) + orgMove(t, vec2(5.2, 4.1)) * .55;
+  vec2 cG  = anchor + scale * vec2(-.20, -.20) + orgMove(t, vec2(2.4, 5.7)) * .70;
+  vec2 cY  = anchor + scale * vec2(.02, -.26) + orgMove(t, vec2(4.6, 1.8)) * .70;
+  vec2 cR  = anchor + scale * vec2(.22, -.16) + orgMove(t, vec2(6.1, 3.2)) * .70;
+  vec2 cV  = anchor + scale * vec2(.32, .08) + orgMove(t, vec2(0.8, 4.9)) * .55;
+  float wB = max(exp(-dot((p-cB1)*sc*1.1,(p-cB1)*sc*1.1)), max(exp(-dot((p-cB2)*sc*1.4,(p-cB2)*sc*1.4)), exp(-dot((p-cB3)*sc*1.4,(p-cB3)*sc*1.4))));
+  float wG = exp(-dot((p-cG)*sc*2.5,(p-cG)*sc*2.5));
+  float wY = exp(-dot((p-cY)*sc*2.8,(p-cY)*sc*2.8));
+  float wR = exp(-dot((p-cR)*sc*2.5,(p-cR)*sc*2.5));
+  float wV = exp(-dot((p-cV)*sc*2.4,(p-cV)*sc*2.4));
+  vec3 c = mix(NAVY*.92, AZUR, clamp(wB * 1.15, 0., .96));
+  c = mix(c, VIO*.88, clamp(wV * .42, 0., .40));
+  c = mix(c, mix(TEAL, GRN, .68), clamp(wG * .86, 0., .82));
+  c = mix(c, AMB, clamp(wY * .90, 0., .86));
+  c = mix(c, COR, clamp(wR * .86, 0., .82));
+  return c;
+}
+
 vec3 s0(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  float asp = R.x / R.y;
-  float tm = t * .42;
-  vec2 drift = vec2(
-    .060 * sin(tm*.85 + uv.y*2.4) + .035 * cos(tm*.55 - uv.x*1.8),
-    .055 * cos(tm*.72 + uv.x*2.1) + .035 * sin(tm*.48 + uv.y*1.9)
-  );
-  vec2 p = uv + drift;
-  float sx = wide ? asp : 1.0;
-  vec2 cBlue = wide ? vec2(.66 + .09*sin(tm*.62), .48 + .08*cos(tm*.48)) : vec2(.52 + .08*sin(tm*.62), .42 + .07*cos(tm*.48));
-  vec2 cGrn  = wide ? vec2(.44 + .08*cos(tm*.54), .24 + .07*sin(tm*.68)) : vec2(.24 + .07*cos(tm*.54), .20 + .06*sin(tm*.68));
-  vec2 cAmb  = wide ? vec2(.62 + .08*sin(tm*.71 + 1.2), .14 + .07*cos(tm*.51)) : vec2(.50 + .07*sin(tm*.71 + 1.2), .11 + .06*cos(tm*.51));
-  vec2 cCor  = wide ? vec2(.84 + .07*cos(tm*.63 + 2.1), .22 + .08*sin(tm*.47)) : vec2(.78 + .07*cos(tm*.63 + 2.1), .18 + .07*sin(tm*.47));
-  vec2 cVio  = wide ? vec2(.88 + .07*sin(tm*.52 + 3.0), .58 + .08*cos(tm*.59)) : vec2(.84 + .06*sin(tm*.52 + 3.0), .42 + .07*cos(tm*.59));
-  float wBlue = exp(-dot((p - cBlue) * vec2(sx*1.65, 2.0), (p - cBlue) * vec2(sx*1.65, 2.0)));
-  float wGrn  = exp(-dot((p - cGrn)  * vec2(sx*2.35, 3.0), (p - cGrn)  * vec2(sx*2.35, 3.0)));
-  float wAmb  = exp(-dot((p - cAmb)  * vec2(sx*2.55, 3.3), (p - cAmb)  * vec2(sx*2.55, 3.3)));
-  float wCor  = exp(-dot((p - cCor)  * vec2(sx*2.25, 2.8), (p - cCor)  * vec2(sx*2.25, 2.8)));
-  float wVio  = exp(-dot((p - cVio)  * vec2(sx*2.40, 2.6), (p - cVio)  * vec2(sx*2.40, 2.6)));
-  vec3 c = mix(OBS, NAVY*.95, wide ? smoothstep(.98, .28, uv.y*.85 + (1. - uv.x)*.65) : smoothstep(.78, .26, uv.y));
-  c = mix(c, AZUR, clamp(wBlue * 1.05, 0., .92));
-  c = mix(c, mix(TEAL, GRN, .64), clamp(wGrn * .92, 0., .88));
-  c = mix(c, AMB, clamp(wAmb * .94, 0., .90));
-  c = mix(c, COR, clamp(wCor * .92, 0., .88));
-  c = mix(c, VIO*.90, clamp(wVio * .56, 0., .52));
+  float asp = R.x / R.y, tm = t * .68;
+  vec2 p = orgWarp(uv, tm);
+  vec2 anc = wide ? vec2(.66, .34) : vec2(.50, .30);
+  vec2 scl = wide ? vec2(.54 / max(.8, asp * .62), .48) : vec2(.78, .38);
+  vec3 c = agAura(p, anc, scl, tm);
   float mask = wide ? smoothstep(.98, .32, uv.y*.86 + (1. - uv.x)*.66) : smoothstep(1.62, .78, q.y + (1. - q.x)*.42);
   return mix(OBS, c, mask); }
 vec3 s1(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  float asp = R.x / R.y, tm = t * .40;
-  vec2 drift = vec2(.055*sin(tm*.8 + uv.y*2.2), .050*cos(tm*.68 + uv.x*2.0));
-  vec2 p = uv + drift;
-  float sx = wide ? asp : 1.0;
-  vec2 cBlue = wide ? vec2(.68 + .08*sin(tm*.6), .46 + .07*cos(tm*.5)) : vec2(.55 + .07*sin(tm*.6), .38 + .06*cos(tm*.5));
-  vec2 cTeal = wide ? vec2(.44 + .07*cos(tm*.5), .24 + .06*sin(tm*.6)) : vec2(.26 + .06*cos(tm*.5), .22 + .05*sin(tm*.6));
-  vec2 cWarm = wide ? vec2(.78 + .07*sin(tm*.7), .18 + .07*cos(tm*.5)) : vec2(.72 + .06*sin(tm*.7), .14 + .05*cos(tm*.5));
-  float wBlue = exp(-dot((p - cBlue) * vec2(sx*1.5, 2.0), (p - cBlue) * vec2(sx*1.5, 2.0)));
-  float wTeal = exp(-dot((p - cTeal) * vec2(sx*2.3, 2.9), (p - cTeal) * vec2(sx*2.3, 2.9)));
-  float wWarm = exp(-dot((p - cWarm) * vec2(sx*2.2, 2.8), (p - cWarm) * vec2(sx*2.2, 2.8)));
-  vec3 c = mix(OBS, NAVY*.95, wide ? smoothstep(.94, .28, uv.y*.88 + (1. - uv.x)*.58) : smoothstep(.78, .25, uv.y));
-  c = mix(c, AZUR, clamp(wBlue * 1.02, 0., .90));
-  c = mix(c, mix(TEAL, GRN, .52), clamp(wTeal * .84, 0., .80));
-  c = mix(c, mix(AMB, COR, smoothstep(.55, .88, p.x)), clamp(wWarm * .88, 0., .84));
-  float mask = wide ? smoothstep(.96, .30, uv.y*.88 + (1. - uv.x)*.60) : smoothstep(.82, .22, uv.y + (1. - uv.x)*.25);
+  float asp = R.x / R.y, tm = t * .64;
+  vec2 p = orgWarp(uv, tm + 7.2);
+  vec2 anc = wide ? vec2(.68, .36) : vec2(.52, .26);
+  vec2 scl = wide ? vec2(.52 / max(.8, asp * .62), .46) : vec2(.76, .34);
+  vec3 c = agAura(p, anc, scl, tm + 7.2);
+  float mask = wide ? smoothstep(.96, .30, uv.y*.88 + (1. - uv.x)*.60) : smoothstep(.80, .20, uv.y + (1. - uv.x)*.22);
   return mix(OBS, c, mask); }
 vec3 s2(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  float tm = t * .38;
-  vec2 w = flow(wide ? uv * vec2(R.x / R.y, 1.) : q, tm*.6, .045, 2.0);
+  float tm = t * .52;
+  vec2 w = flow(wide ? uv * vec2(R.x / R.y, 1.) : q, tm*.55, .045, 2.0);
   float v = wide ? (uv.y + .04*sin(w.x*2.2 + w.y*1.6 + tm*.4)) : (w.y*.62 + w.x*.3);
   vec3 c = mix(ICE, mix(ICE, CYAN, .20), smoothstep(.18, .50, v));
   c = mix(c, OBS, wide ? smoothstep(.40, .58, v) : smoothstep(.42, .74, v));
-  vec2 ce = wide ? vec2((.74 + .035*sin(tm*.7)) * R.x, (.48 + .035*cos(tm*.55)) * R.y) : vec2(.65 + .03*sin(tm*.7), .68 + .03*cos(tm*.55));
+  vec2 ce = wide ? vec2((.74 + .045*sin(tm*.75)) * R.x, (.48 + .04*cos(tm*.6)) * R.y) : vec2(.65 + .035*sin(tm*.75), .68 + .035*cos(tm*.6));
   float S = wide ? min(.46 * R.y, .28 * R.x) : 1.0;
   vec2 d = wide ? ((uv * R - ce) / S + .04*sin(w*3.)) : (w - ce);
-  float ca = cos(tm*.22), sa = sin(tm*.22);
+  float ca = cos(tm*.28), sa = sin(tm*.28);
   vec2 dr = vec2(d.x*ca - d.y*sa, d.x*sa + d.y*ca);
   float r = length(d);
-  vec3 oc = mix(NAVY, AZUR, smoothstep(.4, -.4, dr.y));
-  oc = mix(oc, TEAL*.96, smoothstep(.02, -.40, dr.x) * smoothstep(-.2, .25, dr.y) * .74);
-  oc = mix(oc, GRN*.95, smoothstep(-.04, -.40, dr.x) * smoothstep(.08, -.34, dr.y) * .84);
-  oc = mix(oc, ROSE*.92, smoothstep(.04, .40, dr.x) * smoothstep(-.2, .35, dr.y) * .68);
-  oc = mix(oc, COR*.98, smoothstep(.10, -.32, dr.y) * smoothstep(-.02, .35, dr.x) * .88);
-  oc = mix(oc, AMB, smoothstep(.14, -.38, dr.y) * (1. - smoothstep(-.05, .28, dr.x)*.45) * .86);
+  vec3 oc = mix(NAVY, AZUR, smoothstep(.45, -.45, dr.y));
+  oc = mix(oc, GRN*.95, smoothstep(-.02, -.38, dr.x) * smoothstep(.04, -.34, dr.y) * .80);
+  oc = mix(oc, AMB, smoothstep(.14, -.38, dr.y) * (1. - smoothstep(-.05, .28, dr.x)*.45) * .84);
+  oc = mix(oc, COR*.98, smoothstep(.10, -.32, dr.y) * smoothstep(.00, .35, dr.x) * .84);
+  oc = mix(oc, VIO*.90, smoothstep(.08, .42, dr.x) * smoothstep(-.1, .35, dr.y) * .52);
   oc *= mix(1., .22, smoothstep(-.02, .42, d.y - d.x*.15));
   c = mix(c, oc, wide ? smoothstep(.88, .44, r) : smoothstep(.43, .2, r));
   c += ICE * .14 * smoothstep(wide ? .24 : .12, .0, length(d + vec2(wide ? .22 : .12, wide ? .24 : .14)));
@@ -1527,85 +1533,62 @@ vec3 s3(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
   float S = wide ? min(.82 * R.y, .46 * R.x) : 1.0;
   vec2 ce = wide ? vec2(.70 * R.x, .50 * R.y) : vec2(0.6019, 0.6111);
-  vec2 d = wide ? (flow((uv * R - ce) / S, t*.35, .018, 3.6)) : (flow(q, t*.35, .016, 3.8) - ce);
+  vec2 d = wide ? (flow((uv * R - ce) / S, t*.48, .018, 3.6)) : (flow(q, t*.48, .016, 3.8) - ce);
   float r = length(d), a = atan(d.y, d.x), R0 = wide ? 0.22 : 0.2778;
-  float n = .5 + .5*sin(a*3. + t*.48 + 1.3*sin(a*5. - t*.38)), m = .5 + .5*sin(a - 2.2 + t*.28);
+  float n = .5 + .5*sin(a*3. + t*.65 + 1.3*sin(a*5. - t*.48)), m = .5 + .5*sin(a - 2.2 + t*.38);
   float I = r > R0 ? exp(-(r - R0) * ((wide ? 3.8 : 3.2) + 7.*n)) : exp(-(R0 - r) * 46.);
   I *= .35 + .65*m;
-  float ang = .5 + .5*sin(a + t*.32);
+  float ang = .5 + .5*sin(a + t*.45);
   vec3 c = mix(OBS, mix(NAVY, VIO*.45, ang), smoothstep(.15, 1.5, wide ? uv.y : q.y)*.42);
-  c = mix(c, mix(COR*.86, ROSE*.82, smoothstep(.2, .8, sin(a + .6 + t*.25)*.5 + .5)), smoothstep(.02, .28, I));
-  c = mix(c, AZUR, smoothstep(.20, .58, I));
-  c = mix(c, mix(TEAL, GRN*.92, .5 + .5*sin(a - 1.2 - t*.2)), smoothstep(.42, .68, I) * .52);
-  c = mix(c, mix(AMB, COR, .5 + .5*cos(a + t*.3)), smoothstep(.58, .82, I) * .68);
+  c = mix(c, AZUR, smoothstep(.05, .42, I));
+  c = mix(c, mix(COR*.90, VIO*.85, smoothstep(.2, .8, sin(a + .6 + t*.32)*.5 + .5)), smoothstep(.24, .52, I) * .62);
+  c = mix(c, mix(TEAL, GRN*.92, .5 + .5*sin(a - 1.2 - t*.28)), smoothstep(.42, .68, I) * .56);
+  c = mix(c, mix(AMB, COR, .5 + .5*cos(a + t*.38)), smoothstep(.58, .82, I) * .72);
   c = mix(c, CYAN, smoothstep(.74, .92, I));
   c = mix(c, ICE, smoothstep(.88, 1., I));
   return c; }
 vec3 s4(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  float tm = t * .40;
-  vec2 p = uv + vec2(.055*sin(tm*.75 + uv.y*2.1), .05*cos(tm*.6 + uv.x*1.8));
-  float sx = wide ? (R.x / R.y) : 1.0;
-  vec2 c1 = vec2(.62 + .09*sin(tm*.6), .46 + .08*cos(tm*.5));
-  vec2 c2 = vec2(.38 + .08*cos(tm*.5), .28 + .07*sin(tm*.65));
-  vec2 c3 = vec2(.80 + .08*sin(tm*.7 + 1.4), .24 + .07*cos(tm*.55));
-  float w1 = exp(-dot((p - c1)*vec2(sx*1.3, 1.7), (p - c1)*vec2(sx*1.3, 1.7)));
-  float w2 = exp(-dot((p - c2)*vec2(sx*1.8, 2.2), (p - c2)*vec2(sx*1.8, 2.2)));
-  float w3 = exp(-dot((p - c3)*vec2(sx*1.9, 2.3), (p - c3)*vec2(sx*1.9, 2.3)));
-  float lit = wide ? smoothstep(.05, .86, p.x) : smoothstep(.05, .85, p.x) * (.65 + .35*smoothstep(.95, .25, uv.y));
-  vec3 c = mix(OBS, NAVY*.95, .4 + .6*w1);
-  c = mix(c, AZUR, clamp(w1 * .92, 0., .88));
-  c = mix(c, mix(TEAL, GRN, .55), clamp(w2 * .84, 0., .80));
-  c = mix(c, mix(AMB, COR, smoothstep(.58, .88, p.x)), clamp(w3 * .86, 0., .82));
-  c = mix(c, ROSE*.85, smoothstep(.74, .98, p.x) * .45);
-  return mix(OBS, c, lit); }
+  float asp = R.x / R.y, tm = t * .66;
+  vec2 p = orgWarp(uv, tm + 14.5);
+  vec2 anc = wide ? vec2(.72, .46) : vec2(.50, .30);
+  vec2 scl = wide ? vec2(.52 / max(.8, asp * .62), .48) : vec2(.78, .38);
+  vec3 c = agAura(p, anc, scl, tm + 14.5);
+  float lit = wide ? smoothstep(.06, .78, p.x) : smoothstep(.86, .20, uv.y);
+  return mix(OBS, c, lit * .92); }
 vec3 s5(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  float S = wide ? min(.84 * R.y, .46 * R.x) : 1.0, tm = t * .42;
-  vec2 ce = wide ? vec2((.70 + .03*sin(tm*.6)) * R.x, (.50 + .03*cos(tm*.5)) * R.y) : vec2(.50 + .03*sin(tm*.6), .58 + .03*cos(tm*.5));
+  float asp = R.x / R.y, tm = t * .68;
+  float S = wide ? min(.84 * R.y, .46 * R.x) : 1.0;
+  vec2 orb = vec2(.03*sin(tm*.65), .03*cos(tm*.55));
+  vec2 ce = wide ? vec2((.70 + orb.x) * R.x, (.50 + orb.y) * R.y) : vec2(.50 + orb.x, .58 + orb.y);
   vec2 d = wide ? ((uv * R - ce) / S) : (q - ce);
-  float r = length(d), qang = atan(d.y, d.x) - tm*.5;
-  vec3 c = mix(NAVY*.95, AZUR, .68 + .32*sin(qang + r*2.2));
-  c = mix(c, COR*.96, smoothstep(.35, .95, sin(qang + 0.5)*.5 + .5) * .68);
-  c = mix(c, AMB*.96, smoothstep(.40, .95, cos(qang - 0.9)*.5 + .5) * .64);
-  c = mix(c, TEAL*.92, smoothstep(.48, .96, sin(qang + 1.8)*.5 + .5) * .50);
-  c = mix(c, GRN*.90, smoothstep(.52, .98, sin(qang + 2.5)*.5 + .5) * .46);
-  c = mix(c, ROSE*.88, smoothstep(.50, .96, cos(qang + 2.1)*.5 + .5) * .44);
-  c = mix(c, mix(AZUR, ICE, .42), exp(-r*(wide ? 11. : 13.)) * .68);
+  float r = length(d);
+  vec2 p = orgWarp(uv, tm + 21.3);
+  vec2 anc = wide ? vec2(.70, .50) : vec2(.50, .33);
+  vec2 scl = wide ? vec2(.44 / max(.8, asp * .62), .44) : vec2(.70, .32);
+  vec3 c = agAura(p, anc, scl, tm + 21.3);
+  c = mix(c, mix(AZUR, ICE, .45), exp(-r*(wide ? 11. : 13.)) * .68);
   float fall = wide ? smoothstep(.82, .18, r) : (smoothstep(.74, .2, r) * smoothstep(1.2, .78, q.y));
   return mix(OBS, c, fall); }
 vec3 s6(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  float asp = R.x / R.y, tm = t * .42, sx = wide ? asp : 1.0;
-  vec2 p = uv + vec2(.055*sin(tm*.8 + uv.y*2.2), .045*cos(tm*.65 + uv.x*2.0));
-  vec2 cBlue = vec2(.45 + .09*sin(tm*.6), .20 + .06*cos(tm*.5));
-  vec2 cGrn  = vec2(.24 + .08*cos(tm*.55), .18 + .05*sin(tm*.65));
-  vec2 cWarm = vec2(.76 + .08*sin(tm*.7), .18 + .06*cos(tm*.55));
-  float wBlue = exp(-dot((p - cBlue)*vec2(sx*1.4, 3.0), (p - cBlue)*vec2(sx*1.4, 3.0)));
-  float wGrn  = exp(-dot((p - cGrn) *vec2(sx*2.0, 3.4), (p - cGrn) *vec2(sx*2.0, 3.4)));
-  float wWarm = exp(-dot((p - cWarm)*vec2(sx*1.8, 3.2), (p - cWarm)*vec2(sx*1.8, 3.2)));
-  vec3 c = mix(NAVY*.95, AZUR, clamp(wBlue * 1.05, 0., .92));
-  c = mix(c, mix(TEAL, GRN, .56), clamp(wGrn * .85, 0., .80));
-  c = mix(c, mix(AMB, COR, smoothstep(.62, .92, p.x)), clamp(wWarm * .90, 0., .86));
-  c = mix(c, ROSE*.88, smoothstep(.78, .98, p.x) * .45);
-  float m = wide ? smoothstep(.46, .16, uv.y + .035*sin(p.x*3.0 + tm)) : smoothstep(.74, .48, q.y + .04*sin(p.x*3.0 + tm));
+  float asp = R.x / R.y, tm = t * .66;
+  vec2 p = orgWarp(uv, tm + 3.8);
+  vec2 anc = wide ? vec2(.54, .24) : vec2(.50, .21);
+  vec2 scl = wide ? vec2(.62 / max(.8, asp * .62), .34) : vec2(.80, .30);
+  vec3 c = agAura(p, anc, scl, tm + 3.8);
+  float m = wide ? smoothstep(.46, .16, uv.y + .035*sin(p.x*3.0 + tm)) : smoothstep(.72, .42, q.y + .03*sin(p.x*3.0 + tm));
   return mix(OBS, c, m); }
 vec3 s7(vec2 q, vec2 uv, float t){
   bool wide = R.x > R.y;
-  float asp = R.x / R.y, tm = t * .38, sx = wide ? asp : 1.0;
-  vec2 p = uv + vec2(.05*sin(tm*.75 + uv.y*2.0), .045*cos(tm*.62 + uv.x*1.8));
-  vec2 c1 = wide ? vec2(.72 + .07*sin(tm*.6), .42 + .06*cos(tm*.5)) : vec2(.55 + .06*sin(tm*.6), .46 + .05*cos(tm*.5));
-  vec2 c2 = wide ? vec2(.45 + .06*cos(tm*.5), .24 + .05*sin(tm*.6)) : vec2(.24 + .05*cos(tm*.5), .25 + .04*sin(tm*.6));
-  vec2 c3 = wide ? vec2(.84 + .06*sin(tm*.7), .72 + .06*cos(tm*.5)) : vec2(.76 + .05*sin(tm*.7), .78 + .05*cos(tm*.5));
-  float w1 = exp(-dot((p - c1)*vec2(sx*1.3, 1.7), (p - c1)*vec2(sx*1.3, 1.7)));
-  float w2 = exp(-dot((p - c2)*vec2(sx*1.9, 2.3), (p - c2)*vec2(sx*1.9, 2.3)));
-  float w3 = exp(-dot((p - c3)*vec2(sx*2.0, 2.4), (p - c3)*vec2(sx*2.0, 2.4)));
-  vec3 c = mix(OBS, NAVY*.95, .45 + .55*w1);
-  c = mix(c, AZUR, clamp(w1 * .95, 0., .90));
-  c = mix(c, mix(TEAL, GRN, .58), clamp(w2 * .82, 0., .78));
-  c = mix(c, mix(COR, AMB, .5), clamp(w3 * .80, 0., .76));
+  float asp = R.x / R.y, tm = t * .64;
+  vec2 p = orgWarp(uv, tm + 11.1);
+  vec2 anc = wide ? vec2(.72, .48) : vec2(.52, .32);
+  vec2 scl = wide ? vec2(.54 / max(.8, asp * .62), .48) : vec2(.78, .38);
+  vec3 c = agAura(p, anc, scl, tm + 11.1);
   float lit = wide ? smoothstep(.04, .75, p.x) : (.55 + .45*smoothstep(.95, .20, uv.y));
-  return mix(OBS, c, lit * .82); }
+  return mix(OBS, c, lit * .88); }
 vec3 scene(int i, vec2 q, vec2 uv, float t){
   if (i == 0) return s0(q, uv, t); if (i == 1) return s1(q, uv, t); if (i == 2) return s2(q, uv, t); if (i == 3) return s3(q, uv, t);
   if (i == 4) return s4(q, uv, t); if (i == 5) return s7(q, uv, t); if (i == 6) return s5(q, uv, t); return s6(q, uv, t); }

@@ -490,7 +490,7 @@ html.desktop-wide #stage {
 .c2-num { font-size: 250px; margin-top: 34px; }
 .c2-p { margin-top: 26px; }
 .mchart-wrap { margin-top: 30px; }
-.mchart { width: 100%; max-width: 660px; height: 92px; display: block; overflow: visible; }
+.mchart { width: 100%; max-width: 660px; height: 112px; display: block; overflow: visible; }
 .mchart line { stroke: rgba(242, 247, 255, 0.34); stroke-width: 14; stroke-linecap: round; }
 .mchart line.pk { stroke: var(--amber); }
 .mchart text { fill: var(--muted); font-size: 16px; font-weight: 400; text-anchor: middle; }
@@ -675,7 +675,7 @@ html.desktop-wide .mchart-wrap {
   max-width: 440px;
 }
 html.desktop-wide .mchart {
-  height: 62px;
+  height: 76px;
 }
 
 /* Desktop Card 3 */
