@@ -119,6 +119,12 @@ ${mode === 'demo' ? '<a class="back-pill" href="./index.html" aria-label="Back t
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="rec-pill" id="rec-pill" hidden role="status" aria-live="polite">
+  <span class="rec-dot" aria-hidden="true"></span>
+  <span id="rec-status">Preparing video…</span>
+  <button id="btn-rec-cancel" class="share-like" type="button"><span>Cancel</span></button>
+</div>
+
 <div class="bottom-actions">
   <button id="btn-prev" class="dock-icon-btn" type="button" title="Previous card (Left arrow)" aria-label="Previous card"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>
   <button id="btn-pause" class="dock-icon-btn" type="button" title="Pause / Resume auto-advance (Space)" aria-label="Pause or resume" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3" width="3" height="10" rx="0.8"/><rect x="9.5" y="3" width="3" height="10" rx="0.8"/></svg></button>
@@ -130,6 +136,7 @@ ${mode === 'demo' ? '<a class="back-pill" href="./index.html" aria-label="Back t
   ${mode === 'desktop' ? `<button id="btn-folder" class="share-like" type="button" title="Choose a different Antigravity data folder"><span>Folder</span></button>
   <button id="btn-phone" class="share-like" type="button" title="Send story cards to your phone via private QR code"><span>Send to phone</span></button>` : ''}
   <span class="dock-sep" aria-hidden="true"></span>
+  <button id="btn-video" class="share-like" type="button" title="Save full recap as video"><span>Save video</span></button>
   <button id="share" type="button" title="Save or share this card as 1080x1920 PNG"><span>Share</span><svg width="22" height="12" viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 6h25M20 1l5 5-5 5"/></svg></button>
 </div>
 
@@ -853,6 +860,7 @@ const folio = document.getElementById('folio');
 let META = [], cards = [], fills = [];
 const DUR = 7000;
 let cur = -1, elapsed = 0, last = performance.now(), held = false, paused = RM, downAt = 0;
+let recordingVideo = false;
 
 function countUp(card) {
   if (RM || !card) return;
@@ -979,7 +987,7 @@ function fit() {
 function tick(now) {
   const dt = Math.min(100, now - last); last = now;
   const quizBlocking = cards[cur] && cards[cur].classList.contains('quiz-locked');
-  if (!paused && !held && !quizBlocking && !document.hidden && cards.length) {
+  if (!recordingVideo && !paused && !held && !quizBlocking && !document.hidden && cards.length) {
     elapsed += dt;
     if (elapsed >= DUR) {
       if (cur < cards.length - 1) go(cur + 1);
@@ -1128,11 +1136,827 @@ function schedulePrewarm() {
   }, 2400);
 }
 
-document.querySelector('.nav.prev')?.addEventListener('pointerdown', () => { downAt = performance.now(); held = true; });
-document.querySelector('.nav.next')?.addEventListener('pointerdown', () => { downAt = performance.now(); held = true; });
+document.querySelector('.nav.prev')?.addEventListener('pointerdown', () => { if (recordingVideo) return; downAt = performance.now(); held = true; });
+document.querySelector('.nav.next')?.addEventListener('pointerdown', () => { if (recordingVideo) return; downAt = performance.now(); held = true; });
 addEventListener('pointerup', () => { held = false; });
-document.querySelector('.nav.prev')?.addEventListener('click', () => { if (performance.now() - downAt < 450) go(cur - 1); });
-document.querySelector('.nav.next')?.addEventListener('click', () => { if (performance.now() - downAt < 450) go(cur + 1); });
+document.querySelector('.nav.prev')?.addEventListener('click', () => { if (!recordingVideo && performance.now() - downAt < 450) go(cur - 1); });
+document.querySelector('.nav.next')?.addEventListener('click', () => { if (!recordingVideo && performance.now() - downAt < 450) go(cur + 1); });
+
+function pickVideoMimeType() {
+  if (typeof MediaRecorder === 'undefined') return '';
+  const candidates = [
+    'video/mp4;codecs=avc1.42E01E',
+    'video/mp4;codecs=h264',
+    'video/mp4',
+    'video/webm;codecs=vp9',
+    'video/webm;codecs=vp8',
+    'video/webm',
+  ];
+  for (const m of candidates) {
+    try { if (MediaRecorder.isTypeSupported(m)) return m; } catch {}
+  }
+  return '';
+}
+
+function drawSvgElementToCtx(x, svg, X, Yy, s, applyCanvasFont, skipLines) {
+  const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  if (!r.width || !vb || !vb.width) return;
+  const k = r.width / s / vb.width;
+  x.save(); x.translate(X(r), Yy(r)); x.scale(k, k); x.translate(-vb.x, -vb.y);
+  for (const e of svg.querySelectorAll('rect,line,circle,path,text')) {
+    if (skipLines && e.tagName === 'line') continue;
+    const cs = getComputedStyle(e), a = n => +e.getAttribute(n);
+    x.strokeStyle = /current/i.test(cs.stroke) ? cs.color : cs.stroke;
+    x.lineWidth = parseFloat(cs.strokeWidth); x.lineCap = cs.strokeLinecap;
+    if (e.tagName === 'text') {
+      applyCanvasFont(x, cs); x.fillStyle = cs.fill; x.textBaseline = 'middle';
+      x.textAlign = { start: 'left', middle: 'center', end: 'right' }[cs.textAnchor] || 'left';
+      x.fillText(e.textContent, a('x'), a('y'));
+    } else if (e.tagName === 'rect') {
+      const rw = a('width'), rh = a('height'), rx = Math.min(a('rx') || 0, rw / 2, rh / 2);
+      x.beginPath();
+      if (typeof x.roundRect === 'function') x.roundRect(a('x'), a('y'), rw, rh, rx);
+      else x.rect(a('x'), a('y'), rw, rh);
+      if (cs.fill && cs.fill !== 'none') { x.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; x.fill(); }
+      if (x.lineWidth && cs.stroke && cs.stroke !== 'none') x.stroke();
+    } else if (e.tagName === 'path') {
+      if (cs.fill && cs.fill !== 'none') { x.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; x.fill(new Path2D(e.getAttribute('d'))); }
+      if (x.lineWidth && cs.stroke && cs.stroke !== 'none') x.stroke(new Path2D(e.getAttribute('d')));
+    } else {
+      x.beginPath();
+      e.tagName === 'line' ? (x.moveTo(a('x1'), a('y1')), x.lineTo(a('x2'), a('y2'))) : x.arc(a('cx'), a('cy'), a('r'), 0, Math.PI * 2);
+      if (cs.fill && cs.fill !== 'none') { x.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; x.fill(); }
+      if (x.lineWidth && cs.stroke && cs.stroke !== 'none') x.stroke();
+    }
+  }
+  x.restore();
+}
+
+function captureAllCardLayers() {
+  const wasDesktopWide = html.classList.contains('desktop-wide');
+  const prevTop = stage.style.top;
+  const prevTransform = stage.style.transform;
+  const prevLt = stage.classList.contains('lt');
+  const prevFolio = folio.textContent;
+  const lockedCards = cards.filter(c => c.classList.contains('quiz-locked'));
+  lockedCards.forEach(c => c.classList.remove('quiz-locked'));
+  stage.classList.add('exporting-png');
+  let freeze = null;
+
+  if (wasDesktopWide) {
+    freeze = document.createElement('canvas');
+    freeze.width = cv.width; freeze.height = cv.height;
+    freeze.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;z-index:25;pointer-events:none;background:#080a0f;';
+    try { freeze.getContext('2d').drawImage(cv, 0, 0); } catch {}
+    document.body.appendChild(freeze);
+    html.classList.remove('desktop-wide');
+  }
+  stage.style.top = '';
+  stage.style.transform = 'translate(-50%,-50%) scale(1)';
+  fitText();
+
+  const fontStr = cs => cs.fontStyle + ' ' + cs.fontWeight + ' expanded ' + cs.fontSize + ' ' + cs.fontFamily;
+  const applyCanvasFont = (ctx, cs) => {
+    ctx.font = fontStr(cs);
+    if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
+  };
+  const makeLayer = () => {
+    const c = document.createElement('canvas');
+    c.width = 1080; c.height = 1920;
+    return { canvas: c, ctx: c.getContext('2d') };
+  };
+
+  try {
+    const o = stage.getBoundingClientRect(), s = o.width / 1080;
+    const X = r => (r.left - o.left) / s, Yy = r => (r.top - o.top) / s;
+    const rg = document.createRange();
+    const layers = [];
+
+    for (let k = 0; k < cards.length; k++) {
+      const card = cards[k];
+      const lt = !!META[k].lt;
+      stage.classList.toggle('lt', lt);
+      folio.textContent = pad(k + 1) + ' / ' + pad(cards.length);
+      card.getAnimations({ subtree: true }).forEach(a => a.finish());
+      card.querySelectorAll('.cnt').forEach(c => { c.textContent = F[c.dataset.f](+c.dataset.v); });
+
+      const chrome = makeLayer();
+      for (const root of [document.getElementById('mark'), document.getElementById('folio'), document.getElementById('site')]) {
+        if (!root) continue;
+        for (const svg of root.querySelectorAll('svg')) {
+          if (getComputedStyle(svg).display === 'none') continue;
+          drawSvgElementToCtx(chrome.ctx, svg, X, Yy, s, applyCanvasFont, false);
+        }
+        chrome.ctx.textAlign = 'left'; chrome.ctx.textBaseline = 'alphabetic';
+        const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n; (n = tw.nextNode());) {
+          const p = n.parentElement; if (!p || p.closest('svg,.sr')) continue;
+          const cs = getComputedStyle(p); applyCanvasFont(chrome.ctx, cs); chrome.ctx.fillStyle = cs.color;
+          const asc = chrome.ctx.measureText('H').fontBoundingBoxAscent, txt = n.data;
+          for (let i = 0; i < txt.length; i++) {
+            if (!txt[i].trim()) continue;
+            rg.setStart(n, i); rg.setEnd(n, i + 1);
+            const r = rg.getBoundingClientRect();
+            if (r.width) chrome.ctx.fillText(txt[i], X(r), Yy(r) + asc);
+          }
+        }
+      }
+
+      const groupMap = new Map();
+      const getGroup = (el) => {
+        const inEl = el.closest('.in');
+        const rise = Boolean(inEl);
+        const d = inEl ? (parseFloat(inEl.style.getPropertyValue('--d')) || 0) : 0;
+        const key = rise ? 'in:' + d : 'static';
+        if (!groupMap.has(key)) {
+          const l = makeLayer();
+          groupMap.set(key, { rise, delayMs: rise ? d * 120 + 250 : 0, canvas: l.canvas, ctx: l.ctx });
+        }
+        return groupMap.get(key);
+      };
+
+      for (const e of card.querySelectorAll('*')) {
+        if (e.closest('svg,.quiz-wrap,.theme-bar') || getComputedStyle(e).display === 'none') continue;
+        const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+        const grp = getGroup(e);
+        for (const [side, y] of [['Top', Yy(r)], ['Bottom', (r.bottom - o.top) / s - 1]]) {
+          const bw = parseFloat(cs['border' + side + 'Width']);
+          if (bw) { grp.ctx.fillStyle = cs['border' + side + 'Color']; grp.ctx.fillRect(X(r), y, r.width / s, bw); }
+        }
+      }
+
+      let dial = null;
+      let aura = null;
+      for (const svg of card.querySelectorAll('svg')) {
+        if (svg.closest('.quiz-wrap,.theme-bar') || getComputedStyle(svg).display === 'none' || svg.classList.contains('dial-wide')) continue;
+        if (svg.classList.contains('dial-portrait')) {
+          const dialLayer = makeLayer();
+          drawSvgElementToCtx(dialLayer.ctx, svg, X, Yy, s, applyCanvasFont, true);
+          const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, ks = r.width / s / vb.width;
+          const ox = X(r), oy = Yy(r);
+          const lines = [];
+          for (const ln of svg.querySelectorAll('line')) {
+            const cs = getComputedStyle(ln);
+            const hIdx = parseFloat(ln.style.getPropertyValue('--h')) || 0;
+            lines.push({
+              x1: ox + (+ln.getAttribute('x1') - vb.x) * ks,
+              y1: oy + (+ln.getAttribute('y1') - vb.y) * ks,
+              x2: ox + (+ln.getAttribute('x2') - vb.x) * ks,
+              y2: oy + (+ln.getAttribute('y2') - vb.y) * ks,
+              stroke: /current/i.test(cs.stroke) ? cs.color : cs.stroke,
+              lineWidth: parseFloat(cs.strokeWidth) * ks,
+              delayMs: hIdx * 40 + 300,
+            });
+          }
+          dial = { staticCanvas: dialLayer.canvas, lines };
+        } else if (svg.classList.contains('aura-emblem')) {
+          const ac = document.createElement('canvas');
+          ac.width = 540; ac.height = 540;
+          const ax = ac.getContext('2d');
+          const r = svg.getBoundingClientRect();
+          const cx = X(r) + r.width / s / 2, cy = Yy(r) + r.height / s / 2;
+          const vb = svg.viewBox.baseVal;
+          const ks = 540 / vb.width;
+          ax.save(); ax.scale(ks, ks); ax.translate(-vb.x, -vb.y);
+          for (const e of svg.querySelectorAll('line,circle,path,text')) {
+            const cs = getComputedStyle(e), a = n => +e.getAttribute(n);
+            ax.strokeStyle = /current/i.test(cs.stroke) ? cs.color : cs.stroke;
+            ax.lineWidth = parseFloat(cs.strokeWidth); ax.lineCap = cs.strokeLinecap;
+            if (e.tagName === 'path') {
+              if (cs.fill && cs.fill !== 'none') { ax.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; ax.fill(new Path2D(e.getAttribute('d'))); }
+              if (ax.lineWidth && cs.stroke && cs.stroke !== 'none') ax.stroke(new Path2D(e.getAttribute('d')));
+            } else {
+              ax.beginPath();
+              e.tagName === 'line' ? (ax.moveTo(a('x1'), a('y1')), ax.lineTo(a('x2'), a('y2'))) : ax.arc(a('cx'), a('cy'), a('r'), 0, Math.PI * 2);
+              if (cs.fill && cs.fill !== 'none') { ax.fillStyle = /current/i.test(cs.fill) ? cs.color : cs.fill; ax.fill(); }
+              if (ax.lineWidth && cs.stroke && cs.stroke !== 'none') ax.stroke();
+            }
+          }
+          ax.restore();
+          aura = { canvas: ac, cx, cy };
+        } else {
+          const grp = getGroup(svg);
+          drawSvgElementToCtx(grp.ctx, svg, X, Yy, s, applyCanvasFont, false);
+        }
+      }
+
+      const counters = [];
+      for (const el of card.querySelectorAll('.cnt')) {
+        if (el.closest('.quiz-wrap,.theme-bar') || getComputedStyle(el).display === 'none') continue;
+        const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+        const grp = getGroup(el);
+        const tmpCtx = grp.ctx;
+        applyCanvasFont(tmpCtx, cs);
+        const asc = tmpCtx.measureText('H').fontBoundingBoxAscent;
+        const alignRight = Boolean(el.closest('.rows b') && el.parentElement && el.parentElement.childNodes.length === 1);
+        counters.push({
+          x: alignRight ? X(r) + r.width / s : X(r),
+          y: Yy(r) + asc,
+          alignRight,
+          font: fontStr(cs),
+          color: cs.color,
+          v: +el.dataset.v,
+          f: el.dataset.f,
+          rise: grp.rise,
+          delayMs: grp.delayMs,
+        });
+      }
+
+      const tw = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      for (let n; (n = tw.nextNode());) {
+        const p = n.parentElement;
+        if (!p || p.closest('svg,.sr,.cnt,.dial-wide,.quiz-wrap,.theme-bar') || getComputedStyle(p).display === 'none') continue;
+        const grp = getGroup(p);
+        const cs = getComputedStyle(p);
+        grp.ctx.textAlign = 'left'; grp.ctx.textBaseline = 'alphabetic';
+        applyCanvasFont(grp.ctx, cs); grp.ctx.fillStyle = cs.color;
+        const asc = grp.ctx.measureText('H').fontBoundingBoxAscent, txt = n.data;
+        for (let i = 0; i < txt.length; i++) {
+          if (!txt[i].trim()) continue;
+          rg.setStart(n, i); rg.setEnd(n, i + 1);
+          const r = rg.getBoundingClientRect();
+          if (r.width) grp.ctx.fillText(txt[i], X(r), Yy(r) + asc);
+        }
+      }
+
+      layers.push({
+        lt,
+        chrome: chrome.canvas,
+        groups: [...groupMap.values()].map(g => ({ rise: g.rise, delayMs: g.delayMs, canvas: g.canvas })),
+        counters,
+        dial,
+        aura,
+      });
+    }
+    return layers;
+  } finally {
+    stage.classList.remove('exporting-png');
+    lockedCards.forEach(c => c.classList.add('quiz-locked'));
+    stage.classList.toggle('lt', prevLt);
+    folio.textContent = prevFolio;
+    stage.style.top = prevTop;
+    stage.style.transform = prevTransform;
+    if (wasDesktopWide) {
+      html.classList.add('desktop-wide');
+    }
+    fit();
+    if (freeze && freeze.parentNode) freeze.remove();
+  }
+}
+
+let cancelRecFn = null;
+document.getElementById('btn-rec-cancel')?.addEventListener('click', () => {
+  if (cancelRecFn) cancelRecFn();
+});
+
+function buildMp4FromAvcChunks(chunks, width, height, fps, avcCBytes) {
+  const timescale = fps * 1000;
+  const sampleDelta = 1000;
+  const totalDuration = chunks.length * sampleDelta;
+  const u32 = n => new Uint8Array([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
+  const u16 = n => new Uint8Array([(n >>> 8) & 255, n & 255]);
+  const str = s => Uint8Array.from(s, c => c.charCodeAt(0));
+  const concat = (...arrs) => {
+    let len = 0;
+    for (const a of arrs) len += a.byteLength;
+    const out = new Uint8Array(len);
+    let off = 0;
+    for (const a of arrs) { out.set(a, off); off += a.byteLength; }
+    return out;
+  };
+  const box = (type, ...parts) => {
+    const body = concat(...parts);
+    return concat(u32(body.byteLength + 8), str(type), body);
+  };
+  const fullBox = (type, ver, flags, ...parts) =>
+    box(type, new Uint8Array([ver, (flags >>> 16) & 255, (flags >>> 8) & 255, flags & 255]), ...parts);
+
+  const ftyp = box('ftyp', str('isom'), u32(512), str('isom'), str('iso2'), str('avc1'), str('mp41'));
+
+  let mdatSize = 0;
+  const keyIndices = [];
+  const sampleSizes = new Uint8Array(chunks.length * 4);
+  const sdv = new DataView(sampleSizes.buffer);
+  for (let i = 0; i < chunks.length; i++) {
+    const sz = chunks[i].data.byteLength;
+    mdatSize += sz;
+    sdv.setUint32(i * 4, sz, false);
+    if (chunks[i].isKey) keyIndices.push(i + 1);
+  }
+
+  const mdatPayload = new Uint8Array(mdatSize);
+  let mOff = 0;
+  for (let i = 0; i < chunks.length; i++) {
+    mdatPayload.set(chunks[i].data, mOff);
+    mOff += chunks[i].data.byteLength;
+  }
+  const mdat = concat(u32(mdatSize + 8), str('mdat'), mdatPayload);
+
+  const matrix = concat(
+    u32(0x00010000), u32(0), u32(0),
+    u32(0), u32(0x00010000), u32(0),
+    u32(0), u32(0), u32(0x40000000)
+  );
+  const mvhd = fullBox('mvhd', 0, 0,
+    u32(0), u32(0), u32(timescale), u32(totalDuration),
+    u32(0x00010000), u16(0x0100), new Uint8Array(10),
+    matrix, new Uint8Array(24), u32(2)
+  );
+  const tkhd = fullBox('tkhd', 0, 3,
+    u32(0), u32(0), u32(1), u32(0), u32(totalDuration),
+    new Uint8Array(8), u16(0), u16(0), u16(0), u16(0),
+    matrix, u32(width << 16), u32(height << 16)
+  );
+  const mdhd = fullBox('mdhd', 0, 0,
+    u32(0), u32(0), u32(timescale), u32(totalDuration), u16(0x55c4), u16(0)
+  );
+  const hdlr = fullBox('hdlr', 0, 0, u32(0), str('vide'), new Uint8Array(12), str('VideoHandler\0'));
+  const vmhd = fullBox('vmhd', 0, 1, new Uint8Array(8));
+  const dref = fullBox('dref', 0, 0, u32(1), fullBox('url ', 0, 1));
+  const dinf = box('dinf', dref);
+
+  const avcC = box('avcC', avcCBytes);
+  const avc1 = box('avc1',
+    new Uint8Array(6), u16(1), new Uint8Array(16),
+    u16(width), u16(height),
+    u32(0x00480000), u32(0x00480000), u32(0), u16(1),
+    new Uint8Array(32), u16(0x0018), u16(0xffff),
+    avcC
+  );
+  const stsd = fullBox('stsd', 0, 0, u32(1), avc1);
+  const stts = fullBox('stts', 0, 0, u32(1), u32(chunks.length), u32(sampleDelta));
+  const stssEntries = new Uint8Array(keyIndices.length * 4);
+  const kdv = new DataView(stssEntries.buffer);
+  for (let i = 0; i < keyIndices.length; i++) kdv.setUint32(i * 4, keyIndices[i], false);
+  const stss = fullBox('stss', 0, 0, u32(keyIndices.length), stssEntries);
+  const stsc = fullBox('stsc', 0, 0, u32(1), u32(1), u32(chunks.length), u32(1));
+  const stsz = fullBox('stsz', 0, 0, u32(0), u32(chunks.length), sampleSizes);
+  const stco = fullBox('stco', 0, 0, u32(1), u32(ftyp.byteLength + 8));
+
+  const stbl = box('stbl', stsd, stts, stss, stsc, stsz, stco);
+  const minf = box('minf', vmhd, dinf, stbl);
+  const mdia = box('mdia', mdhd, hdlr, minf);
+  const trak = box('trak', tkhd, mdia);
+  const moov = box('moov', mvhd, trak);
+
+  return new Blob([ftyp, mdat, moov], { type: 'video/mp4' });
+}
+
+function buildWebmFromChunks(chunks, width, height, durationMs, codecId) {
+  const vint = (val) => {
+    if (val < 0x7f) return new Uint8Array([0x80 | val]);
+    if (val < 0x3fff) return new Uint8Array([0x40 | (val >> 8), val & 255]);
+    if (val < 0x1fffff) return new Uint8Array([0x20 | (val >> 16), (val >> 8) & 255, val & 255]);
+    return new Uint8Array([0x10 | ((val >>> 24) & 0x0f), (val >>> 16) & 255, (val >>> 8) & 255, val & 255]);
+  };
+  const uintBytes = (n) => {
+    if (n === 0) return new Uint8Array([0]);
+    const b = [];
+    let v = n;
+    while (v > 0) { b.unshift(v & 255); v = Math.floor(v / 256); }
+    return new Uint8Array(b);
+  };
+  const float64 = (n) => {
+    const b = new Uint8Array(8);
+    new DataView(b.buffer).setFloat64(0, n, false);
+    return b;
+  };
+  const concat = (...arrs) => {
+    let len = 0;
+    for (const a of arrs) len += a.byteLength;
+    const out = new Uint8Array(len);
+    let off = 0;
+    for (const a of arrs) { out.set(a, off); off += a.byteLength; }
+    return out;
+  };
+  const el = (idBytes, payload) => concat(new Uint8Array(idBytes), vint(payload.byteLength), payload);
+  const str = s => Uint8Array.from(s, c => c.charCodeAt(0));
+
+  const ebml = el([0x1a, 0x45, 0xdf, 0xa3], concat(
+    el([0x42, 0x86], uintBytes(1)),
+    el([0x42, 0xf7], uintBytes(1)),
+    el([0x42, 0xf2], uintBytes(4)),
+    el([0x42, 0xf3], uintBytes(8)),
+    el([0x42, 0x82], str('webm')),
+    el([0x42, 0x87], uintBytes(4)),
+    el([0x42, 0x85], uintBytes(2))
+  ));
+  const info = el([0x15, 0x49, 0xa9, 0x66], concat(
+    el([0x2a, 0xd7, 0xb1], uintBytes(1000000)),
+    el([0x44, 0x89], float64(durationMs)),
+    el([0x4d, 0x80], str('AntigravityWrapped')),
+    el([0x57, 0x41], str('AntigravityWrapped'))
+  ));
+  const videoEl = el([0xe0], concat(
+    el([0xb0], uintBytes(width)),
+    el([0xba], uintBytes(height))
+  ));
+  const trackEntry = el([0xae], concat(
+    el([0xd7], uintBytes(1)),
+    el([0x73, 0xc5], uintBytes(1)),
+    el([0x83], uintBytes(1)),
+    el([0x86], str(codecId)),
+    videoEl
+  ));
+  const tracks = el([0x16, 0x54, 0xae, 0x6b], trackEntry);
+
+  const clusters = [];
+  let clusterTime = 0;
+  let blocks = [];
+  const flushCluster = () => {
+    if (!blocks.length) return;
+    clusters.push(el([0x1f, 0x43, 0xb6, 0x75], concat(el([0xe7], uintBytes(clusterTime)), ...blocks)));
+    blocks = [];
+  };
+  for (const ch of chunks) {
+    const tMs = Math.round(ch.timestamp / 1000);
+    if ((ch.isKey && blocks.length) || tMs - clusterTime > 30000) {
+      flushCluster();
+      clusterTime = tMs;
+    }
+    if (!blocks.length) clusterTime = tMs;
+    const rel = tMs - clusterTime;
+    const hdr = new Uint8Array([0x81, (rel >> 8) & 255, rel & 255, ch.isKey ? 0x80 : 0x00]);
+    blocks.push(el([0xa3], concat(hdr, ch.data)));
+  }
+  flushCluster();
+
+  const segBody = concat(info, tracks, ...clusters);
+  const seg = concat(new Uint8Array([0x18, 0x53, 0x80, 0x67]), new Uint8Array([0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]), segBody);
+  return new Blob([ebml, seg], { type: 'video/webm' });
+}
+
+function createOffscreenGlRenderer() {
+  try {
+    const oc = document.createElement('canvas');
+    oc.width = 1080; oc.height = 1920;
+    const ogl = oc.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+    if (!ogl) return null;
+    const sh = (type, src) => {
+      const s = ogl.createShader(type); ogl.shaderSource(s, src); ogl.compileShader(s);
+      if (!ogl.getShaderParameter(s, ogl.COMPILE_STATUS)) throw new Error(ogl.getShaderInfoLog(s));
+      return s;
+    };
+    const pr = ogl.createProgram();
+    ogl.attachShader(pr, sh(ogl.VERTEX_SHADER, VS));
+    ogl.attachShader(pr, sh(ogl.FRAGMENT_SHADER, FS));
+    ogl.linkProgram(pr);
+    if (!ogl.getProgramParameter(pr, ogl.LINK_STATUS)) throw new Error(ogl.getProgramInfoLog(pr));
+    ogl.useProgram(pr);
+    ogl.bindBuffer(ogl.ARRAY_BUFFER, ogl.createBuffer());
+    ogl.bufferData(ogl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), ogl.STATIC_DRAW);
+    ogl.enableVertexAttribArray(0);
+    ogl.vertexAttribPointer(0, 2, ogl.FLOAT, false, 0, 0);
+    const u = {};
+    for (const n of ['R', 'T', 'K', 'G', 'A', 'B', 'C']) u[n] = ogl.getUniformLocation(pr, n);
+    return {
+      canvas: oc,
+      paint(simMs, a, b, k) {
+        ogl.viewport(0, 0, 1080, 1920);
+        ogl.uniform2f(u.R, 1080, 1920);
+        ogl.uniform1f(u.T, 40 + simMs / 1000);
+        ogl.uniform1f(u.G, 7);
+        ogl.uniform1i(u.A, a);
+        ogl.uniform1i(u.B, b);
+        if (u.C) ogl.uniform1i(u.C, summaryTheme);
+        ogl.uniform1f(u.K, k * k * (3 - 2 * k));
+        ogl.drawArrays(ogl.TRIANGLES, 0, 3);
+      },
+      destroy() {
+        try { ogl.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function pickWebCodecsConfig(width, height, fps) {
+  if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+  const tries = [
+    { container: 'mp4', codecId: 'avc1', config: { codec: 'avc1.42E02a', width, height, bitrate: 8_000_000, framerate: fps, avc: { format: 'avc' } } },
+    { container: 'mp4', codecId: 'avc1', config: { codec: 'avc1.42002a', width, height, bitrate: 8_000_000, framerate: fps, avc: { format: 'avc' } } },
+    { container: 'mp4', codecId: 'avc1', config: { codec: 'avc1.4d002a', width, height, bitrate: 8_000_000, framerate: fps, avc: { format: 'avc' } } },
+    { container: 'webm', codecId: 'V_VP9', config: { codec: 'vp09.00.41.08', width, height, bitrate: 8_000_000, framerate: fps } },
+    { container: 'webm', codecId: 'V_VP8', config: { codec: 'vp8', width, height, bitrate: 8_000_000, framerate: fps } },
+  ];
+  for (const t of tries) {
+    try {
+      const res = await VideoEncoder.isConfigSupported(t.config);
+      if (res && res.supported) return t;
+    } catch {}
+  }
+  return null;
+}
+
+async function exportRecapVideo() {
+  if (!DATA || !cards.length || recordingVideo) return;
+
+  const recPill = document.getElementById('rec-pill');
+  const recStatus = document.getElementById('rec-status');
+  const fps = 30;
+  const wcChoice = await pickWebCodecsConfig(1080, 1920, fps);
+  const fallbackMime = wcChoice ? '' : pickVideoMimeType();
+
+  if (!wcChoice && (!fallbackMime || typeof HTMLCanvasElement.prototype.captureStream !== 'function')) {
+    showToast('Video export is not supported in this browser');
+    return;
+  }
+
+  recordingVideo = true;
+  html.classList.add('recording');
+  if (recPill) recPill.hidden = false;
+  if (recStatus) recStatus.textContent = 'Preparing video…';
+
+  let cancelled = false;
+  let offGl = null;
+  let encoder = null;
+  let stream = null;
+  let recorder = null;
+
+  try {
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch {}
+    }
+
+    const layers = captureAllCardLayers();
+    offGl = gl ? createOffscreenGlRenderer() : null;
+    const recCanvas = document.createElement('canvas');
+    recCanvas.width = 1080;
+    recCanvas.height = 1920;
+    const rx = recCanvas.getContext('2d');
+    const grainPat = rx.createPattern(grainTile, 'repeat');
+
+    const totalCards = layers.length;
+    const totalDur = totalCards * DUR;
+
+    const drawCardOverlay = (layer, cardElapsed, alpha, totalSec, settled) => {
+      if (alpha <= 0.001) return;
+      if (layer.dial) {
+        rx.save();
+        rx.globalAlpha = alpha;
+        rx.drawImage(layer.dial.staticCanvas, 0, 0);
+        for (const ln of layer.dial.lines) {
+          const lp = settled ? 1 : Math.min(1, Math.max(0, (cardElapsed - ln.delayMs) / 600));
+          if (lp <= 0) continue;
+          rx.globalAlpha = alpha * lp;
+          rx.strokeStyle = ln.stroke;
+          rx.lineWidth = ln.lineWidth;
+          rx.beginPath();
+          rx.moveTo(ln.x1, ln.y1);
+          rx.lineTo(ln.x2, ln.y2);
+          rx.stroke();
+        }
+        rx.restore();
+      }
+      if (layer.aura) {
+        rx.save();
+        rx.globalAlpha = alpha;
+        rx.translate(layer.aura.cx, layer.aura.cy);
+        rx.rotate((totalSec / 42) * Math.PI * 2);
+        rx.drawImage(layer.aura.canvas, -270, -270);
+        rx.restore();
+      }
+      for (const g of layer.groups) {
+        let ga = alpha, dy = 0;
+        if (g.rise && !settled) {
+          const p = Math.min(1, Math.max(0, (cardElapsed - g.delayMs) / 1000));
+          const e = 1 - Math.pow(1 - p, 3);
+          ga = alpha * e;
+          dy = 28 * (1 - e);
+        }
+        if (ga <= 0.001) continue;
+        rx.save();
+        rx.globalAlpha = ga;
+        rx.drawImage(g.canvas, 0, dy);
+        rx.restore();
+      }
+      for (const cn of layer.counters) {
+        let ca = alpha, dy = 0;
+        if (cn.rise && !settled) {
+          const p = Math.min(1, Math.max(0, (cardElapsed - cn.delayMs) / 1000));
+          const e = 1 - Math.pow(1 - p, 3);
+          ca = alpha * e;
+          dy = 28 * (1 - e);
+        }
+        if (ca <= 0.001) continue;
+        let text;
+        if (settled) {
+          text = F[cn.f](cn.v);
+        } else {
+          const isBig = cn.f.startsWith('big') && unit(cn.v)[0] > 1;
+          const end = isBig ? bigN(cn.v) : cn.v, dp = isBig && end % 1 ? 1 : 0, suf = cn.f === 'big' ? bigU(cn.v) : '';
+          const cp = Math.min(1, Math.max(0, (cardElapsed - 250) / 1600));
+          const ce = 1 - Math.pow(1 - cp, 4);
+          text = cp < 1 ? (isBig ? (end * ce).toFixed(dp) + suf : nf(cn.v * ce)) : F[cn.f](cn.v);
+        }
+        rx.save();
+        rx.globalAlpha = ca;
+        rx.font = cn.font;
+        if ('fontStretch' in rx) rx.fontStretch = 'expanded';
+        rx.fillStyle = cn.color;
+        rx.textAlign = cn.alignRight ? 'right' : 'left';
+        rx.textBaseline = 'alphabetic';
+        rx.fillText(text, cn.x, cn.y + dy);
+        rx.restore();
+      }
+    };
+
+    const drawFrame = (elapsedTotal) => {
+      const clamped = Math.min(totalDur - 1, Math.max(0, elapsedTotal));
+      const idx = Math.min(totalCards - 1, Math.floor(clamped / DUR));
+      const cardElapsed = clamped - idx * DUR;
+      const prevIdx = idx > 0 ? idx - 1 : 0;
+      const totalSec = clamped / 1000;
+
+      if (offGl) {
+        const k = idx === 0 ? 1 : Math.min(1, cardElapsed / 1100);
+        offGl.paint(clamped, prevIdx, idx, k);
+        rx.drawImage(offGl.canvas, 0, 0);
+      } else {
+        rx.drawImage(drawWrappedCardToCanvas(DATA, idx, redactNames), 0, 0);
+      }
+
+      if (idx > 0 && cardElapsed < 240) {
+        drawCardOverlay(layers[prevIdx], DUR, 1 - cardElapsed / 240, totalSec, true);
+      }
+      const cardAlpha = idx === 0 ? 1 : Math.min(1, Math.max(0, (cardElapsed - 40) / 280));
+      drawCardOverlay(layers[idx], cardElapsed, cardAlpha, totalSec, false);
+
+      const lt = layers[idx].lt;
+      const barGap = 8;
+      const barW = (1080 - 168 - barGap * (totalCards - 1)) / totalCards;
+      for (let i = 0; i < totalCards; i++) {
+        const bx = 84 + i * (barW + barGap);
+        rx.fillStyle = lt ? 'rgba(10, 15, 28, 0.24)' : 'rgba(242, 247, 255, 0.28)';
+        rx.fillRect(bx, 44, barW, 3);
+        const frac = i < idx ? 1 : i > idx ? 0 : Math.min(1, cardElapsed / DUR);
+        if (frac > 0) {
+          rx.fillStyle = lt ? '#0f121a' : '#f5f8fd';
+          rx.fillRect(bx, 44, barW * frac, 3);
+        }
+      }
+
+      rx.drawImage(layers[idx].chrome, 0, 0);
+
+      rx.save();
+      rx.scale(1.5, 1.5);
+      rx.fillStyle = grainPat;
+      rx.fillRect(0, 0, 720, 1280);
+      rx.restore();
+
+      return idx;
+    };
+
+    let blob = null;
+    let outMime = '';
+
+    if (wcChoice) {
+      const totalFrames = Math.round((totalDur / 1000) * fps);
+      const frameDurUs = Math.round(1_000_000 / fps);
+      const encodedChunks = [];
+      let avcCBytes = null;
+      let encodeErr = null;
+
+      encoder = new VideoEncoder({
+        output: (chunk, meta) => {
+          if (meta && meta.decoderConfig && meta.decoderConfig.description && !avcCBytes) {
+            const desc = meta.decoderConfig.description;
+            avcCBytes = desc instanceof ArrayBuffer ? new Uint8Array(desc) : new Uint8Array(desc.buffer, desc.byteOffset, desc.byteLength);
+          }
+          const data = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(data);
+          encodedChunks.push({ data, isKey: chunk.type === 'key', timestamp: chunk.timestamp });
+        },
+        error: (e) => { encodeErr = e; },
+      });
+      encoder.configure(wcChoice.config);
+
+      cancelRecFn = () => {
+        cancelled = true;
+      };
+
+      for (let f = 0; f < totalFrames; f++) {
+        if (cancelled || encodeErr) break;
+        const simMs = (f / fps) * 1000;
+        const idx = drawFrame(simMs);
+        const vf = new VideoFrame(recCanvas, { timestamp: f * frameDurUs, duration: frameDurUs });
+        encoder.encode(vf, { keyFrame: f % (fps * 2) === 0 });
+        vf.close();
+
+        if (f % 4 === 0) {
+          if (recStatus) {
+            const pctDone = Math.min(99, Math.round((f / totalFrames) * 100));
+            recStatus.textContent = 'Rendering video · Card ' + (idx + 1) + '/' + totalCards + ' · ' + pctDone + '%';
+          }
+          while (encoder.encodeQueueSize > 8 && !cancelled && !encodeErr) {
+            await new Promise(r => setTimeout(r, 4));
+          }
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+
+      if (cancelled) {
+        try { encoder.close(); } catch {}
+        showToast('Video render cancelled');
+        return;
+      }
+      if (encodeErr) throw encodeErr;
+
+      if (recStatus) recStatus.textContent = 'Finalizing video…';
+      await encoder.flush();
+      encoder.close();
+      encoder = null;
+
+      if (wcChoice.container === 'mp4' && avcCBytes) {
+        blob = buildMp4FromAvcChunks(encodedChunks, 1080, 1920, fps, avcCBytes);
+        outMime = 'video/mp4';
+      } else {
+        blob = buildWebmFromChunks(encodedChunks, 1080, 1920, totalDur, wcChoice.codecId);
+        outMime = 'video/webm';
+      }
+    } else {
+      drawFrame(0);
+      stream = recCanvas.captureStream(fps);
+      const chunks = [];
+      recorder = new MediaRecorder(stream, { mimeType: fallbackMime, videoBitsPerSecond: 8_000_000 });
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+      const stoppedPromise = new Promise((resolve) => { recorder.onstop = resolve; });
+      cancelRecFn = () => {
+        cancelled = true;
+        try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch {}
+      };
+      recorder.start(250);
+      const recStart = performance.now();
+      let lastFrameAt = -1e9;
+      await new Promise((resolve) => {
+        const step = (now) => {
+          if (cancelled) { resolve(); return; }
+          const elapsedTotal = now - recStart;
+          if (elapsedTotal >= totalDur) { drawFrame(totalDur - 1); resolve(); return; }
+          if (now - lastFrameAt >= 30) {
+            lastFrameAt = now;
+            const idx = drawFrame(elapsedTotal);
+            if (recStatus) {
+              const pctDone = Math.min(99, Math.round((elapsedTotal / totalDur) * 100));
+              recStatus.textContent = 'Rendering video · Card ' + (idx + 1) + '/' + totalCards + ' · ' + pctDone + '%';
+            }
+          }
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+      if (recorder.state !== 'inactive') recorder.stop();
+      await stoppedPromise;
+      if (cancelled) {
+        showToast('Video render cancelled');
+        return;
+      }
+      blob = new Blob(chunks, { type: fallbackMime });
+      outMime = fallbackMime;
+    }
+
+    if (!blob || !blob.size) {
+      showToast('Video export produced no data');
+      return;
+    }
+
+    const ext = outMime.includes('mp4') ? 'mp4' : 'webm';
+    const fileName = 'antigravity-wrapped-' + DATA.year + '-recap.' + ext;
+
+    if (APP_MODE === 'desktop' && window.antigravityWrapped?.saveVideo) {
+      if (recStatus) recStatus.textContent = 'Saving video…';
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const res = await window.antigravityWrapped.saveVideo({ bytes, defaultFileName: fileName, mimeType: outMime });
+      if (res && res.saved) showToast('Saved ' + fileName);
+      return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('Saved ' + fileName);
+  } catch (err) {
+    console.error('Video export failed:', err);
+    showToast('Video export failed');
+  } finally {
+    cancelRecFn = null;
+    if (encoder) { try { encoder.close(); } catch {} }
+    if (offGl) { offGl.destroy(); }
+    if (stream) { try { stream.getTracks().forEach(t => t.stop()); } catch {} }
+    recordingVideo = false;
+    html.classList.remove('recording');
+    if (recPill) recPill.hidden = true;
+    fit();
+  }
+}
+
+document.getElementById('btn-video')?.addEventListener('click', exportRecapVideo);
 
 document.getElementById('share')?.addEventListener('click', async () => {
   if (!DATA) return;
@@ -1588,6 +2412,8 @@ if (window.antigravityWrapped?.onMenuAction) {
       await loadDesktopStats({ dataDir: action.dataDir, redactProjects: redactNames });
     } else if (action.type === 'share') {
       document.getElementById('share')?.click();
+    } else if (action.type === 'save-video') {
+      await exportRecapVideo();
     } else if (action.type === 'phone-share') {
       await openPhoneShareModal();
     }
@@ -1596,7 +2422,7 @@ if (window.antigravityWrapped?.onMenuAction) {
 
 addEventListener('keydown', e => {
   const qrOpen = document.getElementById('qr-dialog')?.open || document.getElementById('img-dialog')?.open;
-  if (qrOpen) return;
+  if (qrOpen || recordingVideo) return;
   if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
   else if (e.key === ' ') { e.preventDefault(); setPausedState(!paused); }

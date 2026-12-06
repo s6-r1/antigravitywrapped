@@ -9,6 +9,7 @@ const { pathToFileURL } = require('node:url');
 const QRCode = require('qrcode');
 
 const MAX_PNG_BYTES = 15 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 150 * 1024 * 1024;
 const PHONE_SHARE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const GITHUB_RELEASES_URL = 'https://github.com/yvs1n/antigravitywrapped/releases/latest';
 const GITHUB_LATEST_API = 'https://api.github.com/repos/yvs1n/antigravitywrapped/releases/latest';
@@ -419,6 +420,37 @@ app.whenReady().then(() => {
     return { saved: true };
   });
 
+  ipcMain.handle('wrapped:saveVideo', async (event, payload = {}) => {
+    const { bytes, defaultFileName, mimeType } = payload;
+    let buffer;
+    if (bytes instanceof Uint8Array) {
+      buffer = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    } else if (bytes instanceof ArrayBuffer) {
+      buffer = Buffer.from(bytes);
+    } else {
+      throw new Error('Invalid video payload');
+    }
+    if (buffer.byteLength === 0 || buffer.byteLength > MAX_VIDEO_BYTES) {
+      throw new Error('Video size out of bounds');
+    }
+
+    const isMp4 = typeof mimeType === 'string' && mimeType.includes('mp4');
+    const ext = isMp4 ? 'mp4' : 'webm';
+    const safeName = String(defaultFileName || `antigravity-wrapped-recap.${ext}`).replace(/[^a-zA-Z0-9._-]/g, '_');
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const result = await dialog.showSaveDialog(win, {
+      title: 'Export Antigravity Wrapped Video',
+      defaultPath: safeName,
+      filters: isMp4
+        ? [{ name: 'MP4 Video', extensions: ['mp4'] }]
+        : [{ name: 'WebM Video', extensions: ['webm'] }],
+    });
+    if (result.canceled || !result.filePath) return { saved: false };
+
+    fs.writeFileSync(result.filePath, buffer);
+    return { saved: true };
+  });
+
   ipcMain.handle('wrapped:startPhoneShare', async (event, payload = {}) => {
     stopPhoneShareServer();
     const core = await loadCoreEngine();
@@ -565,6 +597,11 @@ app.whenReady().then(() => {
           label: 'Export Card PNG…',
           accelerator: 'CmdOrCtrl+S',
           click: (_item, win) => sendAction(win || BrowserWindow.getFocusedWindow(), { type: 'share' }),
+        },
+        {
+          label: 'Export Recap Video…',
+          accelerator: 'CmdOrCtrl+Shift+S',
+          click: (_item, win) => sendAction(win || BrowserWindow.getFocusedWindow(), { type: 'save-video' }),
         },
         { type: 'separator' },
         { role: 'quit' },

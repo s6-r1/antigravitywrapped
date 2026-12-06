@@ -37,9 +37,12 @@ test('Electron desktop shell enforces strict sandbox and outbound network block'
   assert.ok(mainJs.includes('webSecurity: true'));
   assert.ok(mainJs.includes('webRequest.onBeforeRequest'));
   assert.ok(mainJs.includes("setWindowOpenHandler(() => ({ action: 'deny' }))"));
+  assert.ok(mainJs.includes('wrapped:saveVideo'));
+  assert.ok(mainJs.includes('MAX_VIDEO_BYTES'));
 
   const preloadJs = fs.readFileSync(path.join(ROOT, 'desktop', 'preload.cjs'), 'utf8');
   assert.ok(preloadJs.includes('contextBridge.exposeInMainWorld'));
+  assert.ok(preloadJs.includes('saveVideo'));
   assert.ok(!preloadJs.includes("require('node:fs')"));
   assert.ok(!preloadJs.includes("require('node:child_process')"));
 });

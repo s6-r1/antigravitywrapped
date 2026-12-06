@@ -749,7 +749,7 @@ html.desktop-wide .credit.site {
   gap: 10px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1320px) {
   html.desktop-wide .credit.site {
     bottom: 66px;
     right: clamp(24px, 4vw, 48px);
@@ -1330,6 +1330,48 @@ html.desktop-wide:has(#stage:not([hidden])) #bg-silk {
 .toast.show {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* Video recap rendering pill & input lock */
+.rec-pill {
+  position: fixed;
+  z-index: 28;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 16px;
+  border-radius: 999px;
+  background: rgb(14 17 24 / 0.92);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--ice);
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.55);
+}
+.rec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #ec5848;
+  box-shadow: 0 0 12px rgb(236 88 72 / 0.8);
+  animation: recPulse 1.1s ease-in-out infinite;
+  flex: none;
+}
+@keyframes recPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+html.recording .bottom-actions,
+html.recording .back-pill {
+  display: none !important;
+}
+html.recording .nav {
+  pointer-events: none;
 }
 
 @media (forced-colors: active) {
